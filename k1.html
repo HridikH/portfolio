@@ -289,23 +289,33 @@ torque_w  = torch.cross(offset_w, force_w, dim=-1)       <span class="cm"># off-
     stage1 at 15–40 N·s) are within run-to-run noise; no confidence intervals are claimed.</p>
 
   <h3 id="dr-results">Push + domain randomization</h3>
-  <p><code>dr_ramp</code> is trained like stage1 (push curriculum up to 10–30 N·s, from the same HW3 checkpoint) with the
-    wider <a href="#dr">randomization ranges</a> added, so DR is the only difference. Both policies were tested in a
-    separate run of the same fall test, on normal physics and on DR physics (<code>--task K1-Push-DR-Flat-v0</code>: the
-    fall test with the widened ranges, a stand-in for the real robot differing from the model).</p>
+  <p>Two DR policies, both fine-tuned from HW3 with the wider <a href="#dr">randomization ranges</a>: one on the fixed
+    push curriculum (DR, fixed), and <code>dr_ramp</code> on the survival-gated ladder, the policy deployed on the
+    robot. Same fall test, 1,021–1,024 robots per cell, on normal physics and on DR physics
+    (<code>--task K1-Push-DR-Flat-v0</code>: the fall test with the widened ranges, a stand-in for the real robot
+    differing from the model).</p>
   <div class="tw"><table>
-    <caption>Fall rate (%) after one trunk push, stage1 vs push + DR in the same evaluation</caption>
+    <caption>Fall rate (%) after one trunk push, about 1,024 robots per cell</caption>
     <thead><tr><th>Physics · policy</th><th class="n">5–20 N·s</th><th class="n">10–30 N·s</th><th class="n">15–40 N·s</th><th class="n">20–50 N·s</th></tr></thead>
     <tbody>
-      <tr><td>Normal · stage1</td><td class="n">–</td><td class="n">3</td><td class="n">14</td><td class="n">33</td></tr>
+      <tr><td>Normal · baseline (HW3)*</td><td class="n">1</td><td class="n">14</td><td class="n">31</td><td class="n">53</td></tr>
+      <tr><td>Normal · stage1</td><td class="n">0</td><td class="n">3</td><td class="n">14</td><td class="n">33</td></tr>
+      <tr><td>Normal · DR, fixed curriculum</td><td class="n">0</td><td class="n">3</td><td class="n">17</td><td class="n">38</td></tr>
       <tr class="hl"><td>Normal · push + DR (dr_ramp)</td><td class="n">0</td><td class="n">1</td><td class="n"><strong>7</strong></td><td class="n">22</td></tr>
+      <tr><td>DR physics · baseline (HW3)*</td><td class="n">4</td><td class="n">19</td><td class="n">42</td><td class="n">59</td></tr>
       <tr><td>DR physics · stage1</td><td class="n">1</td><td class="n">9</td><td class="n">23</td><td class="n">40</td></tr>
+      <tr><td>DR physics · DR, fixed curriculum</td><td class="n">0</td><td class="n">7</td><td class="n">23</td><td class="n">44</td></tr>
       <tr class="hl"><td>DR physics · push + DR (dr_ramp)</td><td class="n">0</td><td class="n">4</td><td class="n"><strong>13</strong></td><td class="n">30</td></tr>
     </tbody>
   </table></div>
-  <p><strong>Findings.</strong> Domain randomization halved stage1's falls at 15–40 N·s (14% → 7%) and cut them at
-    20–50 N·s (33% → 22%), both levels it never trained on. On randomized physics both policies fall more, and DR keeps
-    its lead (23% → 13% at 15–40 N·s). The stage1 row agrees with the main table above to within a point.</p>
+  <p class="small muted">*HW3 rows are from a second run of the same test a day earlier; stage1 appears in both runs and
+    agrees to within about 1.5 points per cell. The dr_ramp checkpoint tested is from the training run the deployed ONNX
+    was exported from. Raw outputs, with per-direction rates: <code>results/laptop_2026-11-16/</code> and
+    <code>results/delta_2026-11-15/</code> in the team repository.</p>
+  <p><strong>Findings.</strong> Domain randomization on its own did not help: on the fixed curriculum it fell slightly
+    more than stage1 (17% vs 14% at 15–40 N·s). Combined with the survival-gated ladder it halved stage1's falls
+    (14% → 7% at 15–40 N·s, 33% → 22% at 20–50 N·s), at push strengths it never trained on. On randomized physics the
+    baseline falls 42% of the time at 15–40 N·s; dr_ramp falls 13%.</p>
 
   <h2 id="failure">Failure analysis and the adaptive curriculum</h2>
   <h3>What the fall test showed</h3>
@@ -452,7 +462,7 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
   <ul>
     <li><strong>Hardware pushes were not calibrated.</strong> No force or impulse was measured, about 18 pushes over 4 runs, one session. Every policy held every push, so the hardware data cannot rank them. The planned comparison is 3 policies × 4 directions × 3 repeatable levels × 3 repeats (108 trials) with a fixed-swing push stick.</li>
     <li><strong>Single seed.</strong> Each simulated result is one training run.</li>
-    <li><strong>Baseline on DR physics.</strong> The DR-physics comparison <a href="#dr-results">above</a> covers stage1 and push + DR; the HW3 baseline on DR physics has not been run yet.</li>
+    <li><strong>One run per DR variant.</strong> The DR-alone vs DR-plus-ladder comparison <a href="#dr-results">above</a> is one training run each; the ladder's gain is large, but repeat seeds were not run.</li>
   </ul>
 
   <h2 id="resources">Resources</h2>
