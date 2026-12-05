@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Engineering Notes: Hridik Hingorani</title>
-  <meta name="description" content="Technical write-ups: real-time impedance control on a CRS arm, a ROS 2 autonomy stack for a Polaris GEM, UR3 kinematics and drawing, underactuated balance control, and ECE 445 smart glasses." />
+  <meta name="description" content="Embedded engineering case studies by Hridik Hingorani covering ESP32 camera bring-up, RISC-V drivers, FPGA graphics, robotics, and Polaris GEM autonomy." />
   <link rel="stylesheet" href="/src/pages/case.css" />
 </head>
 <body>
@@ -24,21 +24,81 @@
 
 <main id="main">
   <p class="kicker">Engineering notes</p>
-  <h1>Robotics and control projects, with the math and the evidence</h1>
+  <h1>Embedded systems, robotics, and autonomy</h1>
   <p class="lede">Each entry starts with a short summary and then the detail: equations, implementation, what was tested
-    on hardware versus in simulation, and links to code or footage. The flagship project, humanoid push recovery on the
-    Booster K1, has <a href="/k1.html">its own case study</a>.</p>
+    on hardware versus in simulation, and links to code or footage. Humanoid push recovery on the
+    Booster K1 has <a href="/k1.html">its own case study</a>.</p>
 
   <nav aria-label="Projects">
     <ol class="toc">
+      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
       <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
       <li><a href="#balance">Underactuated balance control</a></li>
-      <li><a href="#glasses">AI smart glasses (ECE 445)</a></li>
+      <li><a href="#kernel">RISC-V operating system kernel</a></li>
+      <li><a href="#fpga">FPGA graphics and aim trainer</a></li>
       <li><a href="#skills">Technical skills</a></li>
     </ol>
   </nav>
+
+  <section class="proj" id="glasses">
+    <h2>Embedded AI Smart Glasses | Custom Hardware, Firmware &amp; Computer Vision</h2>
+    <p class="proj-meta">ECE 445 senior design · Three-person team · ESP32-S3 · Embedded C · OV5640</p>
+    <p>A wearable embedded platform for hands-free electronic component identification and datasheet retrieval.
+      The final bench demo shows a wireless live feed, an operator-confirmed part identification, pin labels over
+      the component image, and the manufacturer’s datasheet. Recognition depends on lighting and alignment.</p>
+    <figure id="glasses-demo" class="project-demo">
+      <video class="wide" controls playsinline preload="none" poster="/media/smart-glasses-poster.jpg"
+        aria-label="Final narrated smart glasses demonstration" width="1920" height="1080">
+        <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
+        <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
+        <a href="/media/smart-glasses-demo.mp4">Open the MP4 demo</a>
+      </video>
+      <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Open MP4</a></figcaption>
+    </figure>
+    <div class="two">
+      <div>
+        <h3>My contribution</h3>
+        <p>I worked on the ESP32-S3 capture and communication firmware, camera bring-up and diagnostics,
+          and integration with the team’s vision pipeline. The custom board, wearable assembly, vision pipeline,
+          and operator interface were part of the team project.</p>
+        <h3>Board bring-up</h3>
+        <p>The custom board’s original camera design used SCCB/I²C for sensor configuration and 8-bit DVP
+          for image data. Bench checks recorded approximately 3.3 V, 2.8 V, and 1.5 V at the rails.
+          USB supported bench firmware and serial diagnostics. The final bypass moved sensor capture off that PCB’s
+          direct DVP path to a separate ESP32-S3 camera node using the OV5640.</p>
+      </div>
+      <figure>
+        <img class="wide" src="/media/smart-glasses-pcb.jpg" loading="lazy" width="1200" height="675"
+          alt="Custom ESP32-S3 PCB mounted inside the wearable enclosure">
+        <figcaption>Custom controller PCB in the assembled prototype.</figcaption>
+      </figure>
+    </div>
+    <h3>Capture, transport, and validation</h3>
+    <p>The controller firmware uses a physical button and LED-based state indicators. The UART camera path
+      validates JPEG length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions.
+      Python camera emulation and fault-injection scripts exercise corrupted payloads, invalid or oversized lengths,
+      and communication failures. The 20-trial stress harness feeds a known JPEG from an emulated camera and records transaction latency and controller heap.
+      Wi-Fi carries image data to the recognition software.</p>
+  </section>
+
+  <section class="proj" id="kernel">
+    <h2>RISC-V Preemptive Multitasking OS Kernel</h2>
+    <p class="proj-meta">ECE 391 · C and RISC-V assembly · QEMU and GDB</p>
+    <p>Approximately 6,000 lines of kernel code covering preemptive scheduling, trap and interrupt handling,
+      synchronization, Sv39 paging, UART, RTC, and VirtIO block drivers. The system includes a FAT filesystem,
+      process lifecycle, pipes, and an interactive shell.</p>
+    <p>Using GDB in QEMU, I traced high-address mapping failures to page-table entry packing, then validated
+      the fix across the paging path. Course source is available on request.</p>
+  </section>
+
+  <section class="proj" id="fpga">
+    <h2>FPGA Real-Time Graphics and Aim Trainer</h2>
+    <p class="proj-meta">SystemVerilog · HDMI · USB HID</p>
+    <p>An FPGA aim trainer integrating HDMI video generation, pixel-level graphics, USB HID input, and audio.
+      Validation includes RTL simulation, timing analysis, and testing on the physical FPGA.</p>
+  </section>
 
   <!-- CRS -->
   <section class="proj" id="crs">
@@ -74,7 +134,7 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
 
   <!-- GEM -->
   <section class="proj" id="gem">
-    <h2>Autonomous Driving Stack, Polaris GEM e4 <span class="tag prog">in progress</span></h2>
+    <h2>Autonomous Driving Stack, Polaris GEM ev4 <span class="tag prog">in progress</span></h2>
     <p class="proj-meta">Python · C++ · ROS 2 · OpenCV · four-person team, ECE 484 · Oct 2026 to present</p>
     <p>A ROS 2 autonomy stack for a full-scale Ackermann-steered electric vehicle: follow the lane along a recorded route,
       stop for signs, pedestrians and obstacles, resume, and stop at the goal. I own dynamics, controls and testing.</p>
@@ -104,7 +164,7 @@ Stanley (front axle, cross-track e, heading error ψ_e):
 Speed: u = Kp e_v + Ki ∫e_v + Kd ė_v  → throttle / brake
 Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
         <figure class="vids" style="display:block">
-          <video class="wide" src="/media/gem-ev4.mp4" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track"></video>
+          <video class="wide" id="gem-demo" src="/media/gem-ev4.mp4" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track"></video>
           <figcaption>Lane keeping on the vehicle from the front camera.</figcaption>
         </figure>
       </div>
@@ -196,38 +256,15 @@ K = (R + Bᵀ P B)⁻¹ Bᵀ P A,    u = −K x,   |u| ≤ 25 N</pre>
       <span class="small muted">The pendulum code is course lab work and is not public.</span></p>
   </section>
 
-  <!-- Glasses -->
-  <section class="proj" id="glasses">
-    <h2>AI Smart Glasses for Hands-Free Datasheet Retrieval <span class="tag prog">ongoing</span></h2>
-    <p class="proj-meta">C · ESP-IDF · ESP32-S3 · OV5640 · custom PCB · ECE 445 senior design, three-person team · Sep 2026 to present</p>
-    <p>An end-to-end embedded AI wearable: look at an electronic component, press a button, and the glasses identify it and
-      display its datasheet in about 1 s. Built on a custom ESP32-S3 board with an OV5640 camera, designed from scratch
-      with no development boards.</p>
-    <div class="two">
-      <div>
-        <h3>My part: embedded firmware</h3>
-        <ul>
-          <li>Camera capture over the OV5640's 8-bit DVP interface, with autofocus (1.5 s focus deadline) and work lights during exposure.</li>
-          <li>Communication: Wi-Fi upload to the vision server with a shared token, buffer-until-ACK, timeouts and retries.</li>
-          <li>Button debounce, status LED, battery monitoring, and timestamped event logs per transaction.</li>
-          <li>Integration with the team's computer vision and object-tracking pipeline, which identifies the component and returns its datasheet.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Data flow</h3>
-<pre class="eq">button → autofocus → OV5640 JPEG capture (ESP32-S3)
-       → Wi-Fi upload (token, ACK, retry)
-       → vision server: detect + track component → identify part
-       → datasheet lookup → shown to the wearer      ≈ 1 s</pre>
-      </div>
-    </div>
-    <p class="small muted">PCB renders and board photos will be added here.</p>
-  </section>
-
   <section class="proj" id="skills">
     <h2>Technical skills</h2>
     <div class="tw"><table>
       <tbody>
+        <tr><th>Embedded C/C++ and Python</th><td>ESP-IDF, bare-metal C, Python tooling, ROS 2</td></tr>
+        <tr><th>Hardware bring-up and firmware</th><td>Rail verification, board diagnostics, KiCad, ESP32-S3, TI C2000</td></tr>
+        <tr><th>Camera, display, and connectivity</th><td>OV5640, SCCB/I²C, DVP, UART, USB HID, HDMI, Wi-Fi</td></tr>
+        <tr><th>System validation and diagnostics</th><td>Peripheral emulation, fault injection, heap and latency telemetry, RTL timing analysis, ROS bag replay</td></tr>
+        <tr><th>Linux, operating systems, and drivers</th><td>RISC-V, Sv39, VirtIO, UART, RTC, GDB, QEMU</td></tr>
         <tr><th>Learning and simulation</th><td>PPO, reward design, curriculum learning, domain randomization, policy evaluation, sim-to-real; PyTorch, NumPy, MuJoCo (mjlab), Gazebo; Slurm on NCSA Delta, Weights &amp; Biases</td></tr>
         <tr><th>Control</th><td>impedance control, PD/PID, LQR, pole placement, state observers, Pure Pursuit, Stanley, friction compensation, gain scheduling</td></tr>
         <tr><th>Dynamics and kinematics</th><td>Jacobian-transpose control, product of exponentials, analytic IK, system identification</td></tr>

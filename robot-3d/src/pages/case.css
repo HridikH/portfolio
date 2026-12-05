@@ -1,12 +1,12 @@
 /* Shared styles for the static case-study pages (k1.html, projects.html).
    Same palette and type as the 3D homepage (src/styles.css), laid out as a readable document. */
 :root {
-  --stage: #f5f5f7;
+  --stage: #f4f5f3;
   --paper: #ffffff;
-  --text: #1d1d1f;
-  --accent: #0071e3;
-  --secondary: #0066cc;
-  --steel: #6e6e73;
+  --text: #1c2429;
+  --accent: #185a68;
+  --secondary: #185a68;
+  --steel: #47555d;
   --rule: #e3e3e8;
   --pending: #b5701a;
   --mono: 'SF Mono', ui-monospace, Menlo, monospace;
@@ -31,8 +31,7 @@ a:hover { color: var(--accent); }
 /* top bar */
 .topbar {
   position: sticky; top: 0; z-index: 5;
-  background: rgba(245, 245, 247, 0.92);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: var(--stage);
   border-bottom: 1px solid var(--rule);
 }
 .topbar-in {
@@ -70,7 +69,7 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 @media (max-width: 760px) { .summary { grid-template-columns: 1fr; } }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
-.stat { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 0.9rem 1rem; }
+.stat { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 0.9rem 1rem; }
 .summary .stat { background: var(--stage); }
 .stat .v { font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
 .stat .k { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.2rem; }
@@ -97,12 +96,12 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 tr.hl td { background: #f0f6ff; }
 
 /* figures */
-figure.fig { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; margin: 1.2rem 0; }
+figure.fig { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 1rem; margin: 1.2rem 0; }
 figure.fig img, figure.fig svg { width: 100%; height: auto; display: block; }
 figure.fig figcaption { font-size: 0.84rem; color: var(--steel); margin-top: 0.6rem; max-width: 80ch; }
 
 pre {
-  background: #1d1d1f; color: #f5f5f7; border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto;
+  background: #1c2429; color: #f4f5f3; border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto;
   font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; margin: 0.8rem 0 1.2rem;
 }
 pre .cm { color: #8e8e93; }
@@ -126,12 +125,12 @@ pre .cm { color: #8e8e93; }
 .tag.sim { background: #e8f1fc; color: var(--secondary); }
 
 .vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
-.vids figure { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 0.6rem; }
+.vids figure { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 0.6rem; }
 .vids video { width: 100%; border-radius: 8px; background: #000; display: block; aspect-ratio: 9 / 16; object-fit: cover; }
 .vids video.wide { aspect-ratio: 16 / 9; }
 .vids figcaption { font-size: 0.8rem; color: var(--steel); margin-top: 0.4rem; }
 
-.toc { columns: 2 220px; font-size: 0.9rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.2rem 1rem 2.2rem; margin: 1.2rem 0; }
+.toc { columns: 2 220px; font-size: 0.9rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 1rem 1.2rem 1rem 2.2rem; margin: 1.2rem 0; }
 .toc li { break-inside: avoid; }
 
 .diagram { width: 100%; height: auto; display: block; }
@@ -149,3 +148,9 @@ footer a { overflow-wrap: anywhere; }
 /* grid children must be allowed to shrink below their content (pre, tables) on phones */
 .two > *, .summary > *, .vids > * { min-width: 0; }
 pre, .tw { max-width: 100%; }
+
+.project-demo { max-width: 860px; margin: 1.6rem 0 2rem; }
+.project-demo video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+#glasses-demo, #gem-demo { scroll-margin-top: 6rem; }
+
+#glasses img.wide { display: block; width: 100%; height: auto; }

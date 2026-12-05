@@ -31,13 +31,14 @@ export type Station = {
   blurb: string;
   tags: string[];
   link?: string; // outbound repo/report/demo; omitted when no verified URL exists yet
+  demo?: string;
   caseStudy?: string; // on-site technical write-up (k1.html, projects.html#...)
   linkNote?: string; // shown in place of a link for completed work with no public repo (e.g. private coursework)
   phase?: Phase; // undefined == completed
   featuredRank?: number; // 1 = strongest; used for featured ordering, not body order
   progress?: string; // what is done so far, in place of a quantified result
   metric?: string; // one quantified result, rendered as a stat line
-  media?: { type: 'video' | 'image'; src: string; poster?: string };
+  media?: { type: 'video' | 'image'; src: string; poster?: string; alt?: string };
   gallery?: { src: string; poster?: string; caption: string }[]; // side-by-side video strip
   side: 'left' | 'right';
   bodyY: number;
@@ -48,8 +49,27 @@ export type Station = {
 // strictly descending it; bodyY still pins each project to its correct body region.
 export const stations: Station[] = [
   {
-    id: 'humanoidrl',
+    id: 'glasses',
     no: 'PRJ-01',
+    region: 'eyes',
+    hud: 'EMBEDDED VISION',
+    anatomy: 'Embedded vision',
+    title: 'Embedded AI Smart Glasses | Custom Hardware, Firmware & Computer Vision',
+    phase: 'completed',
+    featuredRank: 1,
+    blurb:
+      'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
+    tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
+    caseStudy: '/projects.html#glasses',
+    demo: '/projects.html#glasses-demo',
+    media: { type: 'image', src: `${BASE}media/smart-glasses-poster.jpg`, alt: 'Assembled orange smart glasses with the OV5640 camera and controller board' },
+    side: 'right',
+    bodyY: 0.16,
+  },
+  {
+    id: 'humanoidrl',
+    demo: '/k1.html#hardware',
+    no: 'PRJ-02',
     region: 'core',
     hud: 'CORE / POLICY',
     anatomy: 'Learned balance',
@@ -61,13 +81,13 @@ export const stations: Station[] = [
     phase: 'completed',
     featuredRank: 1,
     blurb:
-      'A PPO walking policy for the 19.7 kg Booster K1, fine-tuned to recover from shoves to the trunk, trained in mjlab on 4,096 parallel environments across multi-GPU jobs on NCSA Delta A100, A40 and GH200 GPUs (~400,000 steps/s on GH200). Team of three. Pushes are force impulses on the trunk with random direction, tilt and contact point, ramped by impulse (N·s). In simulation, training up to 10–30 N·s cut falls from one unseen 15–40 N·s push from 39% to 13%, while continuing to 20–50 N·s fell below the untrained baseline. I traced that collapse to illegal-contact terminations spiking at each stage while action noise rose, and built a survival-gated 13-level push ladder that only gets harder once 85% of pushes are survived, a domain-randomization task (friction, PD gains, CoM, payload, torque limits, 10–50 ms latency), and the fall-rate benchmark. Deployed on the physical K1: zero falls across about 18 hand pushes on a safety gantry, peak trunk tilt 32° against the deploy tool\u2019s 60° stop.',
+      'On a team of three, I built the survival-gated push curriculum, domain-randomization task, and fall-rate benchmark for a Booster K1 walking policy. Training used 4,096 parallel mjlab environments on NCSA Delta NVIDIA A100, A40, and GH200 GPUs, reaching about 400,000 environment steps/s on GH200. I traced stronger-push training failures to illegal-contact terminations and rising action noise. The case study separates simulated recovery rates from hand-push tests on the physical K1.',
     tags: ['Python', 'PyTorch', 'PPO', 'mjlab', 'MuJoCo', 'Domain Randomization', 'Slurm', 'Booster K1'],
     link: 'https://github.com/HridikH/k1-push-recovery',
     caseStudy: '/k1.html',
     gallery: [
       { src: `${BASE}media/k1-sim-push.mp4`, poster: `${BASE}media/k1-sim-push-poster.jpg`, caption: 'Domain-randomized policy taking pushes in sim' },
-      { src: `${BASE}media/k1-robot.mp4`, poster: `${BASE}media/k1-robot-poster.jpg`, caption: 'Walking policy on the physical K1' },
+      { src: `${BASE}media/k1-hw-dr.mp4`, poster: `${BASE}media/k1-hw-dr-poster.jpg`, caption: 'Push recovery on the physical K1' },
     ],
     side: 'right',
     bodyY: 0.6,
@@ -76,7 +96,7 @@ export const stations: Station[] = [
     id: 'crs',
     caseStudy: '/projects.html#crs',
     metric: '1 kHz torque loop · 5 N-m saturation',
-    no: 'PRJ-02',
+    no: 'PRJ-03',
     region: 'arms',
     hud: 'ARMS / HANDS',
     anatomy: 'Manipulators',
@@ -98,7 +118,7 @@ export const stations: Station[] = [
     id: 'ur3',
     caseStudy: '/projects.html#ur3',
     metric: '142 strokes, drawn in 7 minutes',
-    no: 'PRJ-03',
+    no: 'PRJ-04',
     region: 'eyes',
     hud: 'OPTIC / VISION',
     anatomy: 'Visual cortex',
@@ -115,8 +135,9 @@ export const stations: Station[] = [
   },
   {
     id: 'kernel',
-    metric: '6,000 lines of C',
-    no: 'PRJ-04',
+    caseStudy: '/projects.html#kernel',
+    metric: '≈6,000 lines of C and assembly',
+    no: 'PRJ-05',
     region: 'spine',
     hud: 'SPINE / BUS',
     anatomy: 'Nervous system',
@@ -124,7 +145,7 @@ export const stations: Station[] = [
     phase: 'completed',
     featuredRank: 3,
     blurb:
-      'A roughly 6,000-line bare-metal kernel built from scratch: preemptive scheduler with deterministic context switching, Sv39 three-level virtual memory, a VirtIO block device driver, a FAT filesystem, fork/exec/exit, pipes, and an interactive shell. Traced a page-table entry truncation bug through GDB and QEMU that silently corrupted physical page numbers on high-address mappings, isolated it to PTE field packing, and validated the fix across the full paging path.',
+      'A roughly 6,000-line bare-metal kernel built from scratch: preemptive scheduler with deterministic context switching, Sv39 three-level virtual memory, interrupt handling, UART, RTC and VirtIO block drivers, synchronization primitives, a FAT filesystem, fork/exec/exit, pipes, and an interactive shell. Traced a page-table entry truncation bug through GDB and QEMU that silently corrupted physical page numbers on high-address mappings, isolated it to PTE field packing, and validated the fix across the full paging path.',
     tags: ['C', 'RISC-V Assembly', 'Systems'],
     // Private ECE 391 coursework: not published, to respect course academic-integrity policy.
     link: undefined,
@@ -135,8 +156,9 @@ export const stations: Station[] = [
   },
   {
     id: 'autonomy',
+    demo: '/projects.html#gem-demo',
     caseStudy: '/projects.html#gem',
-    no: 'PRJ-05',
+    no: 'PRJ-06',
     region: 'brain',
     hud: 'BRAIN / AUTONOMY',
     anatomy: 'Decision and planning',
@@ -144,10 +166,10 @@ export const stations: Station[] = [
     phase: 'in-progress',
     featuredRank: 2,
     blurb:
-      'A ROS 2 autonomy stack that drives a full-scale Polaris GEM ev4 electric vehicle: follow the lane along a recorded route, stop for stop signs, pedestrians and obstacles, resume once clear, and park within 2 m of the goal. Owns dynamics, controls and testing on a four-person team. Wrote the control layer: Pure Pursuit with speed-scaled lookahead (Stanley as a comparison), a curvature-based corner-speed planner with braking-distance deceleration into every stop, a speed PID on throttle and brake, and a command limiter that clamps steering angle, steering rate and acceleration before anything reaches the PACMod drive-by-wire. Around it: a bird’s-eye lane fit as the primary steering reference with GNSS/INS waypoints as fallback, YOLO11n stop-sign and pedestrian detection, LiDAR corridor obstacle detection (ground-plane removal, Euclidean clustering), and a DRIVE / STOP-SIGN HOLD / OBSTACLE HOLD / GOAL state machine. Built the test loop: a custom track simulator and a Gazebo world of the track, both generated from ROS bags and the RTK route recorded on the car.',
+      'ROS 2 autonomy on a full-scale Polaris GEM ev4. On a four-person team, I owned control and test tooling: Pure Pursuit, a Stanley comparison, speed PID, and limits on commands to the PACMod drive-by-wire system. Recorded ROS bags and RTK routes supported calibration, replay diagnostics, and track simulation.',
     progress:
-      'Running on the vehicle: holds the lane on straights and through turns from the front camera. Car calibrated from recorded bags (camera tilt, sensor offsets, wheelbase, lane width); full laps in the track simulator. Next: live sign, pedestrian and obstacle stops, then start-to-goal runs for the December 11 final demo.',
-    tags: ['Python', 'ROS 2', 'Pure Pursuit', 'PID', 'YOLO11n', 'LiDAR', 'Gazebo'],
+      'Hardware: camera-based lane keeping on straights and turns. Simulation: full laps on the modeled track. Live stop behavior and end-to-end safety validation remain separate milestones.',
+    tags: ['ROS 2', 'C++', 'Python', 'PACMod', 'Camera perception', 'Gazebo'],
     // Code repo is private to the course org; the public project site has the write-up and videos.
     link: 'https://safeautonomy-illinois-students.github.io/fa26_ece484_final_project_site_team_GEMstones/',
     media: { type: 'video', src: `${BASE}media/gem-ev4.mp4`, poster: `${BASE}media/gem-ev4-poster.jpg` },
@@ -156,7 +178,7 @@ export const stations: Station[] = [
   },
   {
     id: 'flexhand',
-    no: 'PRJ-06',
+    no: 'PRJ-07',
     region: 'arms',
     hud: 'HANDS / TELEOP',
     anatomy: 'Teleoperated grasp',
@@ -172,26 +194,22 @@ export const stations: Station[] = [
     bodyY: 0.56,
   },
   {
-    id: 'glasses',
-    no: 'PRJ-07',
+    id: 'fpga',
+    no: 'PRJ-08',
     region: 'eyes',
-    hud: 'OPTIC / WEARABLE',
-    anatomy: 'Embedded vision',
-    title: 'AI Smart Glasses for Hands-Free Datasheet Retrieval',
-    phase: 'in-progress',
-    featuredRank: 7,
-    blurb:
-      'ECE 445 senior design, team of three: an end-to-end embedded AI wearable on a custom ESP32-S3 board with an OV5640 camera, designed from scratch with no development boards. I wrote the embedded firmware for camera capture and communication and integrated it with a working computer vision and object-tracking pipeline that identifies a component and displays its datasheet in about 1 s.',
-    metric: 'Component to datasheet in about 1 s',
-    tags: ['C', 'ESP-IDF', 'ESP32-S3', 'OV5640', 'Custom PCB'],
-    caseStudy: '/projects.html#glasses',
-    side: 'right',
+    hud: 'DIGITAL DESIGN',
+    anatomy: 'Real-time graphics',
+    title: 'FPGA Real-Time Graphics and Aim Trainer',
+    blurb: 'A SystemVerilog aim trainer that combines HDMI video generation, pixel-level rendering, USB HID input, and audio. Validation spans RTL simulation, implementation timing reports, and testing on the physical FPGA.',
+    tags: ['SystemVerilog', 'HDMI', 'USB HID', 'RTL simulation'],
+    caseStudy: '/projects.html#fpga',
+    side: 'left',
     bodyY: 0.16,
   },
   {
     id: 'jupiter',
     metric: '0.3 to 0.6 s first token, warm',
-    no: 'PRJ-08',
+    no: 'PRJ-09',
     region: 'jaw',
     hud: 'VOCAL / LANG',
     anatomy: 'Language center',
@@ -212,7 +230,7 @@ export const stations: Station[] = [
     // 1.1 s is the measured figure (confirmed by Hridik, backed by a plot). The old
     // 3 s claim and the ~0.9 s design-pole prediction are both retired; use 1.1 s only.
     metric: '1.1 s settling time',
-    no: 'PRJ-09',
+    no: 'PRJ-10',
     region: 'legs',
     hud: 'LEGS / VEST',
     anatomy: 'Vestibular balance',
@@ -232,7 +250,7 @@ export const stations: Station[] = [
     id: 'cartpole',
     caseStudy: '/projects.html#balance',
     metric: '1 kHz RK4 · scratch LQR',
-    no: 'PRJ-10',
+    no: 'PRJ-11',
     region: 'legs',
     hud: 'SIM / CTRL',
     anatomy: 'Motor control',
@@ -249,7 +267,7 @@ export const stations: Station[] = [
   {
     id: 'motionplanning',
     metric: 'A* 6 to 11% shorter · under 20 ms',
-    no: 'PRJ-11',
+    no: 'PRJ-12',
     region: 'legs',
     hud: 'PLAN / NAV',
     anatomy: 'Path planning',

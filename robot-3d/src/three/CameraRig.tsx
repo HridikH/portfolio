@@ -1,4 +1,4 @@
-// Scroll-driven camera dolly down the body.
+// Scroll-driven camera orbit with distinct upper-body and shin framing.
 // ONE smoothing layer: native scroll position -> MathUtils.damp on the rig.
 // ~100ms response, no Lenis, no stacked smoothers.
 import { useMemo, useRef } from 'react';
@@ -28,28 +28,28 @@ export function buildKeyframes(): Keyframe[] {
     const side = s.side === 'left' ? 1 : -1; // camera favors the free side
     switch (s.region) {
       case 'brain':
-        frames.push({ targetY: y(s.bodyY), dist: 0.55, azimuth: side * 0.5, height: 0.1 });
+        frames.push({ targetY: y(s.bodyY), dist: 1.03, azimuth: side * 0.5, height: 0.1 });
         break;
       case 'eyes':
-        frames.push({ targetY: y(s.bodyY), dist: 0.45, azimuth: side * 0.25, height: 0.02 });
+        frames.push({ targetY: y(s.bodyY), dist: 0.97, azimuth: side * 0.25, height: 0.02 });
         break;
       case 'face':
-        frames.push({ targetY: y(s.bodyY), dist: 0.5, azimuth: side * 0.55, height: 0.0 });
+        frames.push({ targetY: y(s.bodyY), dist: 0.98, azimuth: side * 0.55, height: 0.0 });
         break;
       case 'jaw':
-        frames.push({ targetY: y(s.bodyY), dist: 0.55, azimuth: side * 0.35, height: -0.06 });
+        frames.push({ targetY: Math.max(1.02, y(s.bodyY)), dist: 1.04, azimuth: side * 0.35, height: -0.06 });
         break;
       case 'spine':
-        frames.push({ targetY: y(s.bodyY), dist: 0.85, azimuth: side * 0.9, height: 0.05 });
+        frames.push({ targetY: 0.92, dist: 1.35, azimuth: side * 0.9, height: 0.05 });
         break;
       case 'arms': // the hands beat: frame forearms + fingers
-        frames.push({ targetY: 0.62, dist: 0.55, azimuth: side * 0.75, height: -0.05 });
+        frames.push({ targetY: 0.85, dist: 1.6, azimuth: side * 0.86, height: 0.08 });
         break;
       case 'core':
-        frames.push({ targetY: y(s.bodyY), dist: 0.8, azimuth: side * 0.5, height: 0.0 });
+        frames.push({ targetY: 0.90, dist: 2.25, azimuth: side * 0.7, height: 0.20 });
         break;
       case 'legs':
-        frames.push({ targetY: y(s.bodyY), dist: 1.05, azimuth: side * 0.6, height: 0.12 });
+        frames.push({ targetY: 0.24, dist: 1.42, azimuth: side * 0.72, height: 0.07 });
         break;
     }
   }
@@ -82,11 +82,12 @@ type Props = {
 };
 
 export default function CameraRig({ progress, mouse, parallax, frozen, onFocusChange }: Props) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const frames = useMemo(buildKeyframes, []);
   const cur = useRef({ targetY: frames[0].targetY, dist: frames[0].dist, azimuth: frames[0].azimuth, height: frames[0].height });
   const look = useMemo(() => new THREE.Vector3(), []);
   const par = useRef({ x: 0, y: 0 });
+  const framing = useRef(0);
 
   useFrame((_, delta) => {
     const n = frames.length - 1;
@@ -116,14 +117,20 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     par.current.x = THREE.MathUtils.damp(par.current.x, px, 8, delta);
     par.current.y = THREE.MathUtils.damp(par.current.y, py, 8, delta);
 
-    const { targetY, dist, azimuth, height } = cur.current;
+    const { targetY, azimuth, height } = cur.current;
+    const hipClearance = 1 - smootherstep(Math.abs(targetY - 0.62) / 0.26);
+    const dist = Math.max(cur.current.dist, 0.94 + 1.36 * hipClearance);
     const az = azimuth + par.current.x * 0.06;
+    const heroOffset = size.width >= 1000 ? -0.56 * (1 - smootherstep(p)) : 0;
+    framing.current = THREE.MathUtils.damp(framing.current, heroOffset, L, delta);
+    const offsetX = Math.cos(az) * framing.current;
+    const offsetZ = -Math.sin(az) * framing.current;
     camera.position.set(
-      Math.sin(az) * dist,
+      Math.sin(az) * dist + offsetX,
       targetY + height + par.current.y * 0.04,
-      Math.cos(az) * dist,
+      Math.cos(az) * dist + offsetZ,
     );
-    look.set(0, targetY, 0);
+    look.set(offsetX, targetY, offsetZ);
     camera.lookAt(look);
 
     onFocusChange?.(look, dist);

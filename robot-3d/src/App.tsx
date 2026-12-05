@@ -105,9 +105,7 @@ function StationCard({ s, active }: { s: Station; active: boolean }) {
   const badge = s.phase === 'in-progress' ? 'In progress' : s.phase === 'planned' ? 'Planned' : null;
   return (
     <div className={`card ${s.side} ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
-      <div className="card-index" aria-hidden="true">{s.no.replace('PRJ-', '')}</div>
       <div className="card-hud">
-        <span className="card-no">{s.no}</span>
         <span className="card-region">{s.hud}</span>
         {badge && (
           <span className="card-status" role="status">
@@ -132,7 +130,8 @@ function StationCard({ s, active }: { s: Station; active: boolean }) {
           muted
           loop
           playsInline
-          autoPlay={active}
+          controls
+          preload="none"
           aria-label={`${s.title} demonstration`}
         />
       )}
@@ -140,23 +139,24 @@ function StationCard({ s, active }: { s: Station; active: boolean }) {
         <div className="card-gallery">
           {s.gallery.map((g) => (
             <figure key={g.src}>
-              <video src={g.src} poster={g.poster} muted loop playsInline autoPlay={active} aria-label={g.caption} />
+              <video src={g.src} poster={g.poster} muted loop playsInline controls preload="none" aria-label={g.caption} />
               <figcaption>{g.caption}</figcaption>
             </figure>
           ))}
         </div>
       )}
       {s.media?.type === 'image' && (
-        <img src={s.media.src} alt={`${s.title} preview`} loading="lazy" />
+        <img src={s.media.src} alt={s.media.alt ?? `${s.title} preview`} loading="lazy" />
       )}
       <div className="card-tags">
         {s.tags.map((t) => (
           <span key={t}>{t}</span>
         ))}
       </div>
+      {s.demo && <a className="card-link case" href={s.demo}>Watch Demo</a>}
       {s.caseStudy && (
         <a className="card-link case" href={s.caseStudy}>
-          {s.id === 'humanoidrl' ? 'Read the case study →' : 'Technical notes →'}
+          {s.id === 'humanoidrl' ? 'Read the case study' : 'Technical notes'}
         </a>
       )}
       {s.link ? (
@@ -253,7 +253,7 @@ export default function App() {
           <Suspense fallback={null}>
             <Stage mode={mode} tier={tier} />
             <RobotModel
-              activeRegion={activeRegion}
+              activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
               idle={!reduced}
               onReady={() => setModelReady(true)}
             />
@@ -279,7 +279,7 @@ export default function App() {
       <header className="hud">
         <div className="hud-name">HRIDIK HINGORANI</div>
         <div className="hud-status">
-          {activeStation ? `${activeStation.no} · ${activeStation.hud}` : 'DIAGNOSTIC MODE'}
+          {activeStation ? activeStation.hud : 'PORTFOLIO'}
         </div>
         <nav className="hud-actions" aria-label="Site">
           <a href="/k1.html">K1 case study</a>
@@ -293,15 +293,25 @@ export default function App() {
       <main className="scroll-col">
         <section className="panel hero">
           <div className="hero-copy">
-            <p className="hero-kicker">Robotics · Reinforcement Learning · Control Systems</p>
+            <p className="hero-kicker">Computer Engineering at UIUC · Embedded Systems · Robotics</p>
             <h1>Hridik Hingorani</h1>
             <p className="hero-role">
-              Computer Engineering at UIUC, Mathematics minor, graduating May 2027. I train humanoid
-              policies in simulation, run them on real robots, and write the feedback controllers underneath.
+              I bring up embedded hardware, write the software that connects it, and test it on real robots and vehicles.
+              Computer Engineering at UIUC, Mathematics minor, May 2027.
             </p>
             <div className="hero-feature">
-              <a className="hero-feature-title" href="/k1.html">
-                Featured: sim-to-real push recovery on the Booster K1 humanoid →
+              <div className="hero-lead">
+                <a href="/projects.html#glasses-demo" aria-label="Watch the smart glasses demo">
+                  <img src="/media/smart-glasses-poster.jpg" width="1200" height="675" alt="Assembled smart glasses prototype with its OV5640 camera" />
+                </a>
+                <div>
+                  <a className="hero-feature-title" href="/projects.html#glasses">{stations[0].title}</a>
+                  <p>Camera bring-up, custom PCB firmware, and live component recognition.</p>
+                  <a className="feature-action" href="/projects.html#glasses-demo">Watch Demo</a>
+                </div>
+              </div>
+              <a className="hero-feature-title hero-secondary" href="/k1.html">
+                Humanoid Push Recovery, Booster K1
               </a>
               <ul className="hero-stats" aria-label="Research highlights">
                 {highlights.map((h) => (
@@ -322,19 +332,18 @@ export default function App() {
               </div>
             </div>
             <p className="hero-sub">
-              Eleven projects, mapped head to toe on the robot. Scroll to run the check.
+              Scroll to explore the projects on the robot.
             </p>
             <p className="hero-note">
               {staticView
                 ? 'Static view: the interactive robot could not load. Projects are mapped head to toe below.'
                 : 'The render is a Unitree G1 model, used here for visualization.'}
             </p>
-            <div className="scroll-cue">▼</div>
           </div>
         </section>
 
         {stations.map((s, i) => (
-          <section className="panel" key={s.id}>
+          <section className="panel" id={s.id} key={s.id}>
             <StationCard s={s} active={section === i + 1} />
           </section>
         ))}
