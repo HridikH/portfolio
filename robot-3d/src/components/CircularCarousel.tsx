@@ -17,24 +17,14 @@ type Props = {
   children: ReactNode;
 };
 
-type Drag = {
-  pointer: number;
-  startX: number;
-  startY: number;
-  startRotation: number;
-  lastRotation: number;
-  lastTime: number;
-  velocity: number;
-  active: boolean;
-};
-
 export default function CircularCarousel({ id, title, items, index, onSelect, children }: Props) {
   const [rotation, setRotation] = useState(index);
   const position = useRef(index);
+  const target = useRef(index);
   const selectedIndex = useRef(index);
   const animation = useRef(0);
-  const drag = useRef<Drag | null>(null);
-  const suppressClick = useRef(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ id: number; x: number; y: number } | null>(null);
   const count = items.length;
   const spacing = Math.PI * 2 / count;
   const wrap = (value: number) => ((value % count) + count) % count;
@@ -44,170 +34,137 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
     setRotation(value);
   }
 
-  function animate(target: number, duration: number) {
+  function advance(direction: number) {
+    const destination = target.current + direction;
+    target.current = destination;
+    selectedIndex.current = wrap(destination);
+    onSelect(selectedIndex.current);
     cancelAnimationFrame(animation.current);
-    const start = position.current;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(target - start) < 0.001) {
-      update(target);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update(destination);
       return;
     }
+    const start = position.current;
     const startTime = performance.now();
     const step = (time: number) => {
-      const phase = Math.min(1, (time - startTime) / duration);
-      const eased = 1 - (1 - phase) ** 3;
-      update(start + (target - start) * eased);
-      if (phase < 1) animation.current = requestAnimationFrame(step);
+      const progress = Math.min(1, (time - startTime) / 440);
+      update(start + (destination - start) * (1 - (1 - progress) ** 3));
+      if (progress < 1) animation.current = requestAnimationFrame(step);
     };
     animation.current = requestAnimationFrame(step);
   }
+
+  const swipe = useRef(advance);
+  swipe.current = advance;
 
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
   useEffect(() => {
     if (selectedIndex.current === index) return;
     cancelAnimationFrame(animation.current);
+    target.current = index;
     selectedIndex.current = index;
     update(index);
   }, [index]);
 
-  function select(target: number, duration = 420) {
-    const next = wrap(Math.round(target));
-    selectedIndex.current = next;
-    onSelect(next);
-    animate(target, duration);
-  }
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
 
-  function bringForward(itemIndex: number) {
-    const turns = Math.round((position.current - itemIndex) / count);
-    select(itemIndex + count * turns);
-  }
+    let axis: 'x' | 'y' | null = null;
+    let lastEvent = -Infinity;
+    let horizontal = 0;
+    let handled = false;
 
-  function advance(delta: number) {
-    bringForward(wrap(selectedIndex.current + delta));
-  }
-
-  function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0 ||
-      (event.target as HTMLElement).closest('.carousel-tile-active a, .carousel-tile-active video')) return;
-    suppressClick.current = false;
-    drag.current = {
-      pointer: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startRotation: position.current,
-      lastRotation: position.current,
-      lastTime: performance.now(),
-      velocity: 0,
-      active: false,
-    };
-  }
-
-  function moveDrag(event: PointerEvent<HTMLDivElement>) {
-    const active = drag.current;
-    if (!active || active.pointer !== event.pointerId) return;
-    const dx = event.clientX - active.startX;
-    const dy = event.clientY - active.startY;
-    if (!active.active) {
-      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
-        drag.current = null;
-        return;
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
+      const now = performance.now();
+      if (now - lastEvent > 170) {
+        axis = null;
+        horizontal = 0;
+        handled = false;
       }
-      if (Math.abs(dx) < 8) return;
-      active.active = true;
-      suppressClick.current = true;
-      cancelAnimationFrame(animation.current);
-      active.startRotation = position.current;
-      active.lastRotation = position.current;
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    const width = event.currentTarget.clientWidth;
-    const value = active.startRotation - dx / Math.max(64, width * (count < 5 ? 0.36 : 0.19));
-    const now = performance.now();
-    const elapsed = now - active.lastTime;
-    if (elapsed >= 8) {
-      active.velocity = 0.4 * active.velocity + 0.6 * (value - active.lastRotation) / elapsed;
-      active.lastRotation = value;
-      active.lastTime = now;
-    }
-    update(value);
+      lastEvent = now;
+      axis ??= Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.2 ? 'x' : 'y';
+      if (axis === 'y' || Math.abs(event.deltaY) > Math.abs(event.deltaX)) return;
+
+      // Trackpad inertia is one gesture, so it advances at most one card.
+      event.preventDefault();
+      const units = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+      horizontal += event.deltaX * units;
+      if (!handled && Math.abs(horizontal) >= 28) {
+        handled = true;
+        swipe.current(Math.sign(horizontal));
+      }
+    };
+
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    return () => element.removeEventListener('wheel', handleWheel);
+  }, []);
+
+  function startSwipe(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    if ((event.target as HTMLElement).closest('video')) return;
+    touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   }
 
-  function endDrag(event: PointerEvent<HTMLDivElement>, cancelled = false) {
-    const active = drag.current;
-    if (!active || active.pointer !== event.pointerId) return;
-    drag.current = null;
-    if (!active.active) return;
-    const velocity = !cancelled && performance.now() - active.lastTime < 110 ? active.velocity : 0;
-    const drift = Math.max(-3.5, Math.min(3.5, velocity * 235));
-    const target = position.current + drift;
-    select(Math.round(target), 480 + Math.abs(drift) * 105);
+  function endSwipe(event: PointerEvent<HTMLDivElement>) {
+    const start = touch.current;
+    if (!start || start.id !== event.pointerId) return;
+    touch.current = null;
+
+    const x = event.clientX - start.x;
+    const y = event.clientY - start.y;
+    if (Math.abs(x) >= 35 && Math.abs(x) > Math.abs(y) * 1.25) advance(-Math.sign(x));
   }
 
   return (
-    <div className={`carousel-frame ${id}-frame`} role="region" aria-labelledby={`${id}-heading`}>
+    <div className="project-gallery" role="region" aria-labelledby={`${id}-heading`}>
       <header className="carousel-header">
-        <h2 id={`${id}-heading`}>{title}</h2>
+        <div>
+          <h2 id={`${id}-heading`}>{title}</h2>
+          <p>Swipe sideways to browse</p>
+        </div>
         <span className="carousel-position" aria-live="polite">
           <span className="sr-only">{items[index].title}, </span>{index + 1} / {count}
         </span>
       </header>
-      <div className="carousel-window"
-        onKeyDown={(event) => {
-          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-          event.preventDefault();
-          const viewport = event.currentTarget;
-          advance(event.key === 'ArrowLeft' ? -1 : 1);
-          requestAnimationFrame(() => viewport.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true }));
-        }}
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={(event) => endDrag(event, true)}
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
+      <div className="carousel-window" ref={viewport}
+        onPointerDown={startSwipe} onPointerUp={endSwipe}
+        onPointerCancel={() => { touch.current = null; }}
       >
         <div className="carousel-ring">
+          <div className="carousel-robot-space" aria-hidden="true" />
           {items.map((item, itemIndex) => {
             const offset = wrap(itemIndex - rotation + count / 2) - count / 2;
             const angle = offset * spacing;
             const depth = (1 - Math.cos(angle)) / 2;
-            const selected = itemIndex === index;
-            const hidden = depth > 0.67;
             const style = {
               '--ring-x': Math.sin(angle),
               '--ring-depth': depth,
               '--ring-layer': Math.round((1 - depth) * 100),
               '--ring-angle': `${-Math.sin(angle) * 61}deg`,
-              '--ring-opacity': hidden ? 0 : 1 - depth * 0.82,
+              '--ring-opacity': depth > 0.67 ? 0 : 1 - depth * 0.82,
             } as CSSProperties;
 
-            if (selected) return (
+            if (itemIndex === index) return (
               <article key={item.id} className="carousel-tile carousel-tile-active" style={style}
-                tabIndex={0} aria-current="true" aria-label={item.title}>
+                aria-current="true" aria-label={item.title}>
                 {children}
               </article>
             );
 
             return (
-              <button type="button" key={item.id} className="carousel-tile carousel-tile-preview" style={style}
-                tabIndex={-1} aria-hidden={hidden || undefined} disabled={hidden}
-                onClick={() => bringForward(itemIndex)}>
+              <div key={item.id} className="carousel-tile carousel-tile-preview" style={style} aria-hidden="true">
                 {item.image && <img className="tile-image" src={item.image} alt="" loading="lazy" decoding="async" draggable={false} />}
                 <span className="tile-label">
                   {item.subtitle && <span className="tile-subtitle">{item.subtitle}</span>}
                   <span className="tile-title">{item.title}</span>
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>
-      </div>
-      <div className="carousel-controls">
-        <button type="button" onClick={() => advance(-1)} aria-label="Previous project">Previous</button>
-        <button type="button" onClick={() => advance(1)} aria-label="Next project">Next</button>
       </div>
     </div>
   );

@@ -62,7 +62,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
   const ringOffsetY = useRef(0);
 
   useEffect(() => {
-    const windows = [...document.querySelectorAll<HTMLElement>('.carousel-window')];
+    const windows = [...document.querySelectorAll<HTMLElement>('.carousel-robot-space')];
     const measure = () => { rings.current = windows.map((viewport) => viewport.getBoundingClientRect()); };
     const observer = new ResizeObserver(measure);
     const main = document.querySelector('.scroll-col');
@@ -103,7 +103,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     }
     ringWeight.current = THREE.MathUtils.damp(ringWeight.current, frozen ? 0 : weight, L, delta);
     const blend = ringWeight.current;
-    const ringDist = ring ? 1.32 * size.height / (0.63 * ring.height * (size.width < 600 ? 0.34 : 0.43)) : 4.9;
+    const ringDist = ring ? 1.32 * size.height / (0.63 * ring.height * (size.width < 600 ? 0.84 : 0.88)) : 4.9;
     const goal = {
       targetY: lerp(lerp(a.targetY, b.targetY, f), 0.66, blend),
       dist: lerp(lerp(a.dist, b.dist, f) + 0.18 * arc, ringDist, blend),
@@ -116,7 +116,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     cur.current.height = THREE.MathUtils.damp(cur.current.height, goal.height, L, delta);
     if (ring) {
       const x = ring.left + ring.width / 2 - size.width / 2;
-      const y = ring.top + ring.height * (size.width < 600 ? 0.22 : 0.265) - size.height / 2;
+      const y = ring.top + ring.height * 0.51 - size.height / 2;
       ringOffsetX.current = THREE.MathUtils.damp(ringOffsetX.current, x, L, delta);
       ringOffsetY.current = THREE.MathUtils.damp(ringOffsetY.current, y, L, delta);
     }
