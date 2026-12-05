@@ -2,13 +2,13 @@
    Same palette and type as the 3D homepage (src/styles.css), laid out as a readable document. */
 :root {
   color-scheme: dark;
-  --stage: #101416;
-  --paper: #171d20;
-  --text: #edf3f3;
-  --accent: #85d8d6;
-  --secondary: #85d8d6;
-  --steel: #aababc;
-  --rule: #344247;
+  --stage: #0b0c0b;
+  --paper: #151715;
+  --text: #f4f5f1;
+  --accent: #c0f45b;
+  --secondary: #c0f45b;
+  --steel: #b3b9b2;
+  --rule: #343a31;
   --pending: #e0aa69;
   --mono: 'SF Mono', ui-monospace, Menlo, monospace;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -54,7 +54,7 @@ h3 { font-size: 1.08rem; margin: 1.8rem 0 0.5rem; }
 p, ul, ol { margin: 0 0 0.9rem; max-width: 72ch; }
 ul, ol { padding-left: 1.3rem; }
 li { margin-bottom: 0.3rem; }
-.lede { font-size: 1.12rem; color: #cbd7d8; max-width: 68ch; }
+.lede { font-size: 1.12rem; color: #d4d9d0; max-width: 68ch; }
 .muted { color: var(--steel); }
 .small { font-size: 0.88rem; }
 code, .mono { font-family: var(--mono); font-size: 0.86em; }
@@ -81,20 +81,20 @@ code, .mono { font-family: var(--mono); font-size: 0.86em; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0.2rem; }
 .btn {
   display: inline-block; padding: 0.45rem 0.95rem; border-radius: 999px; text-decoration: none;
-  border: 1px solid #344247; color: var(--text); background: var(--paper); font-size: 0.88rem;
+  border: 1px solid #343a31; color: var(--text); background: var(--paper); font-size: 0.88rem;
 }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #101416; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0c0b; }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
-.btn.primary:hover { color: #101416; background: var(--secondary); }
+.btn.primary:hover { color: #0b0c0b; background: var(--secondary); }
 
 /* tables */
 .tw { overflow-x: auto; margin: 0.8rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 table { border-collapse: collapse; font-size: 0.88rem; min-width: 100%; background: var(--paper); border-radius: 10px; overflow: hidden; }
 caption { text-align: left; font-size: 0.8rem; color: var(--steel); padding: 0 0 0.4rem; caption-side: top; }
 th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-th { font-weight: 600; background: #202b30; white-space: nowrap; }
+th { font-weight: 600; background: #20251f; white-space: nowrap; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-tr.hl td { background: #1e3036; }
+tr.hl td { background: #20281e; }
 
 /* figures */
 figure.fig { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 1rem; margin: 1.2rem 0; }
@@ -102,7 +102,7 @@ figure.fig img, figure.fig svg { width: 100%; height: auto; display: block; }
 figure.fig figcaption { font-size: 0.84rem; color: var(--steel); margin-top: 0.6rem; max-width: 80ch; }
 
 pre {
-  background: #202b30; color: #edf3f3; border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto;
+  background: #20251f; color: #f4f5f1; border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto;
   font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; margin: 0.8rem 0 1.2rem;
 }
 pre .cm { color: #8e8e93; }
@@ -112,7 +112,7 @@ pre .cm { color: #8e8e93; }
 .src { font-size: 0.78rem; color: var(--steel); margin-top: -0.8rem; margin-bottom: 1.2rem; }
 
 .note {
-  border-left: 3px solid var(--accent); background: #1e3036; padding: 0.7rem 1rem; border-radius: 0 8px 8px 0;
+  border-left: 3px solid var(--accent); background: #20281e; padding: 0.7rem 1rem; border-radius: 0 8px 8px 0;
   margin: 1rem 0; max-width: 80ch; font-size: 0.93rem;
 }
 .note.warn { border-color: var(--pending); background: #30291e; }

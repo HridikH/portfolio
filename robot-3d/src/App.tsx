@@ -304,13 +304,13 @@ export default function App() {
         <section className="panel hero">
           <div className="hero-copy">
             <p className="hero-kicker">Computer Engineering · University of Illinois Urbana-Champaign</p>
-            <h1>Hridik Hingorani</h1>
+            <h1>Hridik <span>Hingorani</span></h1>
             <p className="hero-role">
               I write firmware, bring up boards, and test control software on robots and vehicles.
             </p>
             <p className="hero-sub">Computer Engineering B.S. · Mathematics minor · May 2027</p>
             <nav className="hero-links" aria-label="Portfolio sections">
-              <a href="#highlights">Selected work</a>
+              <a className="action-primary" href="#highlights">Selected work</a>
               <a href="#archive">Archive</a>
               <a href="/projects.html">Engineering notes</a>
               <a href="/projects.html#skills">Skills</a>
@@ -321,15 +321,16 @@ export default function App() {
         <section className="panel project-panel right" id="highlights" aria-labelledby="featured-title">
           <article className="featured-card" id="glasses">
             <span id="projects" aria-hidden="true" />
-            <h2 id="featured-title">Selected work</h2>
+            <header className="featured-heading">
+              <p className="work-context">ECE 445 senior design · Embedded vision</p>
+              <h2 id="featured-title"><a href="/glasses.html">Smart Glasses</a></h2>
+            </header>
             <video className="featured-media" controls playsInline preload="none" poster="/media/smart-glasses-poster.jpg"
               aria-label="Narrated Smart Glasses demonstration">
               <source src="/media/smart-glasses-demo.mp4" type="video/mp4" />
               <track kind="captions" src="/media/smart-glasses-en.vtt" srcLang="en" label="English" />
             </video>
             <div className="featured-copy">
-              <p className="work-context">ECE 445 senior design · Embedded vision</p>
-              <h3><a href="/glasses.html">Smart Glasses</a></h3>
               <p>A wearable that identifies electronic components and retrieves datasheets. I brought up the ESP32-S3 camera path and worked on the UART JPEG transport and diagnostics.</p>
               <p className="work-caption"><a href="/glasses.html#validation">20/20 UART stress-test captures passed</a> with an emulated camera.</p>
               <div className="featured-links">
@@ -342,6 +343,10 @@ export default function App() {
 
         <section className="panel project-panel left" id="humanoidrl" aria-label="Booster K1 Push Recovery">
           <article className="featured-card">
+            <header className="featured-heading">
+              <p className="work-context">Humanoid locomotion · Sim-to-real</p>
+              <h2><a href="/k1.html">Booster K1 Push Recovery</a></h2>
+            </header>
             <div className="featured-evidence">
               {robotTests.clip && (
                 <video className="featured-media" src={robotTests.clip.src} poster={robotTests.clip.poster}
@@ -356,8 +361,6 @@ export default function App() {
               </figure>
             </div>
             <div className="featured-copy">
-              <p className="work-context">Humanoid locomotion · Sim-to-real</p>
-              <h3><a href="/k1.html">Booster K1 Push Recovery</a></h3>
               <p>I built the push curriculum and fall-rate benchmark for a walking policy, then tested the policy on the physical K1 with the team.</p>
               <dl className="featured-results">
                 {[simulation, robotTests, training].map((metric) => (
