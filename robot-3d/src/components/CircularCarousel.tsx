@@ -19,10 +19,12 @@ type Props = {
 
 export default function CircularCarousel({ id, title, items, index, onSelect, children }: Props) {
   const [rotation, setRotation] = useState(index);
+  const [turning, setTurning] = useState(false);
   const position = useRef(index);
   const target = useRef(index);
   const selectedIndex = useRef(index);
   const animation = useRef(0);
+  const motion = useRef<{ destination: number; complete?: () => void }>({ destination: index });
   const viewport = useRef<HTMLDivElement>(null);
   const touch = useRef<{ id: number; x: number; y: number } | null>(null);
   const count = items.length;
@@ -34,72 +36,96 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
     setRotation(value);
   }
 
-  function advance(direction: number) {
-    const destination = target.current + direction;
-    target.current = destination;
-    selectedIndex.current = wrap(destination);
-    onSelect(selectedIndex.current);
-    cancelAnimationFrame(animation.current);
-
+  function moveTo(destination: number, complete?: () => void) {
+    motion.current = { destination, complete };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       update(destination);
+      complete?.();
       return;
     }
-    const start = position.current;
-    const startTime = performance.now();
+    if (animation.current) return;
+
+    let lastFrame = performance.now();
     const step = (time: number) => {
-      const progress = Math.min(1, (time - startTime) / 440);
-      update(start + (destination - start) * (1 - (1 - progress) ** 3));
-      if (progress < 1) animation.current = requestAnimationFrame(step);
+      const { destination, complete } = motion.current;
+      const remaining = destination - position.current;
+      if (Math.abs(remaining) < 0.012) {
+        update(destination);
+        animation.current = 0;
+        complete?.();
+        return;
+      }
+      const elapsed = Math.max(0, Math.min(250, time - lastFrame));
+      lastFrame = time;
+      update(position.current + remaining * (1 - Math.exp(-elapsed / 62)));
+      animation.current = requestAnimationFrame(step);
     };
     animation.current = requestAnimationFrame(step);
   }
 
-  const swipe = useRef(advance);
-  swipe.current = advance;
+  function settle(destination: number) {
+    target.current = destination;
+    moveTo(destination, () => {
+      selectedIndex.current = wrap(destination);
+      onSelect(selectedIndex.current);
+      setTurning(false);
+    });
+  }
+
+  function advance(direction: number) {
+    setTurning(true);
+    settle(target.current + direction);
+  }
+
+  const gesture = useRef({ moveTo, settle });
+  gesture.current = { moveTo, settle };
 
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
   useEffect(() => {
     if (selectedIndex.current === index) return;
     cancelAnimationFrame(animation.current);
+    animation.current = 0;
     target.current = index;
     selectedIndex.current = index;
     update(index);
+    setTurning(false);
   }, [index]);
 
   useEffect(() => {
     const element = viewport.current;
     if (!element) return;
 
-    let axis: 'x' | 'y' | null = null;
-    let lastEvent = -Infinity;
     let horizontal = 0;
-    let handled = false;
+    let anchor = 0;
+    let idle = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const handleWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
-      const now = performance.now();
-      if (now - lastEvent > 170) {
-        axis = null;
-        horizontal = 0;
-        handled = false;
-      }
-      lastEvent = now;
-      axis ??= Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.2 ? 'x' : 'y';
-      if (axis === 'y' || Math.abs(event.deltaY) > Math.abs(event.deltaX)) return;
-
-      // Trackpad inertia is one gesture, so it advances at most one card.
+      if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.2) return;
       event.preventDefault();
+      if (!idle) anchor = target.current;
+
       const units = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-      horizontal += event.deltaX * units;
-      if (!handled && Math.abs(horizontal) >= 28) {
-        handled = true;
-        swipe.current(Math.sign(horizontal));
+      horizontal = Math.max(-120, Math.min(120, horizontal + event.deltaX * units));
+      if (!reduced.matches && Math.abs(horizontal) > 3) {
+        setTurning(true);
+        gesture.current.moveTo(anchor + horizontal / 120);
       }
+
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        const direction = Math.abs(horizontal) >= 28 ? Math.sign(horizontal) : 0;
+        idle = 0;
+        horizontal = 0;
+        gesture.current.settle(anchor + direction);
+      }, 135);
     };
 
     element.addEventListener('wheel', handleWheel, { passive: false });
-    return () => element.removeEventListener('wheel', handleWheel);
+    return () => {
+      window.clearTimeout(idle);
+      element.removeEventListener('wheel', handleWheel);
+    };
   }, []);
 
   function startSwipe(event: PointerEvent<HTMLDivElement>) {
@@ -147,15 +173,8 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
               '--ring-opacity': depth > 0.67 ? 0 : 1 - depth * 0.82,
             } as CSSProperties;
 
-            if (itemIndex === index) return (
-              <article key={item.id} className="carousel-tile carousel-tile-active" style={style}
-                aria-current="true" aria-label={item.title}>
-                {children}
-              </article>
-            );
-
             return (
-              <div key={item.id} className="carousel-tile carousel-tile-preview" style={style} aria-hidden="true">
+              <div key={item.id} className="carousel-tile carousel-tile-preview" style={style} aria-hidden="true" data-covered={itemIndex === index && !turning}>
                 {item.image && <img className="tile-image" src={item.image} alt="" loading="lazy" decoding="async" draggable={false} />}
                 <span className="tile-label">
                   {item.subtitle && <span className="tile-subtitle">{item.subtitle}</span>}
@@ -164,6 +183,10 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
               </div>
             );
           })}
+          <article className="carousel-tile carousel-tile-active" data-turning={turning}
+            aria-current="true" aria-label={items[index].title}>
+            {children}
+          </article>
         </div>
       </div>
     </div>

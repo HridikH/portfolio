@@ -56,18 +56,28 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
   const par = useRef({ x: 0, y: 0 });
   const framing = useRef(1);
 
-  const rings = useRef<DOMRect[]>([]);
+  const gallery = useRef<{ slot: DOMRect; bounds: DOMRect; headerBottom: number }>();
   const ringWeight = useRef(0);
-  const ringOffsetX = useRef(0);
   const ringOffsetY = useRef(0);
 
   useEffect(() => {
-    const windows = [...document.querySelectorAll<HTMLElement>('.carousel-robot-space')];
-    const measure = () => { rings.current = windows.map((viewport) => viewport.getBoundingClientRect()); };
+    const slot = document.querySelector('.carousel-robot-space');
+    const windowElement = slot?.closest('.carousel-window');
+    if (!slot || !windowElement) return;
+    const header = document.querySelector('.hud');
+    const measure = () => {
+      gallery.current = {
+        slot: slot.getBoundingClientRect(),
+        bounds: windowElement.getBoundingClientRect(),
+        headerBottom: header?.getBoundingClientRect().bottom ?? 0,
+      };
+    };
     const observer = new ResizeObserver(measure);
     const main = document.querySelector('.scroll-col');
     if (main) observer.observe(main);
-    windows.forEach((viewport) => observer.observe(viewport));
+    observer.observe(windowElement);
+    observer.observe(slot);
+    if (header) observer.observe(header);
     measure();
     window.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
@@ -91,19 +101,17 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
 
     const lerp = THREE.MathUtils.lerp;
     const L = 15;
-    let ring: DOMRect | undefined;
-    let weight = 0;
-    for (const rect of rings.current) {
-      const visible = Math.max(0, Math.min(rect.bottom, size.height) - Math.max(rect.top, 0));
-      const candidate = THREE.MathUtils.smoothstep(visible / rect.height, 0.22, 0.8);
-      if (candidate > weight) {
-        ring = rect;
-        weight = candidate;
-      }
-    }
+    const view = gallery.current;
+    const top = (view?.headerBottom ?? 0) + 12;
+    const bottom = size.height - 20;
+    const available = Math.max(1, bottom - top);
+    const spaceAboveCard = Math.max(155, Math.min(bottom, view?.slot.bottom ?? bottom) - top);
+    const robotPixels = Math.min((view?.slot.height ?? 420) * 0.82, spaceAboveCard * 0.82, size.width * 1.06);
+    const visible = view ? Math.min(view.bounds.bottom, bottom) - Math.max(view.bounds.top, top) : 0;
+    const weight = THREE.MathUtils.smoothstep(visible, 0, Math.min(220, available * 0.42));
     ringWeight.current = THREE.MathUtils.damp(ringWeight.current, frozen ? 0 : weight, L, delta);
     const blend = ringWeight.current;
-    const ringDist = ring ? 1.32 * size.height / (0.63 * ring.height * (size.width < 600 ? 0.84 : 0.88)) : 4.9;
+    const ringDist = ROBOT_HEIGHT * size.height / (2 * Math.tan(THREE.MathUtils.degToRad(35 / 2)) * robotPixels);
     const goal = {
       targetY: lerp(lerp(a.targetY, b.targetY, f), 0.66, blend),
       dist: lerp(lerp(a.dist, b.dist, f) + 0.18 * arc, ringDist, blend),
@@ -114,11 +122,10 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     cur.current.dist = THREE.MathUtils.damp(cur.current.dist, goal.dist, L, delta);
     cur.current.azimuth = THREE.MathUtils.damp(cur.current.azimuth, goal.azimuth, L, delta);
     cur.current.height = THREE.MathUtils.damp(cur.current.height, goal.height, L, delta);
-    if (ring) {
-      const x = ring.left + ring.width / 2 - size.width / 2;
-      const y = ring.top + ring.height * 0.51 - size.height / 2;
-      ringOffsetX.current = THREE.MathUtils.damp(ringOffsetX.current, x, L, delta);
-      ringOffsetY.current = THREE.MathUtils.damp(ringOffsetY.current, y, L, delta);
+    if (view) {
+      const halfEnvelope = robotPixels * 0.56;
+      const anchor = THREE.MathUtils.clamp(view.slot.top + view.slot.height / 2, top + halfEnvelope, Math.max(top + halfEnvelope, Math.min(bottom, view.slot.bottom) - halfEnvelope));
+      ringOffsetY.current = THREE.MathUtils.damp(ringOffsetY.current, anchor - size.height / 2, L, delta);
     }
 
     // mouse parallax, damped, desktop only
@@ -130,20 +137,20 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const { targetY, azimuth, height } = cur.current;
     const hipClearance = 1 - smootherstep(Math.abs(targetY - 0.62) / 0.26);
     const dist = Math.max(cur.current.dist, 0.94 + 1.36 * hipClearance);
-    const az = azimuth + par.current.x * 0.045;
+    const az = azimuth + par.current.x * 0.045 * (1 - blend);
     const viewport = THREE.MathUtils.smoothstep(size.width, 760, 1120);
     const placement = THREE.MathUtils.lerp(frameSide(i), frameSide(i + 1), f);
     framing.current = THREE.MathUtils.damp(framing.current, placement, L, delta);
     const halfWidth = dist * Math.tan(THREE.MathUtils.degToRad(35 / 2)) * size.width / size.height;
     const metersPerPixel = 2 * halfWidth / size.width;
     const offset = lerp(Math.min(halfWidth * 0.58, 1.05) * -framing.current * viewport,
-      -ringOffsetX.current * metersPerPixel, blend);
+      0, blend);
     const verticalOffset = ringOffsetY.current * metersPerPixel * blend;
     const offsetX = Math.cos(az) * offset;
     const offsetZ = -Math.sin(az) * offset;
     camera.position.set(
       Math.sin(az) * dist + offsetX,
-      targetY + verticalOffset + height + par.current.y * 0.04,
+      targetY + verticalOffset + height + par.current.y * 0.04 * (1 - blend),
       Math.cos(az) * dist + offsetZ,
     );
     look.set(offsetX, targetY + verticalOffset, offsetZ);

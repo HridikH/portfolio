@@ -502,7 +502,7 @@ button:focus-visible,
 .carousel-header h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); letter-spacing: -0.035em; }
 .carousel-header p { margin-top: 0.35rem; color: var(--steel); font-size: 0.9rem; }
 .carousel-position { color: var(--steel); font: 0.8rem var(--mono); white-space: nowrap; }
-.carousel-window { overflow: clip; touch-action: pan-y; }
+.carousel-window { overflow: clip; overflow-anchor: none; touch-action: pan-y; }
 .carousel-ring {
   --robot-space: clamp(22rem, 54vh, 38rem);
   position: relative;
@@ -531,8 +531,9 @@ button:focus-visible,
 }
 .carousel-tile-preview {
   position: absolute;
-  top: calc(var(--robot-space) - 1rem - var(--ring-depth) * 13rem);
-  left: calc(50% + var(--ring-x) * 45%);
+  top: calc(var(--robot-space) - 1rem);
+  left: 50%;
+  --orbit-width: min(90vw, 1188px);
   width: clamp(10rem, 34%, 24rem);
   height: clamp(13rem, 24vw, 22rem);
   display: flex;
@@ -540,9 +541,10 @@ button:focus-visible,
   justify-content: flex-end;
   overflow: hidden;
   opacity: var(--ring-opacity);
-  transform: translateX(-50%) translateZ(calc(var(--ring-depth) * -370px)) rotateY(var(--ring-angle));
+  transform: translate3d(calc(-50% + var(--ring-x) * var(--orbit-width) / 2), calc(var(--ring-depth) * -13rem), calc(var(--ring-depth) * -370px)) rotateY(var(--ring-angle));
   pointer-events: none;
 }
+.carousel-tile-preview[data-covered="true"] { visibility: hidden; }
 .carousel-tile-preview .tile-image { position: absolute; inset: 0 0 auto; width: 100%; height: 64%; object-fit: cover; }
 .tile-label {
   z-index: 1;
@@ -605,7 +607,12 @@ video.featured-media { object-fit: contain; }
   margin-inline: auto;
   border-color: #5d9799;
   box-shadow: 0 16px 42px #080c0e60;
-  transform: translateX(calc(var(--ring-x) * 35vw)) translateZ(calc(var(--ring-depth) * -240px)) rotateY(var(--ring-angle));
+  z-index: 101;
+  transition: opacity 140ms ease;
+}
+.carousel-tile-active[data-turning="true"] { visibility: hidden; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .carousel-tile-active { transition: none; }
 }
 .carousel-tile-active .card {
   width: 100%;
