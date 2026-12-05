@@ -254,6 +254,11 @@ export default function App() {
             <RobotModel
               activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
               idle={!reduced}
+              greeting={reduced ? undefined : {
+                progress,
+                start: 1.15 / (SECTIONS - 1),
+                end: 2.45 / (SECTIONS - 1),
+              }}
               onReady={() => setModelReady(true)}
             />
             <Effects tier={tier} focusTarget={focus.current} dofEnabled={dofClose && !reduced} />

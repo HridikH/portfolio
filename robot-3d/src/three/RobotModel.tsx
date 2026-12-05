@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -19,6 +19,8 @@ type Props = {
   activeRegion: Region | null;
   idle?: boolean; // servo micro-motion + breathing
   onReady?: (info: RobotHandle) => void;
+  greeting?: { progress: React.MutableRefObject<number>; start: number; end: number };
+
 };
 
 // Idle articulation targets (node name -> axis + amplitude rad + frequency Hz)
@@ -32,7 +34,40 @@ const IDLE_JOINTS: Array<{ node: string; axis: 'x' | 'y' | 'z'; amp: number; fre
   { node: 'right_wrist_roll_link', axis: 'x', amp: 0.01, freq: 0.15, phase: 2.2 },
 ];
 
-export default function RobotModel({ activeRegion, idle = true, onReady }: Props) {
+// The GLB stores its arm meshes as siblings. Add pivots at the original
+// joint origins and preserve every mesh's bind pose with attach().
+function greetingPivots(root: THREE.Object3D, head: THREE.Object3D | undefined) {
+  const upperArm = root.getObjectByName('right_shoulder_roll_link');
+  const forearm = root.getObjectByName('right_elbow_link');
+  const parent = upperArm?.parent;
+  if (!parent || !upperArm || !forearm || !head) return null;
+
+  const shoulder = new THREE.Group();
+  shoulder.position.copy(upperArm.position);
+  parent.add(shoulder);
+
+  const elbow = new THREE.Group();
+  elbow.position.copy(forearm.position);
+  parent.add(elbow);
+  for (const part of [...parent.children]) {
+    if (/^right_(elbow|wrist|hand)_/.test(part.name)) elbow.attach(part);
+  }
+  shoulder.attach(elbow);
+  shoulder.attach(upperArm);
+  const upperShell = root.getObjectByName('right_shoulder_yaw_link');
+  if (upperShell) shoulder.attach(upperShell);
+
+  const neck = new THREE.Group();
+  const bounds = new THREE.Box3().setFromObject(head);
+  bounds.getCenter(neck.position);
+  neck.position.y = bounds.min.y;
+  parent.worldToLocal(neck.position);
+  parent.add(neck);
+  neck.attach(head);
+  return { neck, shoulder, elbow };
+}
+
+export default function RobotModel({ activeRegion, idle = true, onReady, greeting }: Props) {
   const gltf = useGLTF(MODEL_URL, DRACO_PATH);
   const group = useRef<THREE.Group>(null!);
   const mats = useMemo(buildMaterials, []);
@@ -42,8 +77,11 @@ export default function RobotModel({ activeRegion, idle = true, onReady }: Props
   const baseQuats = useRef<Map<string, THREE.Quaternion>>(new Map());
   const highlight = useRef<Map<string, number>>(new Map()); // node -> 0..1
 
-  const scene = useMemo(() => {
-    const root = gltf.scene;
+  const { scene, pivots } = useMemo(() => {
+    const root = gltf.scene.clone(true);
+    meshes.current.clear();
+    baseQuats.current.clear();
+    highlight.current.clear();
 
     // Assign materials by URDF group + node overrides, clone per mesh.
     root.traverse((obj) => {
@@ -97,6 +135,8 @@ export default function RobotModel({ activeRegion, idle = true, onReady }: Props
       meshes.current.set('face_led', [ledMesh]);
     }
 
+    const gesture = greetingPivots(root, head);
+
     // Save base orientations for idle articulation.
     for (const j of IDLE_JOINTS) {
       const node = root.getObjectByName(j.node);
@@ -111,7 +151,7 @@ export default function RobotModel({ activeRegion, idle = true, onReady }: Props
     const height = bbox.max.y - bbox.min.y;
     onReady?.({ height });
 
-    return root;
+    return { scene: root, pivots: gesture };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf]);
 
@@ -119,10 +159,6 @@ export default function RobotModel({ activeRegion, idle = true, onReady }: Props
   const accent = useMemo(() => new THREE.Color(palette.accent), []);
   const euler = useMemo(() => new THREE.Euler(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
-
-  useEffect(() => {
-    // reset highlight targets when region changes
-  }, [activeRegion]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -146,6 +182,20 @@ export default function RobotModel({ activeRegion, idle = true, onReady }: Props
         m.emissive.copy(accent).multiplyScalar(next * pulse * 0.55);
       }
     });
+
+    if (pivots && greeting) {
+      const { progress, start, end } = greeting;
+      const phase = THREE.MathUtils.clamp((progress.current - start) / (end - start), 0, 1);
+      const ease = THREE.MathUtils.smootherstep;
+      const raised = ease(phase, 0.28, 0.49) * (1 - ease(phase, 0.83, 1));
+      const waving = ease(phase, 0.49, 0.55) * (1 - ease(phase, 0.76, 0.83));
+      const wobble = 0.19 * waving * Math.sin((phase - 0.53) * Math.PI * 14);
+      const lookBack = ease(phase, 0.01, 0.13) - ease(phase, 0.13, 0.24);
+      const lookAgain = ease(phase, 0.21, 0.33) - ease(phase, 0.43, 0.65);
+      pivots.neck.rotation.set(0, -0.29 * lookBack + 0.37 * lookAgain, -0.13 * lookAgain);
+      pivots.shoulder.rotation.set(-0.25 * raised, 0, -1.21 * raised);
+      pivots.elbow.rotation.set(0.18 * raised, 0, -1.34 * raised + wobble);
+    }
 
     // Idle servo micro-motion
     if (idle) {
