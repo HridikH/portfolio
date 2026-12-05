@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101416">
+  <title>Smart Glasses | Hridik Hingorani</title>
+  <meta name="description" content="ESP32-S3 camera bring-up, OV5640 capture, CRC-validated UART transport, and fault-injection testing for a wearable component identification system.">
+  <link rel="canonical" href="https://hridikhingorani.com/glasses.html">
+  <meta property="og:title" content="Smart Glasses | Hridik Hingorani">
+  <meta property="og:image" content="https://hridikhingorani.com/media/smart-glasses-poster.jpg">
+  <link rel="stylesheet" crossorigin href="/assets/case-DrzFPJHJ.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="name" href="/">Hridik Hingorani</a>
+    <nav aria-label="Site">
+      <a href="/#highlights">Selected work</a>
+      <a href="/k1.html">Booster K1</a>
+      <a href="/projects.html">Engineering notes</a>
+      <a href="/media/Hridik_Hingorani_Resume.pdf">Resume</a>
+      <a href="https://github.com/HridikH">GitHub</a>
+      <a href="https://www.linkedin.com/in/HridikH">LinkedIn</a>
+      <a href="mailto:hridikh2@illinois.edu">Contact</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="case-study">
+  <p class="kicker">ECE 445 senior design · Three-person team</p>
+  <h1>Smart Glasses</h1>
+  <p class="lede">A wearable embedded system that helps identify unfamiliar electronic components and pull up their pinouts and manufacturer datasheets.</p>
+
+  <section class="summary" aria-labelledby="demo-heading">
+    <figure id="demo">
+      <video controls playsinline preload="none" width="1920" height="1080" poster="/media/smart-glasses-poster.jpg"
+        aria-label="Narrated demonstration of the assembled Smart Glasses and recognition interface">
+        <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
+        <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
+      </video>
+      <figcaption><a href="/media/smart-glasses-demo.mp4">Open the demonstration MP4</a></figcaption>
+    </figure>
+    <div>
+      <h2 id="demo-heading">The bench demo</h2>
+      <p>The prototype streams a live view over Wi-Fi. After operator confirmation, the interface displays the identified part, overlays pin labels, and retrieves the datasheet. Lighting and alignment affect recognition.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>My contribution</h2>
+    <p>I worked on the ESP32-S3 capture and communication firmware, camera bring-up and diagnostics, and integration with the vision pipeline. The custom PCB, wearable assembly, vision pipeline, and operator interface were team deliverables.</p>
+  </section>
+
+  <section>
+    <h2>Board bring-up and camera bypass</h2>
+    <div class="two">
+      <div>
+        <p>The original custom PCB configured the sensor over SCCB/I²C and routed the image data over an 8-bit DVP interface. Bench checks measured approximately 3.3 V, 2.8 V, and 1.5 V at the rails. USB supported firmware loading and serial diagnostics.</p>
+        <p>To work around the direct camera connection, we moved OV5640 capture to a separate ESP32-S3 node. The custom controller handled capture requests and received JPEGs over UART. A physical button initiated capture and LEDs indicated controller state.</p>
+      </div>
+      <figure>
+        <img class="wide" src="/media/smart-glasses-pcb.jpg" width="1200" height="675" loading="lazy" alt="Custom ESP32-S3 controller board installed in the orange wearable enclosure">
+        <figcaption>Custom controller PCB in the assembled wearable.</figcaption>
+      </figure>
+    </div>
+    <ol class="signal-flow" aria-label="Final image path">
+      <li><strong>Capture</strong><span>OV5640 on a separate ESP32-S3</span></li>
+      <li><strong>Transport</strong><span>UART JPEG, length and CRC32 checks</span></li>
+      <li><strong>Recognition</strong><span>Wi-Fi to the vision and datasheet interface</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Protocol validation</h2>
+    <p>The controller checks frame length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions. Python emulation exercised corrupted payloads, invalid lengths, oversized frames, and communication failures.</p>
+    <p>The 20-trial stress harness replayed a known JPEG from an emulated camera and recorded transaction latency and heap usage on the controller. The bench video shows the separate end-to-end demonstration on the assembled wearable.</p>
+    <p><a href="/projects.html#glasses">Smart Glasses engineering notes</a> · <a href="/k1.html">Booster K1 case study</a></p>
+  </section>
+</main>
+</body>
+</html>
