@@ -350,6 +350,7 @@ export default function App() {
                   <p className="work-context">ECE 445 senior design · Embedded vision</p>
                   <h3><a href="/glasses.html">Smart Glasses</a></h3>
                   <p>A wearable that identifies electronic components and retrieves datasheets. I brought up the ESP32-S3 camera path and worked on the UART JPEG transport and diagnostics.</p>
+                  <p className="work-caption"><a href="/glasses.html#validation">20/20 UART stress-test captures passed</a> with an emulated camera.</p>
                   <div className="featured-links">
                     <a href="/glasses.html">Read the case study</a>
                     <a href="/glasses.html#demo">Watch the demo</a>
@@ -375,13 +376,14 @@ export default function App() {
                   <h3><a href="/k1.html">Booster K1 Push Recovery</a></h3>
                   <p>I built the push curriculum and fall-rate benchmark for a walking policy, then tested the policy on the physical K1 with the team.</p>
                   <dl className="featured-results">
-                    {[robotTests, simulation, training].map((metric) => (
+                    {[simulation, robotTests, training].map((metric) => (
                       <div key={metric.id}>
                         <dt>{metric.label}</dt>
                         <dd><a href={metric.href} title={metric.caption}>{metric.value}</a></dd>
                       </div>
                     ))}
                   </dl>
+                  <p className="work-caption">93% with domain randomization and the adaptive curriculum versus 86% with push-only training, after one 15–40 N·s push in the same normal-physics simulation.</p>
                   <p className="work-caption">Hardware result covers about 18 hand pushes on a safety gantry. Push force was unmeasured.</p>
                   <div className="featured-links"><a href="/k1.html">Read the case study</a><a href="/k1.html#hardware">Hardware results</a></div>
                 </div>

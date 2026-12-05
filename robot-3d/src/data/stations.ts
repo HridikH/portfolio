@@ -60,6 +60,7 @@ export const stations: Station[] = [
     featuredRank: 1,
     blurb:
       'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
+    metric: '20/20 UART stress-test captures passed',
     tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
     caseStudy: '/glasses.html',
     demo: '/glasses.html#demo',
@@ -74,10 +75,9 @@ export const stations: Station[] = [
     hud: 'CORE / POLICY',
     anatomy: 'Learned balance',
     title: 'Humanoid Push Recovery, Booster K1',
-    // Sim: 256-robot fall test, one trunk push each, falls counted for 2 s (scripts/eval_push_falls.py).
-    // Baseline (HW3) 39% vs push-trained stage1 13% falls at 15-40 N·s, a level stage1 never trained on.
+    // Matched normal-physics comparison at 15–40 N·s (k1.html#dr-results).
     // Hardware: ROS 2 bags deploy3_*; ~18 hand pushes (impulse not measured), 0 falls, peak tilt 32.4°.
-    metric: 'Sim recovery 61% → 87% · hardware 0 falls / ~18 pushes',
+    metric: '93% vs 86% simulated recovery · 0 falls in ~18 physical hand pushes',
     phase: 'completed',
     featuredRank: 1,
     blurb:
@@ -163,7 +163,7 @@ export const stations: Station[] = [
     blurb:
       'ROS 2 autonomy on a full-scale Polaris GEM ev4. On a four-person team, I owned control and test tooling: Pure Pursuit, a Stanley comparison, speed PID, and limits on commands to the PACMod drive-by-wire system. Recorded ROS bags and RTK routes supported calibration, replay diagnostics, and track simulation.',
     progress:
-      'Hardware: camera-based lane keeping on straights and turns. Simulation: full laps on the modeled track. Live stop behavior and end-to-end safety validation remain separate milestones.',
+      'Hardware: camera-based lane keeping on straights and turns. Recorded-lap replay: up to 0.36 m lateral localization error with nominal initialization. Simulation: full modeled laps. Full autonomous start-to-goal and live stop tests are pending.',
     tags: ['ROS 2', 'C++', 'Python', 'PACMod', 'Camera perception', 'Gazebo'],
     // Code repo is private to the course org; the public project site has the write-up and videos.
     link: 'https://safeautonomy-illinois-students.github.io/fa26_ece484_final_project_site_team_GEMstones/',
@@ -274,10 +274,10 @@ export const stations: Station[] = [
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
 export const k1Highlights = [
   {
-    id: 'simulation', label: 'Simulation', value: '61% → 87%',
-    caption: 'Recovery from one unseen 15–40 N·s push, with 256 trials per policy.',
-    href: '/k1.html#results', action: 'See the recovery benchmark',
-    comparison: [{ label: 'Baseline', value: 61 }, { label: 'Push trained', value: 87 }],
+    id: 'simulation', label: 'Simulated recovery', value: '93% vs 86%',
+    caption: 'Push curriculum plus domain randomization versus push-only stage1 after one 15–40 N·s trunk push on normal simulated physics.',
+    href: '/k1.html#dr-results', action: 'See the recovery benchmark',
+    comparison: [{ label: 'Push + domain randomization', value: 93 }, { label: 'Push only', value: 86 }],
   },
   {
     id: 'hardware', label: 'Robot tests', value: '0 falls',

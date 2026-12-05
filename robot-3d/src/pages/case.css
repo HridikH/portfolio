@@ -184,3 +184,38 @@ h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.15; }
 .restricted-sources { padding: 0.8rem 0; border-top: 1px solid var(--rule); }
 .restricted-sources summary { cursor: pointer; color: var(--accent); }
 .restricted-sources ul { margin-top: 0.75rem; }
+.architecture { margin-top: 2rem; }
+.architecture figcaption { font-size: 1.15rem; }
+.architecture .signal-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.architecture .signal-flow li { position: relative; padding: 0.7rem; border-top-color: var(--accent); background: var(--paper); }
+.architecture .signal-flow span { margin-top: 0.25rem; }
+.architecture p { color: var(--steel); }
+@media (min-width: 651px) {
+  .architecture .signal-flow li + li::before {
+    content: "";
+    position: absolute;
+    width: 0.45rem;
+    height: 0.45rem;
+    top: 50%;
+    left: -0.8rem;
+    border-top: 1px solid var(--accent);
+    border-right: 1px solid var(--accent);
+    transform: rotate(45deg);
+  }
+}
+.skill-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr);
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--rule);
+  padding: 0.8rem 0;
+}
+.skill-list dt { font-weight: 650; }
+.skill-list dd { color: var(--steel); }
+@media (max-width: 650px) {
+  .architecture .signal-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-list > div { grid-template-columns: 1fr; }
+}
+@media (max-width: 390px) {
+  .architecture .signal-flow { grid-template-columns: 1fr; }
+}

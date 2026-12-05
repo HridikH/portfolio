@@ -535,7 +535,8 @@ button:focus-visible,
 .featured-copy h3 a, .systems-grid h3 a { color: var(--text); }
 .featured-copy p, .systems-grid p { color: var(--steel); line-height: 1.55; }
 .featured-copy .work-context { font-family: var(--mono); color: var(--accent); font-size: 0.83rem; }
-.featured-copy .work-caption { font-size: 0.9rem; }
+.featured-copy .work-caption { font-size: 0.9rem; margin-top: 0.65rem; }
+.work-caption a { color: var(--accent); }
 .featured-links, .featured-results { display: flex; flex-wrap: wrap; gap: 0.55rem 1.2rem; margin-top: 1rem; }
 .featured-results dt { color: var(--steel); font-size: 0.85rem; }
 .featured-results dd { margin: 0.15rem 0 0; font-weight: 650; }
