@@ -49,18 +49,16 @@ type Props = {
 };
 
 export default function CameraRig({ progress, mouse, parallax, frozen, onFocusChange }: Props) {
-  const { camera, size, gl } = useThree();
+  const { camera, size } = useThree();
   const frames = useMemo(buildKeyframes, []);
   const cur = useRef({ targetY: frames[0].targetY, dist: frames[0].dist, azimuth: frames[0].azimuth, height: frames[0].height });
   const look = useMemo(() => new THREE.Vector3(), []);
   const par = useRef({ x: 0, y: 0 });
   const framing = useRef(1);
 
-  const gallery = useRef<{ slot: DOMRect; bounds: DOMRect; headerBottom: number; element: HTMLElement }>();
+  const gallery = useRef<{ slot: DOMRect; bounds: DOMRect; headerBottom: number }>();
   const ringWeight = useRef(0);
   const ringOffsetY = useRef(0);
-  const stageOpacity = useRef(1);
-  const readingOffset = useRef(0);
 
   useEffect(() => {
     const slot = document.querySelector('.carousel-robot-space');
@@ -69,7 +67,6 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const header = document.querySelector('.hud');
     const measure = () => {
       gallery.current = {
-        element: windowElement,
         slot: slot.getBoundingClientRect(),
         bounds: windowElement.getBoundingClientRect(),
         headerBottom: header?.getBoundingClientRect().bottom ?? 0,
@@ -130,16 +127,6 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
       ringOffsetY.current = THREE.MathUtils.damp(ringOffsetY.current, anchor - size.height / 2, L, delta);
     }
 
-    const clearance = (view?.slot.bottom ?? bottom) - top;
-    const reading = 1 - THREE.MathUtils.smoothstep(clearance, robotPixels * 0.65, robotPixels * 1.14);
-    const wide = size.width >= 1100;
-    const sideCenter = (size.width + Math.min(672, size.width * 0.68)) / 4;
-    readingOffset.current = THREE.MathUtils.damp(readingOffset.current, wide ? reading * sideCenter : 0, L, delta);
-    view?.element.style.setProperty('--preview-visibility', (wide ? 1 - reading : 1).toFixed(3));
-    const galleryOpacity = wide ? 1 : 1 - reading;
-    stageOpacity.current = THREE.MathUtils.damp(stageOpacity.current, lerp(1, galleryOpacity, blend), L, delta);
-    gl.domElement.style.opacity = stageOpacity.current.toFixed(3);
-
     // mouse parallax, damped, desktop only
     const px = parallax ? mouse.current.x : 0;
     const py = parallax ? mouse.current.y : 0;
@@ -156,7 +143,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const halfWidth = dist * Math.tan(THREE.MathUtils.degToRad(35 / 2)) * size.width / size.height;
     const metersPerPixel = 2 * halfWidth / size.width;
     const offset = lerp(Math.min(halfWidth * 0.58, 1.05) * -framing.current * viewport,
-      -readingOffset.current * metersPerPixel, blend);
+      0, blend);
     const verticalOffset = ringOffsetY.current * metersPerPixel * blend;
     const offsetX = Math.cos(az) * offset;
     const offsetZ = -Math.sin(az) * offset;
