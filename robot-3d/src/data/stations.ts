@@ -273,7 +273,7 @@ export const stations: Station[] = [
 ];
 
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
-export const highlights = [
+export const k1Highlights = [
   {
     id: 'simulation', label: 'Simulation', value: '61% → 87%',
     caption: 'Recovery from one unseen 15–40 N·s push, with 256 trials per policy.',
@@ -290,11 +290,6 @@ export const highlights = [
     id: 'training', label: 'Training', value: '~400k steps/s',
     caption: 'Measured on NVIDIA GH200 with 4,096 parallel environments on NCSA Delta.',
     href: '/k1.html#infra', action: 'See the training setup',
-  },
-  {
-    id: 'controls', label: 'Controls', value: '1 kHz',
-    caption: 'Task-space impedance loop in bare-metal C on the physical CRS arm.',
-    href: '/projects.html#crs', action: 'See the controller and demo',
   },
 ];
 

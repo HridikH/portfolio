@@ -9,7 +9,7 @@ import Stage from './three/Stage';
 import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
-import { stations, links, offClock, contact, highlights, cardSide, Station, Region } from './data/stations';
+import { stations, links, offClock, contact, k1Highlights, cardSide, Station, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
 const SHOWCASE_SECTIONS = 3;
@@ -18,12 +18,9 @@ const projectItems = stations.map((project) => ({
   id: project.id,
   title: project.title,
   subtitle: project.hud,
-  href: project.caseStudy ?? project.link ?? '#projects-detail',
   image: project.media?.type === 'image' ? project.media.src : project.media?.poster ?? project.gallery?.[project.gallery.length - 1]?.poster,
 }));
-const highlightItems = highlights.map((highlight) => ({
-  id: highlight.id, title: highlight.label, subtitle: highlight.value, image: highlight.clip?.poster, href: highlight.href,
-}));
+const [simulation, robotTests, training] = k1Highlights;
 
 // Catches any failure inside the WebGL stage (GLB decode error, lost context,
 // Three.js init failure) so the whole page never blanks out. On error we fall
@@ -124,6 +121,25 @@ function StationCard({ s, active }: { s: Station; active: boolean }) {
       </div>
       <h2>{s.title}</h2>
       <div className="card-anatomy">{s.anatomy}</div>
+      <div className="card-actions">
+        {s.demo && <a className="card-link case" href={s.demo}>Watch Demo</a>}
+        {s.caseStudy && (
+          <a className="card-link case" href={s.caseStudy}>
+            {s.id === 'humanoidrl' ? 'Read the case study' : 'Technical notes'}
+          </a>
+        )}
+        {s.link ? (
+          <a className="card-link" href={s.link} target="_blank" rel="noopener noreferrer">
+            {s.id === 'humanoidrl' ? 'Source code ↗' : 'View project ↗'}
+          </a>
+        ) : s.caseStudy ? null : pending ? (
+          <span className="card-link pending">
+            {s.phase === 'planned' ? 'Planned · not yet built' : 'In progress · repo coming'}
+          </span>
+        ) : s.linkNote ? (
+          <span className="card-link note">{s.linkNote}</span>
+        ) : null}
+      </div>
       <p>{s.blurb}</p>
       {s.progress && (
         <div className="card-progress">
@@ -162,23 +178,7 @@ function StationCard({ s, active }: { s: Station; active: boolean }) {
           <span key={t}>{t}</span>
         ))}
       </div>
-      {s.demo && <a className="card-link case" href={s.demo}>Watch Demo</a>}
-      {s.caseStudy && (
-        <a className="card-link case" href={s.caseStudy}>
-          {s.id === 'humanoidrl' ? 'Read the case study' : 'Technical notes'}
-        </a>
-      )}
-      {s.link ? (
-        <a className="card-link" href={s.link} target="_blank" rel="noopener noreferrer">
-          {s.id === 'humanoidrl' ? 'Source code ↗' : 'View project ↗'}
-        </a>
-      ) : s.caseStudy ? null : pending ? (
-        <span className="card-link pending">
-          {s.phase === 'planned' ? 'Planned · not yet built' : 'In progress · repo coming'}
-        </span>
-      ) : s.linkNote ? (
-        <span className="card-link note">{s.linkNote}</span>
-      ) : null}
+
     </div>
   );
 }
@@ -198,8 +198,6 @@ export default function App() {
   const hasWebGL = useMemo(webglAvailable, []);
   const [modelReady, setModelReady] = useState(false);
   const [robotFailed, setRobotFailed] = useState(false);
-  const [highlightIndex, setHighlightIndex] = useState(1);
-  const highlight = highlights[highlightIndex];
   const [projectIndex, setProjectIndex] = useState(0);
   const [robotPaused, setRobotPaused] = useState(false);
   const project = stations[projectIndex];
@@ -361,33 +359,45 @@ export default function App() {
           </div>
         </section>
 
-        <section className="panel showcase" id="highlights">
-          <CircularCarousel id="highlights" title="Highlights" items={highlightItems}
-            index={highlightIndex} onSelect={setHighlightIndex}>
-            <div key={highlight.id} className={`highlight-content${highlight.clip ? " with-clip" : ""}`}>
-              <div>
-                <p>{highlight.caption}</p>
-                {highlight.comparison && (
-                  <div className="highlight-comparison">
-                    {highlight.comparison.map((item) => (
-                      <div key={item.label}>
-                        <span>{item.label}</span>
-                        <span className="highlight-track" aria-hidden="true">
-                          <span style={{ width: `${item.value}%` }} />
-                        </span>
-                        <strong>{item.value}%</strong>
+        <section className="panel featured-panel" id="highlights" aria-labelledby="featured-title">
+          <div className="featured-work">
+            <h2 id="featured-title">Highlights</h2>
+            <div className="featured-grid">
+              <article className="featured-card">
+                <a className="featured-media" href="/projects.html#glasses-demo" aria-label="Watch the Smart Glasses demo">
+                  <img src="/media/smart-glasses-poster.jpg" width="1200" height="675" loading="lazy"
+                    alt="Assembled Smart Glasses prototype with its camera and custom PCB" />
+                </a>
+                <div className="featured-copy">
+                  <h3>Embedded AI Smart Glasses</h3>
+                  <p>Custom ESP32-S3 hardware, camera bring-up, and live component recognition in a wearable.</p>
+                  <div className="featured-links">
+                    <a href="/projects.html#glasses-demo">Watch Demo</a>
+                    <a href="/projects.html#glasses">Technical writeup</a>
+                  </div>
+                </div>
+              </article>
+              <article className="featured-card">
+                {robotTests.clip && (
+                  <video className="featured-media" src={robotTests.clip.src} poster={robotTests.clip.poster}
+                    controls muted playsInline preload="none" aria-label="Booster K1 physical push-recovery test" />
+                )}
+                <div className="featured-copy">
+                  <h3>Booster K1 Push Recovery</h3>
+                  <p>{robotTests.caption}</p>
+                  <dl className="featured-results">
+                    {[robotTests, simulation, training].map((metric) => (
+                      <div key={metric.id}>
+                        <dt>{metric.label}</dt>
+                        <dd><a href={metric.href} title={metric.caption}>{metric.value}</a></dd>
                       </div>
                     ))}
-                  </div>
-                )}
-                <a href={highlight.href}>{highlight.action}</a>
-              </div>
-              {highlight.clip && (
-                <video src={highlight.clip.src} poster={highlight.clip.poster} controls muted playsInline
-                  preload="none" aria-label="Booster K1 physical push-recovery test" />
-              )}
+                  </dl>
+                  <div className="featured-links"><a href="/k1.html">Read the case study</a></div>
+                </div>
+              </article>
             </div>
-          </CircularCarousel>
+          </div>
         </section>
 
         <section className="panel showcase" id="projects">

@@ -6,10 +6,7 @@ export type CarouselItem = {
   title: string;
   subtitle?: string;
   image?: string;
-  href: string;
 };
-
-type Orientation = 'face' | 'torus' | 'plane';
 
 type Props = {
   id: string;
@@ -33,8 +30,6 @@ type Drag = {
 
 export default function CircularCarousel({ id, title, items, index, onSelect, children }: Props) {
   const [rotation, setRotation] = useState(index);
-  const [orientation, setOrientation] = useState<Orientation>('torus');
-  const [snap, setSnap] = useState(true);
   const position = useRef(index);
   const selectedIndex = useRef(index);
   const animation = useRef(0);
@@ -42,7 +37,6 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
   const suppressClick = useRef(false);
   const count = items.length;
   const spacing = Math.PI * 2 / count;
-  const noun = id === 'highlights' ? 'highlight' : 'project';
   const wrap = (value: number) => ((value % count) + count) % count;
 
   function update(value: number) {
@@ -92,7 +86,8 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 ||
+      (event.target as HTMLElement).closest('.carousel-tile-active a, .carousel-tile-active video')) return;
     suppressClick.current = false;
     drag.current = {
       pointer: event.pointerId,
@@ -144,7 +139,7 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
     const velocity = !cancelled && performance.now() - active.lastTime < 110 ? active.velocity : 0;
     const drift = Math.max(-3.5, Math.min(3.5, velocity * 235));
     const target = position.current + drift;
-    select(snap ? Math.round(target) : target, 480 + Math.abs(drift) * 105);
+    select(Math.round(target), 480 + Math.abs(drift) * 105);
   }
 
   return (
@@ -155,19 +150,6 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
           <span className="sr-only">{items[index].title}, </span>{index + 1} / {count}
         </span>
       </header>
-      <div className="carousel-options">
-        <label>Orientation
-          <select value={orientation} onChange={(event) => setOrientation(event.target.value as Orientation)}>
-            <option value="face">Face</option>
-            <option value="torus">Torus</option>
-            <option value="plane">Plane</option>
-          </select>
-        </label>
-        <label><input type="checkbox" checked={snap} onChange={(event) => {
-          setSnap(event.target.checked);
-          if (event.target.checked) select(Math.round(position.current));
-        }} /> Snap to cards</label>
-      </div>
       <div className="carousel-window"
         onKeyDown={(event) => {
           if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -193,49 +175,40 @@ export default function CircularCarousel({ id, title, items, index, onSelect, ch
             const angle = offset * spacing;
             const depth = (1 - Math.cos(angle)) / 2;
             const selected = itemIndex === index;
-            const centered = Math.abs(offset) < 0.18;
-            const hidden = depth > 0.89;
-            const yaw = orientation === 'torus' ? -Math.sin(angle) * 61
-              : orientation === 'face' ? -Math.sin(angle) * 16 : -17;
+            const hidden = depth > 0.67;
             const style = {
               '--ring-x': Math.sin(angle),
               '--ring-depth': depth,
               '--ring-layer': Math.round((1 - depth) * 100),
-              '--ring-angle': `${yaw}deg`,
-              '--ring-opacity': hidden ? 0 : 1 - depth * 0.58,
+              '--ring-angle': `${-Math.sin(angle) * 61}deg`,
+              '--ring-opacity': hidden ? 0 : 1 - depth * 0.82,
             } as CSSProperties;
 
+            if (selected) return (
+              <article key={item.id} className="carousel-tile carousel-tile-active" style={style}
+                tabIndex={0} aria-current="true" aria-label={item.title}>
+                {children}
+              </article>
+            );
+
             return (
-              <a key={item.id} className="carousel-tile" style={style}
-                href={item.href} draggable={false}
-                tabIndex={selected ? 0 : -1} aria-hidden={hidden || undefined}
-                aria-current={selected ? 'true' : undefined}
-                onClick={(event) => {
-                  if (selected && centered) return;
-                  event.preventDefault();
-                  bringForward(itemIndex);
-                }}>
-                {item.image && <img src={item.image} alt="" loading="lazy" decoding="async" draggable={false} />}
+              <button type="button" key={item.id} className="carousel-tile carousel-tile-preview" style={style}
+                tabIndex={-1} aria-hidden={hidden || undefined} disabled={hidden}
+                onClick={() => bringForward(itemIndex)}>
+                {item.image && <img className="tile-image" src={item.image} alt="" loading="lazy" decoding="async" draggable={false} />}
                 <span className="tile-label">
                   {item.subtitle && <span className="tile-subtitle">{item.subtitle}</span>}
                   <span className="tile-title">{item.title}</span>
                 </span>
-              </a>
+              </button>
             );
           })}
         </div>
       </div>
       <div className="carousel-controls">
-        <button type="button" onClick={() => advance(-1)} aria-label={`Previous ${noun}`}>Previous</button>
-        <label>
-          <span className="sr-only">{`Choose a ${noun}`}</span>
-          <select value={index} onChange={(event) => bringForward(Number(event.target.value))}>
-            {items.map((item, itemIndex) => <option key={item.id} value={itemIndex}>{item.title}</option>)}
-          </select>
-        </label>
-        <button type="button" onClick={() => advance(1)} aria-label={`Next ${noun}`}>Next</button>
+        <button type="button" onClick={() => advance(-1)} aria-label="Previous project">Previous</button>
+        <button type="button" onClick={() => advance(1)} aria-label="Next project">Next</button>
       </div>
-      <div className="carousel-detail" id={`${id}-detail`}>{children}</div>
     </div>
   );
 }

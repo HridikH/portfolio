@@ -16,12 +16,12 @@ export type Keyframe = {
 };
 
 const openSide = (index: number) => cardSide(index) === 'left' ? 1 : -1;
-const frameSide = (index: number) => index < 3 ? 1 : openSide(index - 1);
+const frameSide = (index: number) => index === 1 ? 0 : index < 3 ? 1 : openSide(index - 1);
 
 export function buildKeyframes(): Keyframe[] {
   const frames: Keyframe[] = [
     { targetY: 0.74, dist: 3.2, azimuth: 0.28, height: 0.25 },
-    { targetY: 0.72, dist: 3.35, azimuth: 0.38, height: 0.19 },
+    { targetY: 0.72, dist: 4.4, azimuth: 0.38, height: 0.19 },
     { targetY: 0.72, dist: 3.55, azimuth: 0.22, height: 0.16 },
   ];
 
@@ -103,7 +103,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     }
     ringWeight.current = THREE.MathUtils.damp(ringWeight.current, frozen ? 0 : weight, L, delta);
     const blend = ringWeight.current;
-    const ringDist = ring ? 1.32 * size.height / (0.63 * ring.height * 0.51) : 4.9;
+    const ringDist = ring ? 1.32 * size.height / (0.63 * ring.height * (size.width < 600 ? 0.34 : 0.43)) : 4.9;
     const goal = {
       targetY: lerp(lerp(a.targetY, b.targetY, f), 0.66, blend),
       dist: lerp(lerp(a.dist, b.dist, f) + 0.18 * arc, ringDist, blend),
@@ -116,7 +116,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     cur.current.height = THREE.MathUtils.damp(cur.current.height, goal.height, L, delta);
     if (ring) {
       const x = ring.left + ring.width / 2 - size.width / 2;
-      const y = ring.top + ring.height * 0.31 - size.height / 2;
+      const y = ring.top + ring.height * (size.width < 600 ? 0.22 : 0.265) - size.height / 2;
       ringOffsetX.current = THREE.MathUtils.damp(ringOffsetX.current, x, L, delta);
       ringOffsetY.current = THREE.MathUtils.damp(ringOffsetY.current, y, L, delta);
     }

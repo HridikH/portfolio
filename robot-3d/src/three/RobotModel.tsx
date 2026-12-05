@@ -4,7 +4,6 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import type { Region } from '../data/stations';
 import { buildMaterials, palette, regionMatchers } from './materials';
-import { danceWeight } from './dance';
 
 const BASE = import.meta.env.BASE_URL;
 const MODEL_URL = `${BASE}models/g1.glb`;
@@ -176,6 +175,7 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
   const euler = useMemo(() => new THREE.Euler(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
   const anklePosition = useMemo(() => new THREE.Vector3(), []);
+  const danceAmount = useRef(dance ? 1 : 0);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -204,7 +204,11 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
     if (pivots) {
       const phase = (t / 4.2) % 1;
       const ease = THREE.MathUtils.smootherstep;
-      const envelope = dance ? danceWeight(phase) : 0;
+      // Only explicit pause/resume changes intensity. The choreography's
+      // periodic limb motion stays at full strength through the loop seam.
+      const amount = THREE.MathUtils.damp(danceAmount.current, dance ? 1 : 0, 14, delta);
+      danceAmount.current = amount < 0.001 ? 0 : amount > 0.999 ? 1 : amount;
+      const envelope = danceAmount.current;
       const beat = phase * Math.PI * 8;
       const sway = Math.sin(beat * 0.5) * envelope;
       const dip = (0.17 + 0.19 * (0.5 + 0.5 * Math.cos(beat))) * envelope;
