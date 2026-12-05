@@ -89,7 +89,7 @@ export const stations: Station[] = [
       { src: `${BASE}media/k1-sim-push.mp4`, poster: `${BASE}media/k1-sim-push-poster.jpg`, caption: 'Domain-randomized policy taking pushes in sim' },
       { src: `${BASE}media/k1-hw-dr.mp4`, poster: `${BASE}media/k1-hw-dr-poster.jpg`, caption: 'Push recovery on the physical K1' },
     ],
-    side: 'right',
+    side: 'left',
     bodyY: 0.6,
   },
   {
@@ -285,10 +285,27 @@ export const stations: Station[] = [
 
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
 export const highlights = [
-  { context: 'Simulation', value: '61% → 87%', caption: 'recovery from one unseen 15–40 N·s push, 256 trials per policy' },
-  { context: 'Hardware', value: '0 falls', caption: 'about 18 hand pushes on the physical K1, peak tilt 32°' },
-  { context: 'Training', value: '~400k steps/s', caption: 'on GH200, 4,096 parallel environments, NCSA Delta' },
-  { context: 'Hardware', value: '1 kHz', caption: 'task-space impedance control in bare-metal C on a CRS arm' },
+  {
+    id: 'simulation', label: 'Simulation', value: '61% → 87%',
+    caption: 'Recovery from one unseen 15–40 N·s push, with 256 trials per policy.',
+    href: '/k1.html#results', action: 'See the recovery benchmark',
+    comparison: [{ label: 'Baseline', value: 61 }, { label: 'Push trained', value: 87 }],
+  },
+  {
+    id: 'hardware', label: 'Robot tests', value: '0 falls',
+    caption: 'About 18 hand pushes on the physical K1, with a peak tilt of 32°. Push force was unmeasured.',
+    href: '/k1.html#hardware', action: 'Watch the physical tests',
+  },
+  {
+    id: 'training', label: 'Training', value: '~400k steps/s',
+    caption: 'Measured on NVIDIA GH200 with 4,096 parallel environments on NCSA Delta.',
+    href: '/k1.html#infra', action: 'See the training setup',
+  },
+  {
+    id: 'controls', label: 'Controls', value: '1 kHz',
+    caption: 'Task-space impedance loop in bare-metal C on the physical CRS arm.',
+    href: '/projects.html#crs', action: 'See the controller and demo',
+  },
 ];
 
 export const links = {

@@ -1,4 +1,4 @@
-// Minimal realism-check viewer. Orbit the assembled G1, toggle palette,
+// Minimal realism-check viewer. Orbit the assembled G1 and
 // cycle region highlights. The site proper lives at index.html.
 import { Suspense, useMemo, useState } from 'react';
 import * as THREE from 'three';
@@ -8,7 +8,6 @@ import RobotModel from './three/RobotModel';
 import Stage from './three/Stage';
 import Effects from './three/Effects';
 import { detectTier } from './three/quality';
-import type { PaletteMode } from './three/materials';
 import type { Region } from './data/stations';
 
 const REGIONS: (Region | null)[] = [null, 'brain', 'eyes', 'face', 'jaw', 'spine', 'arms', 'core', 'legs'];
@@ -16,13 +15,12 @@ const REGIONS: (Region | null)[] = [null, 'brain', 'eyes', 'face', 'jaw', 'spine
 export default function ViewerApp() {
   const tier = useMemo(detectTier, []);
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const [mode, setMode] = useState<PaletteMode>(params.get('palette') === 'dark' ? 'dark' : 'light');
   const initialRegion = REGIONS.indexOf((params.get('region') as Region) ?? null);
   const [regionIdx, setRegionIdx] = useState(initialRegion >= 0 ? initialRegion : 0);
   const region = REGIONS[regionIdx];
 
   return (
-    <div className="viewer-root" data-mode={mode}>
+    <div className="viewer-root" data-mode="dark">
       <Canvas
         shadows
         dpr={tier === 'low' ? [1, 1.5] : [1, 2]}
@@ -30,7 +28,7 @@ export default function ViewerApp() {
         gl={{ antialias: tier === 'low', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
       >
         <Suspense fallback={null}>
-          <Stage mode={mode} tier={tier} />
+          <Stage mode="dark" tier={tier} />
           <RobotModel activeRegion={region} idle />
           <Effects tier={tier} />
         </Suspense>
@@ -48,9 +46,6 @@ export default function ViewerApp() {
       <div className="viewer-hud">
         <div className="viewer-title">UNITREE G1 — ASSEMBLY CHECK</div>
         <div className="viewer-controls">
-          <button onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>
-            palette: {mode}
-          </button>
           <button onClick={() => setRegionIdx((regionIdx + 1) % REGIONS.length)}>
             region: {region ?? 'none'}
           </button>

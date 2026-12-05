@@ -9,7 +9,6 @@ import Stage from './three/Stage';
 import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
-import type { PaletteMode } from './three/materials';
 import { stations, links, offClock, contact, highlights, Station, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
@@ -189,7 +188,8 @@ export default function App() {
   const hasWebGL = useMemo(webglAvailable, []);
   const [modelReady, setModelReady] = useState(false);
   const [robotFailed, setRobotFailed] = useState(false);
-  const [mode] = useState<PaletteMode>('light'); // palette swappable here
+  const [highlightIndex, setHighlightIndex] = useState(0);
+  const highlight = highlights[highlightIndex];
   const { progress, section } = useScrollProgress(reduced);
   const mouse = useRef({ x: 0, y: 0 });
   const focus = useRef(new THREE.Vector3(0, 0.8, 0));
@@ -224,7 +224,7 @@ export default function App() {
   const BASE = import.meta.env.BASE_URL;
 
   return (
-    <div className={`site ${staticView ? 'static' : ''}`} data-mode={mode}>
+    <div className={`site ${staticView ? 'static' : ''}`} data-mode="dark">
       {staticView && (
         <div className="stage-fixed stage-fallback">
           <img
@@ -251,7 +251,7 @@ export default function App() {
           frameloop={reduced ? 'demand' : 'always'}
         >
           <Suspense fallback={null}>
-            <Stage mode={mode} tier={tier} />
+            <Stage mode="dark" tier={tier} />
             <RobotModel
               activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
               idle={!reduced}
@@ -314,14 +314,35 @@ export default function App() {
                 Humanoid Push Recovery, Booster K1
               </a>
               <ul className="hero-stats" aria-label="Research highlights">
-                {highlights.map((h) => (
-                  <li key={h.value}>
-                    <span className="hs-k">{h.context}</span>
-                    <span className="hs-v">{h.value}</span>
-                    <span className="hs-c">{h.caption}</span>
+                {highlights.map((item, index) => (
+                  <li key={item.id}>
+                    <button type="button" aria-pressed={highlightIndex === index}
+                      aria-controls="highlight-detail" onClick={() => setHighlightIndex(index)}>
+                      <span className="hs-k">{item.label}</span>
+                      <span className="hs-v">{item.value}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
+              <div id="highlight-detail" className="highlight-detail" aria-live="polite">
+                <div key={highlight.id} className="highlight-content">
+                  <p>{highlight.caption}</p>
+                  {highlight.comparison && (
+                    <div className="highlight-comparison">
+                      {highlight.comparison.map((item) => (
+                        <div key={item.label}>
+                          <span>{item.label}</span>
+                          <span className="highlight-track" aria-hidden="true">
+                            <span style={{ width: `${item.value}%` }} />
+                          </span>
+                          <strong>{item.value}%</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <a href={highlight.href}>{highlight.action}</a>
+                </div>
+              </div>
               <div className="hero-links">
                 <a href="/k1.html#hardware">Hardware video</a>
                 <a href="https://github.com/HridikH/k1-push-recovery" target="_blank" rel="noopener noreferrer">Code ↗</a>
