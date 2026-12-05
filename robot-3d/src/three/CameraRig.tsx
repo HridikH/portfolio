@@ -5,7 +5,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { cardSide, stations } from '../data/stations';
 import { recordSections } from '../data/resume';
 
-export const DANCE_RANGE = [1.12, 2.63] as const;
+import { dancePhase, scrollDanceWeight } from './dance';
+
 export const ROBOT_HEIGHT = 1.32; // meters, G1 actual
 
 export type Keyframe = {
@@ -74,11 +75,13 @@ type Props = {
   progress: React.MutableRefObject<number>; // 0..1 scroll progress (raw, undamped)
   mouse: React.MutableRefObject<{ x: number; y: number }>;
   parallax: boolean;
+  danceCycles: number;
+  lastScroll: React.MutableRefObject<number>;
   frozen?: boolean; // reduced motion: park on hero frame
   onFocusChange?: (target: THREE.Vector3, dist: number) => void;
 };
 
-export default function CameraRig({ progress, mouse, parallax, frozen, onFocusChange }: Props) {
+export default function CameraRig({ progress, mouse, parallax, frozen, danceCycles, lastScroll, onFocusChange }: Props) {
   const { camera, size } = useThree();
   const frames = useMemo(buildKeyframes, []);
   const cur = useRef({ targetY: frames[0].targetY, dist: frames[0].dist, azimuth: frames[0].azimuth, height: frames[0].height });
@@ -97,14 +100,19 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const a = frames[i];
     const b = frames[Math.min(i + 1, n)];
 
-    const dance = THREE.MathUtils.smootherstep(p, DANCE_RANGE[0] - 0.18, DANCE_RANGE[0] + 0.2)
-      * (1 - THREE.MathUtils.smootherstep(p, DANCE_RANGE[1] - 0.10, DANCE_RANGE[1] + 0.26));
+    const shotTarget = THREE.MathUtils.lerp(a.targetY, b.targetY, f);
+    const phaseOfDance = dancePhase(frozen ? 0 : progress.current, danceCycles);
+    // Leave room above and below the moving limbs while retaining the
+    // dedicated lower-leg views at their closest approach.
+    const dance = scrollDanceWeight(phaseOfDance, lastScroll.current);
+    const shinFocus = 1 - THREE.MathUtils.smootherstep(shotTarget, 0.24, 0.68);
     const wide = size.width < 760 ? 4.0 : 3.55;
+    const reframe = dance * (1 - 0.72 * shinFocus);
     const goal = {
-      targetY: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.targetY, b.targetY, f), 0.70, dance),
-      dist: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.32 * arc, wide, dance),
-      azimuth: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.azimuth, b.azimuth, f), 0.23, dance * 0.75),
-      height: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.height, b.height, f) + 0.10 * arc, 0.13, dance),
+      targetY: THREE.MathUtils.lerp(shotTarget, 0.70, reframe),
+      dist: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.32 * arc, wide, reframe),
+      azimuth: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.azimuth, b.azimuth, f), 0.23, reframe * 0.75),
+      height: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.height, b.height, f) + 0.10 * arc, 0.13, reframe),
     };
 
     const L = 15;

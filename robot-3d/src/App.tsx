@@ -7,12 +7,13 @@ import { Canvas } from '@react-three/fiber';
 import RobotModel from './three/RobotModel';
 import Stage from './three/Stage';
 import Effects from './three/Effects';
-import CameraRig, { DANCE_RANGE } from './three/CameraRig';
+import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
 import { stations, links, offClock, contact, highlights, cardSide, Station, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
 const SECTIONS = 1 + stations.length + recordSections.length + 2;
+const DANCE_CYCLES = Math.round((SECTIONS - 1) / 1.5);
 
 // Catches any failure inside the WebGL stage (GLB decode error, lost context,
 // Three.js init failure) so the whole page never blanks out. On error we fall
@@ -34,6 +35,7 @@ class StageErrorBoundary extends Component<{ onError: () => void; children: Reac
 // Interpolate between panel centers, including panels taller than the viewport.
 function useScrollProgress(reduced: boolean) {
   const progress = useRef(0);
+  const lastScroll = useRef(-Infinity);
   const [section, setSection] = useState(0);
   useEffect(() => {
     if (reduced) return;
@@ -59,16 +61,20 @@ function useScrollProgress(reduced: boolean) {
     };
     const observer = new ResizeObserver(measure);
     panels.forEach((panel) => observer.observe(panel));
+    const trackScroll = () => {
+      lastScroll.current = performance.now();
+      onScroll();
+    };
     measure();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', trackScroll, { passive: true });
     window.addEventListener('resize', measure, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', trackScroll);
       window.removeEventListener('resize', measure);
     };
   }, [reduced]);
-  return { progress, section };
+  return { progress, section, lastScroll };
 }
 
 function RecordCard({ data, active }: { data: RecordSectionData; active: boolean }) {
@@ -189,7 +195,7 @@ export default function App() {
   const [robotFailed, setRobotFailed] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(1);
   const highlight = highlights[highlightIndex];
-  const { progress, section } = useScrollProgress(reduced);
+  const { progress, section, lastScroll } = useScrollProgress(reduced);
   const mouse = useRef({ x: 0, y: 0 });
   const focus = useRef(new THREE.Vector3(0, 0.8, 0));
   const [dofClose, setDofClose] = useState(false);
@@ -254,11 +260,7 @@ export default function App() {
             <RobotModel
               activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
               idle={!reduced}
-              dance={reduced ? undefined : {
-                progress,
-                start: DANCE_RANGE[0] / (SECTIONS - 1),
-                end: DANCE_RANGE[1] / (SECTIONS - 1),
-              }}
+              dance={reduced ? undefined : { progress, lastScroll, cycles: DANCE_CYCLES }}
               onReady={() => setModelReady(true)}
             />
             <Effects tier={tier} focusTarget={focus.current} dofEnabled={dofClose && !reduced} />
@@ -268,6 +270,8 @@ export default function App() {
             mouse={mouse}
             parallax={!reduced && tier !== 'low'}
             frozen={reduced}
+            danceCycles={DANCE_CYCLES}
+            lastScroll={lastScroll}
             onFocusChange={(t, d) => {
               focus.current.copy(t);
               const close = d < 0.7;

@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import type { Region } from '../data/stations';
 import { buildMaterials, palette, regionMatchers } from './materials';
+import { dancePhase, scrollDanceWeight } from './dance';
 
 const BASE = import.meta.env.BASE_URL;
 const MODEL_URL = `${BASE}models/g1.glb`;
@@ -19,7 +20,7 @@ type Props = {
   activeRegion: Region | null;
   idle?: boolean; // servo micro-motion + breathing
   onReady?: (info: RobotHandle) => void;
-  dance?: { progress: React.MutableRefObject<number>; start: number; end: number };
+  dance?: { progress: React.MutableRefObject<number>; cycles: number; lastScroll: React.MutableRefObject<number> };
 };
 
 // Idle articulation targets (node name -> axis + amplitude rad + frequency Hz)
@@ -201,14 +202,13 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
 
     let floorOffset = 0;
     if (pivots && dance) {
-      const { progress, start, end } = dance;
-      const phase = THREE.MathUtils.clamp((progress.current - start) / (end - start), 0, 1);
+      const phase = dancePhase(dance.progress.current, dance.cycles);
       const ease = THREE.MathUtils.smootherstep;
-      const envelope = ease(phase, 0, 0.16) * (1 - ease(phase, 0.80, 1));
+      const envelope = scrollDanceWeight(phase, dance.lastScroll.current);
       const beat = phase * Math.PI * 4;
       const sway = Math.sin(beat) * envelope;
       const dip = (0.14 + 0.18 * (0.5 + 0.5 * Math.cos(beat))) * envelope;
-      const kick = ease(phase, 0.52, 0.65) * (1 - ease(phase, 0.69, 0.86));
+      const kick = envelope * ease(phase, 0.52, 0.65) * (1 - ease(phase, 0.69, 0.86));
       pivots.waist.rotation.set(0.10 * envelope, 0.31 * sway, -0.20 * sway);
       pivots.neck.rotation.set(-0.22 * dip, -0.22 * sway, 0.16 * sway);
 
