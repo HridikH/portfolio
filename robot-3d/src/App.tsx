@@ -298,7 +298,7 @@ export default function App() {
       </StageErrorBoundary>
       )}
 
-      {/* HUD: name + status left/center, persistent actions right */}
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="hud">
         <div className="hud-name">HRIDIK HINGORANI</div>
         <div className="hud-status">
@@ -309,82 +309,71 @@ export default function App() {
             onClick={() => setRobotPaused((paused) => !paused)}>
             {robotPaused ? 'Resume robot' : 'Pause robot'}
           </button>}
-          <a href="/k1.html">K1 case study</a>
-          <a href="/projects.html">Notes</a>
-          <a href={links.resume} target="_blank" rel="noopener noreferrer">Resume ↓</a>
+          <a href={links.resume}>Resume</a>
+          <a href={links.github}>GitHub</a>
+          <a href={links.linkedin}>LinkedIn</a>
           <a href={`mailto:${links.email}`}>Contact</a>
         </nav>
       </header>
 
       {/* scroll column */}
-      <main className="scroll-col">
+      <main className="scroll-col" id="main" tabIndex={-1}>
         <section className="panel hero">
           <div className="hero-copy">
-            <p className="hero-kicker">Computer Engineering at UIUC · Embedded Systems · Robotics</p>
+            <p className="hero-kicker">Computer Engineering · University of Illinois Urbana-Champaign</p>
             <h1>Hridik Hingorani</h1>
             <p className="hero-role">
-              I bring up embedded hardware, write the software that connects it, and test it on real robots and vehicles.
-              Computer Engineering at UIUC, Mathematics minor, May 2027.
+              I write firmware, bring up boards, and test control software on robots and vehicles.
             </p>
-            <div className="hero-feature">
-              <div className="hero-lead">
-                <a href="/projects.html#glasses-demo" aria-label="Watch the smart glasses demo">
-                  <img src="/media/smart-glasses-poster.jpg" width="1200" height="675" alt="Assembled smart glasses prototype with its OV5640 camera" />
-                </a>
-                <div>
-                  <a className="hero-feature-title" href="/projects.html#glasses">{stations[0].title}</a>
-                  <p>Camera bring-up, custom PCB firmware, and live component recognition.</p>
-                  <a className="feature-action" href="/projects.html#glasses-demo">Watch Demo</a>
-                </div>
-              </div>
-              <div className="hero-links">
-                <a href="#highlights">Highlights</a>
-                <a href="#projects">Project gallery</a>
-                <a href="/k1.html#hardware">Hardware video</a>
-                <a href="https://github.com/HridikH/k1-push-recovery" target="_blank" rel="noopener noreferrer">Code ↗</a>
-                <a href="/projects.html">Engineering notes</a>
-                <a href="/projects.html#skills">Skills</a>
-                <a href={links.resume} target="_blank" rel="noopener noreferrer">Resume ↓</a>
-                <a href={`mailto:${links.email}`}>Contact</a>
-              </div>
-            </div>
-            <p className="hero-sub">
-              Browse the highlights and projects below.
-            </p>
-            <p className="hero-note">
-              {staticView
-                ? 'Static robot preview.'
-                : 'The render is a Unitree G1 model, used here for visualization.'}
-            </p>
+            <p className="hero-sub">Computer Engineering B.S. · Mathematics minor · May 2027</p>
+            <nav className="hero-links" aria-label="Portfolio sections">
+              <a href="#highlights">Selected work</a>
+              <a href="#projects">Robot gallery</a>
+              <a href="#archive">Archive</a>
+              <a href="/projects.html">Engineering notes</a>
+              <a href="/projects.html#skills">Skills</a>
+            </nav>
           </div>
         </section>
 
         <section className="panel featured-panel" id="highlights" aria-labelledby="featured-title">
           <div className="featured-work">
-            <h2 id="featured-title">Highlights</h2>
+            <h2 id="featured-title">Selected work</h2>
             <div className="featured-grid">
               <article className="featured-card">
-                <a className="featured-media" href="/projects.html#glasses-demo" aria-label="Watch the Smart Glasses demo">
-                  <img src="/media/smart-glasses-poster.jpg" width="1200" height="675" loading="lazy"
-                    alt="Assembled Smart Glasses prototype with its camera and custom PCB" />
-                </a>
+                <video className="featured-media" controls playsInline preload="none" poster="/media/smart-glasses-poster.jpg"
+                  aria-label="Narrated Smart Glasses demonstration">
+                  <source src="/media/smart-glasses-demo.mp4" type="video/mp4" />
+                  <track kind="captions" src="/media/smart-glasses-en.vtt" srcLang="en" label="English" />
+                </video>
                 <div className="featured-copy">
-                  <h3>Embedded AI Smart Glasses</h3>
-                  <p>Custom ESP32-S3 hardware, camera bring-up, and live component recognition in a wearable.</p>
+                  <p className="work-context">ECE 445 senior design · Embedded vision</p>
+                  <h3><a href="/glasses.html">Smart Glasses</a></h3>
+                  <p>A wearable that identifies electronic components and retrieves datasheets. I brought up the ESP32-S3 camera path and worked on the UART JPEG transport and diagnostics.</p>
                   <div className="featured-links">
-                    <a href="/projects.html#glasses-demo">Watch Demo</a>
-                    <a href="/projects.html#glasses">Technical writeup</a>
+                    <a href="/glasses.html">Read the case study</a>
+                    <a href="/glasses.html#demo">Watch the demo</a>
                   </div>
                 </div>
               </article>
               <article className="featured-card">
-                {robotTests.clip && (
-                  <video className="featured-media" src={robotTests.clip.src} poster={robotTests.clip.poster}
-                    controls muted playsInline preload="none" aria-label="Booster K1 physical push-recovery test" />
-                )}
+                <div className="featured-evidence">
+                  {robotTests.clip && (
+                    <video className="featured-media" src={robotTests.clip.src} poster={robotTests.clip.poster}
+                      controls muted playsInline preload="none" aria-label="Physical Booster K1 hand-push test on a safety gantry" />
+                  )}
+                  <figure>
+                    <a href="/k1.html#hardware">
+                      <img src="/figures/k1-hw-tilt.svg" width="720" height="630" loading="lazy"
+                        alt="Trunk tilt traces for four physical K1 runs, including a 32 degree peak for the push plus domain randomization policy" />
+                    </a>
+                    <figcaption>Trunk tilt from the hardware runs.</figcaption>
+                  </figure>
+                </div>
                 <div className="featured-copy">
-                  <h3>Booster K1 Push Recovery</h3>
-                  <p>{robotTests.caption}</p>
+                  <p className="work-context">Humanoid locomotion · Sim-to-real</p>
+                  <h3><a href="/k1.html">Booster K1 Push Recovery</a></h3>
+                  <p>I built the push curriculum and fall-rate benchmark for a walking policy, then tested the policy on the physical K1 with the team.</p>
                   <dl className="featured-results">
                     {[robotTests, simulation, training].map((metric) => (
                       <div key={metric.id}>
@@ -393,10 +382,41 @@ export default function App() {
                       </div>
                     ))}
                   </dl>
-                  <div className="featured-links"><a href="/k1.html">Read the case study</a></div>
+                  <p className="work-caption">Hardware result covers about 18 hand pushes on a safety gantry. Push force was unmeasured.</p>
+                  <div className="featured-links"><a href="/k1.html">Read the case study</a><a href="/k1.html#hardware">Hardware results</a></div>
                 </div>
               </article>
             </div>
+
+            <section className="selected-projects" aria-labelledby="systems-title">
+              <h2 id="systems-title">Controls &amp; systems</h2>
+              <div className="systems-grid">
+                <article>
+                  <a href="/projects.html#crs"><img src="/media/crs-arm-poster.jpg" alt="CRS robot arm performing a benchtop task" loading="lazy" /><h3>CRS impedance control</h3></a>
+                  <p>1 kHz torque control in bare-metal C, tested with peg insertion and compliant contact on a three-joint arm.</p>
+                </article>
+                <article>
+                  <a href="/projects.html#kernel"><h3>RISC-V operating system</h3></a>
+                  <p>Preemptive scheduling, Sv39 virtual memory, and device drivers in roughly 6,000 lines of C and assembly. I traced a high-address mapping fault with GDB and QEMU.</p>
+                </article>
+                <article>
+                  <a href="/projects.html#gem"><img src="/media/gem-ev4-poster.jpg" alt="Polaris GEM vehicle during track testing" loading="lazy" /><h3>Polaris GEM autonomy</h3></a>
+                  <p>ROS 2 controls on a full-scale EV. Camera-based lane keeping ran on hardware; full laps ran in simulation.</p>
+                </article>
+              </div>
+            </section>
+
+            <section className="work-archive" id="archive" aria-labelledby="archive-title">
+              <h2 id="archive-title">Project archive</h2>
+              <ul>
+                {stations.filter(({ id }) => !['glasses', 'humanoidrl', 'crs', 'kernel', 'autonomy'].includes(id)).map((item) => (
+                  <li key={item.id}>
+                    <a href={item.caseStudy || `#${item.id}`}>{item.title}</a>
+                    <span>{item.phase === 'in-progress' ? 'In progress' : item.tags.slice(0, 2).join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         </section>
 
@@ -445,9 +465,6 @@ export default function App() {
               <a className="btn primary" href={links.cvFull} target="_blank" rel="noopener noreferrer">Full CV ↓</a>
               <a className="btn" href={links.resume} target="_blank" rel="noopener noreferrer">Resume (concise) ↓</a>
             </div>
-            <p className="muted">
-              STATUS: <span className="ok">{contact.status}</span>
-            </p>
           </div>
         </section>
       </main>

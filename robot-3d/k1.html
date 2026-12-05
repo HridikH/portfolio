@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#101416" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>K1 Push Recovery: Hridik Hingorani</title>
+  <link rel="canonical" href="https://hridikhingorani.com/k1.html" />
   <meta name="description" content="Learning robust humanoid locomotion: PPO push recovery on the Booster K1, a survival-gated push curriculum, domain randomization, and sim-to-real deployment on hardware." />
   <link rel="stylesheet" href="/src/pages/case.css" />
 </head>
@@ -19,6 +20,7 @@
       <a href="/projects.html">Engineering notes</a>
       <a href="/media/Hridik_Hingorani_Resume.pdf">Resume</a>
       <a href="https://github.com/HridikH">GitHub</a>
+      <a href="https://www.linkedin.com/in/HridikH">LinkedIn</a>
       <a href="mailto:hridikh2@illinois.edu">Contact</a>
     </nav>
   </div>
@@ -26,12 +28,14 @@
 
 <main id="main">
   <p class="kicker">Case study · CS 498 final project · Sep to Nov 2026</p>
-  <h1>Learning Robust Humanoid Locomotion: Sim-to-Real Push Recovery on Booster K1</h1>
+  <h1>Booster K1 Push Recovery</h1>
   <p class="lede">
     A PPO walking policy for the 19.7 kg Booster K1, fine-tuned to recover from shoves to the trunk with a
     push curriculum and domain randomization in mjlab (MuJoCo), trained on NCSA Delta GPUs, and run on the
     physical robot.
   </p>
+
+  <p>I built the survival-gated push curriculum, domain-randomization tasks, and fall-rate benchmark, and helped record and analyze the physical robot tests. <a href="#team">Contribution breakdown</a></p>
 
   <section class="summary" aria-label="Summary">
     <figure>
@@ -58,11 +62,9 @@
         </div>
       </div>
       <div class="links">
-        <a class="btn primary" href="https://github.com/HridikH/k1-push-recovery">Source code</a>
         <a class="btn" href="#hardware">Hardware results</a>
-        <a class="btn" href="#results">Sim results</a>
-        <a class="btn" href="https://github.com/HridikH/k1-push-recovery/tree/main/architecture">Design docs</a>
-        <a class="btn" href="https://github.com/HridikH/k1-push-recovery/blob/main/PROGRESS.md">Experiment log</a>
+        <a class="btn" href="#results">Simulation results</a>
+        <a class="btn" href="#resources">Sources</a>
       </div>
     </div>
   </section>
@@ -333,7 +335,7 @@ torque_w  = torch.cross(offset_w, force_w, dim=-1)       <span class="cm"># off-
     action noise rose: at 15–40 and 20–50 N·s too many training pushes could not be survived at all, so they carried no
     useful learning signal and drowned out the pushes that could. The rising action noise meant PPO had no consistent
     improvement to commit to, not that it lacked exploration.
-    <span class="muted">Source: experiment log, <a href="https://github.com/HridikH/k1-push-recovery/blob/main/PROGRESS.md">PROGRESS.md</a>, Nov 2 entry.</span></p>
+    <span class="muted">Source: team experiment log, <code>PROGRESS.md</code>, Nov 2 entry.</span></p>
 
   <h3>Survival-gated ladder</h3>
   <p>Instead of switching on a fixed iteration count, the push only gets harder once the robot survives it.</p>
@@ -469,14 +471,20 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
 
   <h2 id="resources">Resources</h2>
   <ul>
-    <li>Source code: <a href="https://github.com/HridikH/k1-push-recovery">github.com/HridikH/k1-push-recovery</a> (public copy; HW3 reward code withheld as coursework)</li>
+
+    <li>Hardware videos (original files): <a href="https://drive.google.com/drive/folders/13ApoX8ARui_jXwjQTF56umYJQiuYH7tX">Google Drive</a></li>
+    <li>Final report: in progress, due with the December poster.</li>
+  </ul>
+  <details class="restricted-sources">
+    <summary>Team repository references · GitHub access required</summary>
+    <ul>
+    <li>Source code: <a href="https://github.com/HridikH/k1-push-recovery">github.com/HridikH/k1-push-recovery</a> (GitHub access required)</li>
     <li>Design docs per component: <a href="https://github.com/HridikH/k1-push-recovery/tree/main/architecture">architecture/</a></li>
     <li>Experiment log with every result table: <a href="https://github.com/HridikH/k1-push-recovery/blob/main/PROGRESS.md">PROGRESS.md</a></li>
     <li>Training configurations: <a href="https://github.com/HridikH/k1-push-recovery/blob/main/k1_push/push_cfgs.py">push_cfgs.py</a>, <a href="https://github.com/HridikH/k1-push-recovery/blob/main/k1_push/adaptive_cfgs.py">adaptive_cfgs.py</a>, <a href="https://github.com/HridikH/k1-push-recovery/blob/main/k1_push/dr_cfgs.py">dr_cfgs.py</a></li>
     <li>Fall-rate benchmark: <a href="https://github.com/HridikH/k1-push-recovery/blob/main/scripts/eval_push_falls.py">eval_push_falls.py</a></li>
-    <li>Hardware videos (original files): <a href="https://drive.google.com/drive/folders/13ApoX8ARui_jXwjQTF56umYJQiuYH7tX">Google Drive</a></li>
-    <li>Final report: in progress, due with the December poster.</li>
-  </ul>
+    </ul>
+  </details>
 </main>
 
 <footer>

@@ -61,8 +61,8 @@ export const stations: Station[] = [
     blurb:
       'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
     tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
-    caseStudy: '/projects.html#glasses',
-    demo: '/projects.html#glasses-demo',
+    caseStudy: '/glasses.html',
+    demo: '/glasses.html#demo',
     media: { type: 'image', src: `${BASE}media/smart-glasses-poster.jpg`, alt: 'Assembled orange smart glasses with the OV5640 camera and controller board' },
     bodyY: 0.16,
   },
@@ -83,7 +83,7 @@ export const stations: Station[] = [
     blurb:
       'On a team of three, I built the survival-gated push curriculum, domain-randomization task, and fall-rate benchmark for a Booster K1 walking policy. Training used 4,096 parallel mjlab environments on NCSA Delta NVIDIA A100, A40, and GH200 GPUs, reaching about 400,000 environment steps/s on GH200. I traced stronger-push training failures to illegal-contact terminations and rising action noise. The case study separates simulated recovery rates from hand-push tests on the physical K1.',
     tags: ['Python', 'PyTorch', 'PPO', 'mjlab', 'MuJoCo', 'Domain Randomization', 'Slurm', 'Booster K1'],
-    link: 'https://github.com/HridikH/k1-push-recovery',
+    linkNote: 'Team repository access by request',
     caseStudy: '/k1.html',
     gallery: [
       { src: `${BASE}media/k1-sim-push.mp4`, poster: `${BASE}media/k1-sim-push-poster.jpg`, caption: 'Domain-randomized policy taking pushes in sim' },
@@ -147,7 +147,6 @@ export const stations: Station[] = [
     // Private ECE 391 coursework: not published, to respect course academic-integrity policy.
     link: undefined,
     linkNote: 'Code available on request',
-    media: { type: 'image', src: `${BASE}media/kernel-terminal.svg` },
     bodyY: 0.42,
   },
   {
@@ -313,8 +312,8 @@ export const offClock = {
 };
 
 export const contact = {
-  label: 'End of diagnostic',
-  title: 'Building future readiness today.',
+  label: 'Contact',
+  title: 'Get in touch',
   body: 'Open to full-time roles in robotics, reinforcement learning and controls starting summer 2027. Champaign, IL.',
   status: 'open to full-time roles from summer 2027 (robotics & controls)',
 };

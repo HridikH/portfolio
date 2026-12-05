@@ -111,9 +111,10 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     ringWeight.current = THREE.MathUtils.damp(ringWeight.current, frozen ? 0 : weight, L, delta);
     const blend = ringWeight.current;
     const ringDist = ROBOT_HEIGHT * size.height / (2 * Math.tan(THREE.MathUtils.degToRad(35 / 2)) * robotPixels);
+    const compactHero = (1 - THREE.MathUtils.smoothstep(size.width, 550, 850)) * (1 - smootherstep(p));
     const goal = {
       targetY: lerp(lerp(a.targetY, b.targetY, f), 0.66, blend),
-      dist: lerp(lerp(a.dist, b.dist, f) + 0.18 * arc, ringDist, blend),
+      dist: lerp(lerp(a.dist, b.dist, f) + 0.18 * arc + compactHero * 3.1, ringDist, blend),
       azimuth: lerp(lerp(a.azimuth, b.azimuth, f), 0.13, blend),
       height: lerp(lerp(a.height, b.height, f) + 0.07 * arc, 0.03, blend),
     };
@@ -144,7 +145,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const metersPerPixel = 2 * halfWidth / size.width;
     const offset = lerp(Math.min(halfWidth * 0.58, 1.05) * -framing.current * viewport,
       0, blend);
-    const verticalOffset = ringOffsetY.current * metersPerPixel * blend;
+    const verticalOffset = lerp(-size.height * 0.19 * compactHero, ringOffsetY.current, blend) * metersPerPixel;
     const offsetX = Math.cos(az) * offset;
     const offsetZ = -Math.sin(az) * offset;
     camera.position.set(

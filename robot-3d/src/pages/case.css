@@ -155,3 +155,32 @@ pre, .tw { max-width: 100%; }
 #glasses-demo, #gem-demo { scroll-margin-top: 6rem; }
 
 #glasses img.wide { display: block; width: 100%; height: auto; }
+
+/* Shared editorial treatment for the case studies and engineering notes. */
+main { padding-top: clamp(2.5rem, 6vw, 5.5rem); }
+h1 { font-size: clamp(2.3rem, 6vw, 4.7rem); line-height: 1.02; letter-spacing: -0.055em; text-wrap: balance; }
+h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.15; }
+.kicker, .topbar-in { font-size: 0.84rem; letter-spacing: 0.035em; }
+.summary { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: 1.4rem 0 0; gap: clamp(1rem, 4vw, 3rem); }
+.summary h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+.summary video { border-radius: 0; height: auto; }
+.summary .stats { margin-top: 0; }
+.stat, .summary .stat { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: 0.75rem 0; }
+.stat .k, .stat .c, figure.fig figcaption, .summary figcaption { font-size: 0.875rem; }
+.btn, .btn.primary { padding: 0; margin-right: 0.6rem; background: transparent; border: 0; border-radius: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 0.22em; }
+.btn.primary:hover { color: var(--text); background: transparent; }
+.note, .note.warn { border-radius: 0; background: transparent; }
+.tag, .tag.done, .tag.prog, .tag.sim { background: transparent; padding: 0; font-size: 0.82rem; letter-spacing: 0; text-transform: none; }
+.case-study figure img { display: block; width: 100%; height: auto; }
+.case-study #demo { scroll-margin-top: 7rem; }
+.signal-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; list-style: none; max-width: none; padding: 0; margin: 1.5rem 0; }
+.signal-flow li { border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+.signal-flow strong, .signal-flow span { display: block; }
+.signal-flow span { color: var(--steel); }
+@media (max-width: 510px) {
+  .topbar nav { gap: 0.3rem 0.8rem; }
+  .signal-flow { grid-template-columns: 1fr; }
+}
+.restricted-sources { padding: 0.8rem 0; border-top: 1px solid var(--rule); }
+.restricted-sources summary { cursor: pointer; color: var(--accent); }
+.restricted-sources ul { margin-top: 0.75rem; }
