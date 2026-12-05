@@ -132,9 +132,10 @@ body {
   border-radius: 3px;
   padding: 1.6rem;
 }
-.card.left { margin-right: auto; }
-.card.right { margin-left: auto; }
-.card.center { margin: 0 auto; text-align: center; }
+.panel.left .card { margin-right: auto; }
+.panel.right .card { margin-left: auto; }
+.card.closing { text-align: left; }
+.card.active { border-color: #527078; }
 
 .card { position: relative; overflow: hidden; }
 .card-hud {
@@ -280,8 +281,7 @@ body {
 
 /* ---------- record dossiers ---------- */
 .record { padding-top: 8rem; padding-bottom: 8rem; }
-.card.wide { width: min(720px, 92vw); padding: 2rem 2.4rem; }
-.card.center-h { margin: 0 auto; }
+.card.wide { width: min(630px, 47vw); padding: 2rem 2.4rem; }
 .rec-group { margin-top: 1.6rem; }
 .rec-heading {
   font-family: var(--mono);
@@ -329,7 +329,7 @@ blockquote {
   color: var(--steel);
   text-align: left;
 }
-.card.center blockquote {
+.card.closing blockquote {
   text-align: center;
   border: none;
   padding: 0;
@@ -403,7 +403,7 @@ button:focus-visible,
 
 /* ---------- static fallback (no WebGL, or robot failed to load) ---------- */
 .site.static .panel { min-height: 0; padding-top: 3rem; padding-bottom: 3rem; }
-.site.static .card { opacity: 1; transform: none; margin: 0 auto; }
+.site.static .panel .card { margin-inline: auto; }
 .site.static .hero { min-height: 60vh; }
 .site.static .scroll-cue { display: none; }
 /* Faint robot poster kept behind the cards so the body-map concept survives
@@ -414,10 +414,9 @@ button:focus-visible,
 /* ---------- mobile: single readable column, no text/robot collision ---------- */
 @media (max-width: 640px) {
   .panel { padding: 3rem 5vw; align-items: flex-end; padding-bottom: 10vh; }
-  .card,
-  .card.left,
-  .card.right { margin: 0 auto; width: min(440px, 94vw); background: #171d20; }
-  .card.wide { padding: 1.6rem 1.4rem; }
+  .panel.left .card,
+  .panel.right .card { margin-inline: auto; width: min(440px, 100%); }
+  .panel .card.wide { padding: 1.6rem 1.4rem; }
   .hud { padding: 0.9rem 1rem; }
   .hud-status { display: none; }
   .hero-copy h1 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
@@ -518,4 +517,23 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .hero-stats button { transition: none; }
   .highlight-content, .highlight-track > span { animation: none; }
+}
+
+.highlight-content.with-clip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+}
+.highlight-content video {
+  display: block;
+  width: clamp(7rem, 15vw, 10rem);
+  height: 9rem;
+  background: #0c1012;
+  border: 1px solid #344247;
+  border-radius: 3px;
+  object-fit: contain;
+}
+@media (min-width: 641px) and (max-width: 850px) {
+  .card.wide { width: min(530px, 60vw); }
 }

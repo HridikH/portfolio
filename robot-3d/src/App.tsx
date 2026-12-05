@@ -9,7 +9,7 @@ import Stage from './three/Stage';
 import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
-import { stations, links, offClock, contact, highlights, Station, Region } from './data/stations';
+import { stations, links, offClock, contact, highlights, cardSide, Station, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
 const SECTIONS = 1 + stations.length + recordSections.length + 2;
@@ -31,42 +31,41 @@ class StageErrorBoundary extends Component<{ onError: () => void; children: Reac
   }
 }
 
-// Per-section scroll mapping: measures actual .panel offsets so sections of
-// unequal height (the record dossiers) stay aligned with camera keyframes.
+// Interpolate between panel centers, including panels taller than the viewport.
 function useScrollProgress(reduced: boolean) {
   const progress = useRef(0);
   const [section, setSection] = useState(0);
   useEffect(() => {
     if (reduced) return;
-    const panels = () => Array.from(document.querySelectorAll<HTMLElement>('.panel'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('.scroll-col > .panel'));
+    if (panels.length < 2) return;
+    let anchors: number[] = [];
     const onScroll = () => {
-      const els = panels();
-      if (!els.length) return;
-      const y = window.scrollY + window.innerHeight / 2;
-      let idx = 0;
-      let frac = 0;
-      for (let i = 0; i < els.length; i++) {
-        const top = els[i].offsetTop;
-        const h = els[i].offsetHeight || 1;
-        if (y >= top && y < top + h) {
-          idx = i;
-          frac = (y - top) / h;
-          break;
-        }
-        if (y >= top + h) idx = i + (i === els.length - 1 ? 1 : 0);
-      }
-      // Sampling at viewport center: a section is "reached" when centered,
-      // so shift by half a section to land keyframe i exactly at center of i.
-      const pos = Math.max(0, Math.min(idx + frac - 0.5, SECTIONS - 1));
-      progress.current = pos / (SECTIONS - 1);
-      setSection(Math.round(pos));
+      const y = window.scrollY;
+      const next = anchors.findIndex((anchor) => anchor > y);
+      const i = next === -1 ? anchors.length - 2 : Math.max(0, next - 1);
+      const fraction = THREE.MathUtils.clamp((y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]), 0, 1);
+      const position = i + fraction;
+      progress.current = position / (anchors.length - 1);
+      setSection(Math.round(position));
     };
-    onScroll();
+    const measure = () => {
+      anchors = panels.map((panel) =>
+        panel.getBoundingClientRect().top + window.scrollY + (panel.offsetHeight - window.innerHeight) / 2,
+      );
+      anchors[0] = 0;
+      anchors[anchors.length - 1] = document.documentElement.scrollHeight - window.innerHeight;
+      onScroll();
+    };
+    const observer = new ResizeObserver(measure);
+    panels.forEach((panel) => observer.observe(panel));
+    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
     return () => {
+      observer.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', measure);
     };
   }, [reduced]);
   return { progress, section };
@@ -74,7 +73,7 @@ function useScrollProgress(reduced: boolean) {
 
 function RecordCard({ data, active }: { data: RecordSectionData; active: boolean }) {
   return (
-    <div className={`card wide center-h ${active ? 'active' : ''}`}>
+    <div className={`card wide ${active ? 'active' : ''}`}>
       <div className="card-hud">
         <span className="card-region">{data.hud}</span>
       </div>
@@ -103,7 +102,7 @@ function StationCard({ s, active }: { s: Station; active: boolean }) {
   const pending = s.phase === 'in-progress' || s.phase === 'planned';
   const badge = s.phase === 'in-progress' ? 'In progress' : s.phase === 'planned' ? 'Planned' : null;
   return (
-    <div className={`card ${s.side} ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
+    <div className={`card ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
       <div className="card-hud">
         <span className="card-region">{s.hud}</span>
         {badge && (
@@ -188,7 +187,7 @@ export default function App() {
   const hasWebGL = useMemo(webglAvailable, []);
   const [modelReady, setModelReady] = useState(false);
   const [robotFailed, setRobotFailed] = useState(false);
-  const [highlightIndex, setHighlightIndex] = useState(0);
+  const [highlightIndex, setHighlightIndex] = useState(1);
   const highlight = highlights[highlightIndex];
   const { progress, section } = useScrollProgress(reduced);
   const mouse = useRef({ x: 0, y: 0 });
@@ -325,22 +324,28 @@ export default function App() {
                 ))}
               </ul>
               <div id="highlight-detail" className="highlight-detail" aria-live="polite">
-                <div key={highlight.id} className="highlight-content">
-                  <p>{highlight.caption}</p>
-                  {highlight.comparison && (
-                    <div className="highlight-comparison">
-                      {highlight.comparison.map((item) => (
-                        <div key={item.label}>
-                          <span>{item.label}</span>
-                          <span className="highlight-track" aria-hidden="true">
-                            <span style={{ width: `${item.value}%` }} />
-                          </span>
-                          <strong>{item.value}%</strong>
-                        </div>
-                      ))}
-                    </div>
+                <div key={highlight.id} className={`highlight-content${highlight.clip ? " with-clip" : ""}`}>
+                  <div>
+                    <p>{highlight.caption}</p>
+                    {highlight.comparison && (
+                      <div className="highlight-comparison">
+                        {highlight.comparison.map((item) => (
+                          <div key={item.label}>
+                            <span>{item.label}</span>
+                            <span className="highlight-track" aria-hidden="true">
+                              <span style={{ width: `${item.value}%` }} />
+                            </span>
+                            <strong>{item.value}%</strong>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <a href={highlight.href}>{highlight.action}</a>
+                  </div>
+                  {highlight.clip && (
+                    <video src={highlight.clip.src} poster={highlight.clip.poster} controls muted playsInline
+                      preload="none" aria-label="Booster K1 physical push-recovery test" />
                   )}
-                  <a href={highlight.href}>{highlight.action}</a>
                 </div>
               </div>
               <div className="hero-links">
@@ -364,19 +369,19 @@ export default function App() {
         </section>
 
         {stations.map((s, i) => (
-          <section className="panel" id={s.id} key={s.id}>
+          <section className={`panel ${cardSide(i)}`} id={s.id} key={s.id}>
             <StationCard s={s} active={section === i + 1} />
           </section>
         ))}
 
         {recordSections.map((r, i) => (
-          <section className="panel record" key={r.hud}>
+          <section className={`panel record ${cardSide(stations.length + i)}`} key={r.hud}>
             <RecordCard data={r} active={section === stations.length + 1 + i} />
           </section>
         ))}
 
-        <section className="panel beat">
-          <div className="card center">
+        <section className={`panel beat ${cardSide(stations.length + recordSections.length)}`} id="off-clock">
+          <div className={`card closing ${section === SECTIONS - 2 ? "active" : ""}`}>
             <div className="card-anatomy">{offClock.label}</div>
             <h2>{offClock.title}</h2>
             <p>{offClock.body}</p>
@@ -392,8 +397,8 @@ export default function App() {
           </div>
         </section>
 
-        <section className="panel beat">
-          <div className="card center">
+        <section className={`panel beat ${cardSide(stations.length + recordSections.length + 1)}`} id="contact">
+          <div className={`card closing ${section === SECTIONS - 1 ? "active" : ""}`}>
             <div className="card-anatomy">{contact.label}</div>
             <h2>{contact.title}</h2>
             <p>{contact.body}</p>

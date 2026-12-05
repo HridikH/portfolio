@@ -1,10 +1,9 @@
-// Scroll-driven camera orbit with distinct upper-body and shin framing.
-// ONE smoothing layer: native scroll position -> MathUtils.damp on the rig.
-// ~100ms response, no Lenis, no stacked smoothers.
+// Scroll-driven camera orbit with reframing opposite each card.
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { stations } from '../data/stations';
+import { cardSide, stations } from '../data/stations';
+import { recordSections } from '../data/resume';
 
 export const ROBOT_HEIGHT = 1.32; // meters, G1 actual
 
@@ -15,17 +14,18 @@ export type Keyframe = {
   height: number; // camera y offset relative to targetY
 };
 
-// Section list: hero, 8 stations, off-clock, contact.
-// Camera order down the body: head+torso -> hands -> legs -> pull back out.
+const openSide = (index: number) => cardSide(index) === 'left' ? 1 : -1;
+const frameSide = (index: number) => index === 0 ? 1 : openSide(index - 1);
+
 export function buildKeyframes(): Keyframe[] {
   const y = (bodyY: number) => ROBOT_HEIGHT * (1 - bodyY);
   const frames: Keyframe[] = [];
 
   // hero: full body, three-quarter (keeps the chest logo off the focal point)
-  frames.push({ targetY: 0.78, dist: 3.1, azimuth: 0.38, height: 0.25 });
+  frames.push({ targetY: 0.78, dist: 3.1, azimuth: 0.28, height: 0.25 });
 
-  for (const s of stations) {
-    const side = s.side === 'left' ? 1 : -1; // camera favors the free side
+  for (const [index, s] of stations.entries()) {
+    const side = openSide(index);
     switch (s.region) {
       case 'brain':
         frames.push({ targetY: y(s.bodyY), dist: 1.03, azimuth: side * 0.5, height: 0.1 });
@@ -40,30 +40,26 @@ export function buildKeyframes(): Keyframe[] {
         frames.push({ targetY: Math.max(1.02, y(s.bodyY)), dist: 1.04, azimuth: side * 0.35, height: -0.06 });
         break;
       case 'spine':
-        frames.push({ targetY: 0.92, dist: 1.35, azimuth: side * 0.9, height: 0.05 });
+        frames.push({ targetY: 0.92, dist: 1.35, azimuth: side * 0.52, height: 0.05 });
         break;
       case 'arms': // the hands beat: frame forearms + fingers
-        frames.push({ targetY: 0.85, dist: 1.6, azimuth: side * 0.86, height: 0.08 });
+        frames.push({ targetY: 0.85, dist: 1.6, azimuth: side * 0.55, height: 0.08 });
         break;
       case 'core':
-        frames.push({ targetY: 0.90, dist: 2.25, azimuth: side * 0.7, height: 0.20 });
+        frames.push({ targetY: 0.90, dist: 2.25, azimuth: side * 0.49, height: 0.20 });
         break;
       case 'legs':
-        frames.push({ targetY: 0.24, dist: 1.42, azimuth: side * 0.72, height: 0.07 });
+        frames.push({ targetY: 0.24, dist: 1.42, azimuth: side * 0.43, height: 0.07 });
         break;
     }
   }
 
-  // record sections (experience / teaching+research / leadership+education):
-  // slow orbit around the full body while the dossier cards scroll
-  frames.push({ targetY: 0.8, dist: 2.6, azimuth: 0.7, height: 0.25 });
-  frames.push({ targetY: 0.8, dist: 2.8, azimuth: -0.55, height: 0.3 });
-  frames.push({ targetY: 0.78, dist: 2.6, azimuth: 0.9, height: 0.2 });
-
-  // off the clock: drift out, three-quarter
-  frames.push({ targetY: 0.85, dist: 2.3, azimuth: -0.7, height: 0.3 });
-  // contact: full body, front, pulled back
-  frames.push({ targetY: 0.72, dist: 3.4, azimuth: 0.05, height: 0.35 });
+  for (const index of recordSections.keys()) {
+    frames.push({ targetY: 0.78, dist: 2.7, azimuth: openSide(stations.length + index) * 0.4, height: 0.23 });
+  }
+  const closingIndex = stations.length + recordSections.length;
+  frames.push({ targetY: 0.85, dist: 2.55, azimuth: openSide(closingIndex) * 0.46, height: 0.25 });
+  frames.push({ targetY: 0.72, dist: 3.4, azimuth: openSide(closingIndex + 1) * 0.18, height: 0.30 });
 
   return frames;
 }
@@ -87,25 +83,27 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
   const cur = useRef({ targetY: frames[0].targetY, dist: frames[0].dist, azimuth: frames[0].azimuth, height: frames[0].height });
   const look = useMemo(() => new THREE.Vector3(), []);
   const par = useRef({ x: 0, y: 0 });
-  const framing = useRef(0);
+  const framing = useRef(1);
 
   useFrame((_, delta) => {
     const n = frames.length - 1;
     const p = frozen ? 0 : THREE.MathUtils.clamp(progress.current, 0, 1) * n;
     const i = Math.min(Math.floor(p), n - 1);
-    const f = smootherstep(p - i);
+    const phase = p - i;
+    const f = THREE.MathUtils.smoothstep(phase, 0, 1);
+    // Pull out through the middle of each orbit and settle back into the next view.
+    const arc = Math.sin(Math.PI * phase) ** 2;
     const a = frames[i];
     const b = frames[Math.min(i + 1, n)];
 
     const goal = {
       targetY: THREE.MathUtils.lerp(a.targetY, b.targetY, f),
-      dist: THREE.MathUtils.lerp(a.dist, b.dist, f),
+      dist: THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.32 * arc,
       azimuth: THREE.MathUtils.lerp(a.azimuth, b.azimuth, f),
-      height: THREE.MathUtils.lerp(a.height, b.height, f),
+      height: THREE.MathUtils.lerp(a.height, b.height, f) + 0.10 * arc,
     };
 
-    // single damping layer, ~100ms time constant
-    const L = 10;
+    const L = 15;
     cur.current.targetY = THREE.MathUtils.damp(cur.current.targetY, goal.targetY, L, delta);
     cur.current.dist = THREE.MathUtils.damp(cur.current.dist, goal.dist, L, delta);
     cur.current.azimuth = THREE.MathUtils.damp(cur.current.azimuth, goal.azimuth, L, delta);
@@ -120,11 +118,14 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const { targetY, azimuth, height } = cur.current;
     const hipClearance = 1 - smootherstep(Math.abs(targetY - 0.62) / 0.26);
     const dist = Math.max(cur.current.dist, 0.94 + 1.36 * hipClearance);
-    const az = azimuth + par.current.x * 0.06;
-    const heroOffset = size.width >= 1000 ? -0.56 * (1 - smootherstep(p)) : 0;
-    framing.current = THREE.MathUtils.damp(framing.current, heroOffset, L, delta);
-    const offsetX = Math.cos(az) * framing.current;
-    const offsetZ = -Math.sin(az) * framing.current;
+    const az = azimuth + par.current.x * 0.045;
+    const viewport = THREE.MathUtils.smoothstep(size.width, 760, 1120);
+    const placement = THREE.MathUtils.lerp(frameSide(i), frameSide(i + 1), f);
+    framing.current = THREE.MathUtils.damp(framing.current, placement, L, delta);
+    const halfWidth = dist * Math.tan(THREE.MathUtils.degToRad(35 / 2)) * size.width / size.height;
+    const offset = Math.min(halfWidth * 0.48, 0.9) * -framing.current * viewport;
+    const offsetX = Math.cos(az) * offset;
+    const offsetZ = -Math.sin(az) * offset;
     camera.position.set(
       Math.sin(az) * dist + offsetX,
       targetY + height + par.current.y * 0.04,

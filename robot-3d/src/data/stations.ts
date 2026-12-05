@@ -40,13 +40,14 @@ export type Station = {
   metric?: string; // one quantified result, rendered as a stat line
   media?: { type: 'video' | 'image'; src: string; poster?: string; alt?: string };
   gallery?: { src: string; poster?: string; caption: string }[]; // side-by-side video strip
-  side: 'left' | 'right';
   bodyY: number;
 };
 
 // Scroll order = array order. The four lead projects are ordered for relevance to
 // real-time control / robotics roles, so the camera tours the body rather than
 // strictly descending it; bodyY still pins each project to its correct body region.
+export const cardSide = (index: number) => index % 2 === 0 ? 'right' : 'left';
+
 export const stations: Station[] = [
   {
     id: 'glasses',
@@ -63,7 +64,6 @@ export const stations: Station[] = [
     caseStudy: '/projects.html#glasses',
     demo: '/projects.html#glasses-demo',
     media: { type: 'image', src: `${BASE}media/smart-glasses-poster.jpg`, alt: 'Assembled orange smart glasses with the OV5640 camera and controller board' },
-    side: 'right',
     bodyY: 0.16,
   },
   {
@@ -89,7 +89,6 @@ export const stations: Station[] = [
       { src: `${BASE}media/k1-sim-push.mp4`, poster: `${BASE}media/k1-sim-push-poster.jpg`, caption: 'Domain-randomized policy taking pushes in sim' },
       { src: `${BASE}media/k1-hw-dr.mp4`, poster: `${BASE}media/k1-hw-dr-poster.jpg`, caption: 'Push recovery on the physical K1' },
     ],
-    side: 'left',
     bodyY: 0.6,
   },
   {
@@ -111,7 +110,6 @@ export const stations: Station[] = [
     link: undefined,
     linkNote: 'Code available on request',
     media: { type: 'video', src: `${BASE}media/crs-arm.mp4`, poster: `${BASE}media/crs-arm-poster.jpg` },
-    side: 'right',
     bodyY: 0.52,
   },
   {
@@ -130,7 +128,6 @@ export const stations: Station[] = [
     tags: ['Python', 'ROS', 'OpenCV'],
     link: 'https://github.com/HridikH/ur3-image-drawing',
     media: { type: 'video', src: `${BASE}media/ur3.mp4`, poster: `${BASE}media/ur3-poster.jpg` },
-    side: 'left',
     bodyY: 0.14,
   },
   {
@@ -151,7 +148,6 @@ export const stations: Station[] = [
     link: undefined,
     linkNote: 'Code available on request',
     media: { type: 'image', src: `${BASE}media/kernel-terminal.svg` },
-    side: 'right',
     bodyY: 0.42,
   },
   {
@@ -173,7 +169,6 @@ export const stations: Station[] = [
     // Code repo is private to the course org; the public project site has the write-up and videos.
     link: 'https://safeautonomy-illinois-students.github.io/fa26_ece484_final_project_site_team_GEMstones/',
     media: { type: 'video', src: `${BASE}media/gem-ev4.mp4`, poster: `${BASE}media/gem-ev4-poster.jpg` },
-    side: 'left',
     bodyY: 0.06,
   },
   {
@@ -190,7 +185,6 @@ export const stations: Station[] = [
     progress:
       'Firmware stack written: ADC sampling, the ESP-NOW leader-follower link, and PWM servo mapping. Breadboard-validated the full glove-to-hand signal path, catching hardware bugs before committing the board to fabrication.',
     tags: ['ESP32', 'C++', 'KiCad', 'ESP-NOW', 'PCA9685'],
-    side: 'left',
     bodyY: 0.56,
   },
   {
@@ -203,7 +197,6 @@ export const stations: Station[] = [
     blurb: 'A SystemVerilog aim trainer that combines HDMI video generation, pixel-level rendering, USB HID input, and audio. Validation spans RTL simulation, implementation timing reports, and testing on the physical FPGA.',
     tags: ['SystemVerilog', 'HDMI', 'USB HID', 'RTL simulation'],
     caseStudy: '/projects.html#fpga',
-    side: 'left',
     bodyY: 0.16,
   },
   {
@@ -221,7 +214,6 @@ export const stations: Station[] = [
     tags: ['Python', 'MLX', 'Qwen3', 'Whisper', 'Kokoro TTS'],
     link: 'https://github.com/HridikH/JupiterAI',
     media: { type: 'video', src: `${BASE}media/jarvis.mp4`, poster: `${BASE}media/jarvis-poster.jpg` },
-    side: 'left',
     bodyY: 0.26,
   },
   {
@@ -243,7 +235,6 @@ export const stations: Station[] = [
     // TODO(hridik): add the correct public repo URL if one exists.
     link: undefined,
     media: { type: 'video', src: `${BASE}media/pendulum.mp4`, poster: `${BASE}media/pendulum-poster.jpg` },
-    side: 'right',
     bodyY: 0.86,
   },
   {
@@ -261,7 +252,6 @@ export const stations: Station[] = [
       'An LQR solver written from scratch, numerical linearization through discrete Riccati iteration, with no external math libraries. Benchmarked 6 gain presets against tuned PID on settling time and actuator effort, over full nonlinear dynamics integrated at 1 kHz with RK4.',
     tags: ['Rust', 'LQR', 'PID', 'Simulation'],
     link: 'https://github.com/HridikH/cart-pole-control',
-    side: 'left',
     bodyY: 0.9,
   },
   {
@@ -278,7 +268,6 @@ export const stations: Station[] = [
       'From-scratch implementations of A* and RRT* benchmarked on identical maps, with animated visualizations of the search expansion. A* found 6 to 11% shorter paths in under twenty milliseconds.',
     tags: ['Python', 'A*', 'RRT*', 'Planning'],
     link: 'https://github.com/HridikH/motion-planning-visualizer',
-    side: 'right',
     bodyY: 0.94,
   },
 ];
@@ -294,7 +283,8 @@ export const highlights = [
   {
     id: 'hardware', label: 'Robot tests', value: '0 falls',
     caption: 'About 18 hand pushes on the physical K1, with a peak tilt of 32°. Push force was unmeasured.',
-    href: '/k1.html#hardware', action: 'Watch the physical tests',
+    href: '/k1.html#hardware', action: 'See the hardware test writeup',
+    clip: { src: `${BASE}media/k1-hw-dr.mp4`, poster: `${BASE}media/k1-hw-dr-poster.jpg` },
   },
   {
     id: 'training', label: 'Training', value: '~400k steps/s',
