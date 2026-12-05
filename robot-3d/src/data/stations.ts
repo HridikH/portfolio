@@ -39,7 +39,6 @@ export type Station = {
   progress?: string; // what is done so far, in place of a quantified result
   metric?: string; // one quantified result, rendered as a stat line
   media?: { type: 'video' | 'image'; src: string; poster?: string; alt?: string };
-  gallery?: { src: string; poster?: string; caption: string }[]; // side-by-side video strip
   bodyY: number;
 };
 
@@ -85,10 +84,6 @@ export const stations: Station[] = [
     tags: ['Python', 'PyTorch', 'PPO', 'mjlab', 'MuJoCo', 'Domain Randomization', 'Slurm', 'Booster K1'],
     linkNote: 'Team repository access by request',
     caseStudy: '/k1.html',
-    gallery: [
-      { src: `${BASE}media/k1-sim-push.mp4`, poster: `${BASE}media/k1-sim-push-poster.jpg`, caption: 'Domain-randomized policy taking pushes in sim' },
-      { src: `${BASE}media/k1-hw-dr.mp4`, poster: `${BASE}media/k1-hw-dr-poster.jpg`, caption: 'Push recovery on the physical K1' },
-    ],
     bodyY: 0.6,
   },
   {
@@ -270,6 +265,8 @@ export const stations: Station[] = [
     bodyY: 0.94,
   },
 ];
+
+export const selectedProjects = stations.filter(({ id }) => ['glasses', 'humanoidrl', 'crs', 'kernel', 'autonomy'].includes(id));
 
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
 export const k1Highlights = [
