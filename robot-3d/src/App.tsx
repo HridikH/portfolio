@@ -18,10 +18,11 @@ const projectItems = stations.map((project) => ({
   id: project.id,
   title: project.title,
   subtitle: project.hud,
+  href: project.caseStudy ?? project.link ?? '#projects-detail',
   image: project.media?.type === 'image' ? project.media.src : project.media?.poster ?? project.gallery?.[project.gallery.length - 1]?.poster,
 }));
 const highlightItems = highlights.map((highlight) => ({
-  id: highlight.id, title: highlight.label, subtitle: highlight.value, image: highlight.clip?.poster,
+  id: highlight.id, title: highlight.label, subtitle: highlight.value, image: highlight.clip?.poster, href: highlight.href,
 }));
 
 // Catches any failure inside the WebGL stage (GLB decode error, lost context,

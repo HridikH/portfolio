@@ -202,24 +202,27 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
 
     let floorOffset = 0;
     if (pivots) {
-      const phase = (t / 3.4) % 1;
+      const phase = (t / 4.2) % 1;
       const ease = THREE.MathUtils.smootherstep;
       const envelope = dance ? danceWeight(phase) : 0;
-      const beat = phase * Math.PI * 4;
-      const sway = Math.sin(beat) * envelope;
-      const dip = (0.14 + 0.18 * (0.5 + 0.5 * Math.cos(beat))) * envelope;
-      const kick = envelope * ease(phase, 0.52, 0.65) * (1 - ease(phase, 0.69, 0.86));
-      pivots.waist.rotation.set(0.10 * envelope, 0.31 * sway, -0.20 * sway);
-      pivots.neck.rotation.set(-0.22 * dip, -0.22 * sway, 0.16 * sway);
+      const beat = phase * Math.PI * 8;
+      const sway = Math.sin(beat * 0.5) * envelope;
+      const dip = (0.17 + 0.19 * (0.5 + 0.5 * Math.cos(beat))) * envelope;
+      const turn = envelope * Math.sin(phase * Math.PI * 2);
+      pivots.waist.rotation.set(0.10 * envelope, 0.39 * turn, -0.24 * sway);
+      pivots.neck.rotation.set(-0.36 * dip, -0.25 * turn, 0.19 * sway);
 
       for (const [index, limb] of pivots.limbs.entries()) {
         const sign = index === 0 ? 1 : -1;
-        const step = kick * index;
-        const pump = sign * Math.cos(beat) * envelope;
-        limb.shoulder.rotation.set(-0.30 * envelope + 0.53 * pump, 0, sign * (0.32 * envelope + 0.15 * pump));
-        limb.elbow.rotation.set(-0.72 * envelope - 0.24 * pump, 0, sign * 0.20 * envelope);
-        limb.hip.rotation.set(-dip - 0.60 * step, 0, sign * (0.04 * envelope + 0.20 * step));
-        limb.knee.rotation.x = 2.02 * dip * (1 - 0.80 * step);
+        const kickStart = index === 0 ? 0.21 : 0.58;
+        const kick = envelope * ease(phase, kickStart, kickStart + 0.10)
+          * (1 - ease(phase, kickStart + 0.13, kickStart + 0.30));
+        const pump = sign * Math.cos(beat * 0.5) * envelope;
+        limb.shoulder.rotation.set(-0.40 * envelope + 0.75 * pump, -0.14 * turn,
+          sign * (0.42 * envelope + 0.24 * pump + 0.18 * kick));
+        limb.elbow.rotation.set(-0.79 * envelope - 0.35 * pump, 0, sign * (0.27 * envelope + 0.2 * pump));
+        limb.hip.rotation.set(-dip - 0.74 * kick, sign * 0.27 * kick, sign * (0.05 * envelope + 0.31 * kick));
+        limb.knee.rotation.x = 2.02 * dip * (1 - 0.87 * kick);
         limb.ankle.rotation.set(-limb.hip.rotation.x - limb.knee.rotation.x, 0, -limb.hip.rotation.z);
       }
 

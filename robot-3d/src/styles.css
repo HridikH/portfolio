@@ -644,3 +644,54 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .carousel-tile { transition: none; }
 }
+
+/* The WebGL dancer occupies the open center between the tilted cards. */
+.panel.showcase { justify-content: center; }
+.carousel-frame { width: min(100%, 1160px); background: transparent; }
+.carousel-header, .carousel-options, .carousel-controls, .carousel-detail { background: var(--stage); }
+.carousel-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.25rem;
+  padding: 0.55rem clamp(0.8rem, 3vw, 1.6rem);
+  border-bottom: 1px solid #344247;
+  color: var(--steel);
+  font-size: 0.9rem;
+}
+.carousel-options label { display: flex; align-items: center; gap: 0.5rem; }
+.carousel-options select {
+  min-height: 2.2rem;
+  border: 1px solid #344247;
+  border-radius: 3px;
+  padding-inline: 0.45rem;
+  color: var(--text);
+  background: #171d20;
+  font: inherit;
+}
+.carousel-options input { accent-color: var(--accent); }
+.carousel-window { background: transparent; cursor: grab; user-select: none; }
+.carousel-window:active { cursor: grabbing; }
+.carousel-ring { height: clamp(21rem, 44vw, 30rem); perspective-origin: center 50%; }
+.carousel-ring::before { inset: 27% 5% 10%; }
+.carousel-tile {
+  top: calc(73% - var(--ring-depth) * 47%);
+  left: calc(50% + var(--ring-x) * 41%);
+  width: clamp(9rem, 36%, 18rem);
+  height: 39%;
+  text-decoration: none;
+  transition: border-color 170ms;
+}
+.carousel-tile[aria-hidden='true'] { pointer-events: none; }
+.carousel-tile img { height: 63%; }
+.tile-label { min-height: 38%; }
+@media (max-width: 480px) {
+  .carousel-ring { height: 23rem; }
+  .carousel-tile { width: 49%; }
+  .carousel-tile img { height: 57%; }
+  .tile-label { min-height: 45%; }
+}
+
+@media (max-width: 480px) {
+  .hud-actions { flex-wrap: wrap; justify-content: flex-end; }
+}
