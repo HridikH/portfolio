@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { cardSide, stations } from '../data/stations';
 import { recordSections } from '../data/resume';
 
+export const DANCE_RANGE = [1.12, 2.63] as const;
 export const ROBOT_HEIGHT = 1.32; // meters, G1 actual
 
 export type Keyframe = {
@@ -96,11 +97,14 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const a = frames[i];
     const b = frames[Math.min(i + 1, n)];
 
+    const dance = THREE.MathUtils.smootherstep(p, DANCE_RANGE[0] - 0.18, DANCE_RANGE[0] + 0.2)
+      * (1 - THREE.MathUtils.smootherstep(p, DANCE_RANGE[1] - 0.10, DANCE_RANGE[1] + 0.26));
+    const wide = size.width < 760 ? 4.0 : 3.55;
     const goal = {
-      targetY: THREE.MathUtils.lerp(a.targetY, b.targetY, f),
-      dist: THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.32 * arc,
-      azimuth: THREE.MathUtils.lerp(a.azimuth, b.azimuth, f),
-      height: THREE.MathUtils.lerp(a.height, b.height, f) + 0.10 * arc,
+      targetY: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.targetY, b.targetY, f), 0.70, dance),
+      dist: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.32 * arc, wide, dance),
+      azimuth: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.azimuth, b.azimuth, f), 0.23, dance * 0.75),
+      height: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.height, b.height, f) + 0.10 * arc, 0.13, dance),
     };
 
     const L = 15;

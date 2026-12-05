@@ -7,7 +7,7 @@ import { Canvas } from '@react-three/fiber';
 import RobotModel from './three/RobotModel';
 import Stage from './three/Stage';
 import Effects from './three/Effects';
-import CameraRig from './three/CameraRig';
+import CameraRig, { DANCE_RANGE } from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
 import { stations, links, offClock, contact, highlights, cardSide, Station, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
@@ -254,10 +254,10 @@ export default function App() {
             <RobotModel
               activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
               idle={!reduced}
-              greeting={reduced ? undefined : {
+              dance={reduced ? undefined : {
                 progress,
-                start: 1.15 / (SECTIONS - 1),
-                end: 2.45 / (SECTIONS - 1),
+                start: DANCE_RANGE[0] / (SECTIONS - 1),
+                end: DANCE_RANGE[1] / (SECTIONS - 1),
               }}
               onReady={() => setModelReady(true)}
             />
