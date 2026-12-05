@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.840 --> 00:00:06.440
+Identifying unfamiliar electronic components and manually searching through datasheets interrupts engineering workflows.
+
+00:00:07.180 --> 00:00:13.420
+Our smart glasses provide an integrated vision-based solution designed for engineers, students and electronics technicians.
+
+00:00:14.180 --> 00:00:22.380
+The wearable prototype combines a custom ESP32-S3 circuit board, an OV5640 camera and a custom-designed enclosure.
+
+00:00:22.380 --> 00:00:30.740
+The system wirelessly streams images to a recognition software, which identifies electronic components and receives relevant technical documentation.
+
+00:00:31.540 --> 00:00:43.640
+Here, the system successfully identifies the MC74HC138AN integrated circuit, displays its pinout directly over the live feed and presents relevant electrical specifications and the manufacturer's datasheet.
+
+00:00:44.640 --> 00:00:47.150
+Our prototype uses a bypassed camera interface.
+
+00:00:47.900 --> 00:00:50.580
+Recognition also requires suitable lighting and component positioning.
+
+00:00:51.360 --> 00:00:55.860
+This demonstration establishes the feasibility of real-time vision-assisted electronics development.
