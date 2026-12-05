@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://hridikhingorani.com/glasses.html">
   <meta property="og:title" content="Smart Glasses | Hridik Hingorani">
   <meta property="og:image" content="https://hridikhingorani.com/media/smart-glasses-poster.jpg">
-  <link rel="stylesheet" crossorigin href="/assets/case-DrzFPJHJ.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-f_uu4Cqc.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -43,6 +43,7 @@
       <figcaption><a href="/media/smart-glasses-demo.mp4">Open the demonstration MP4</a></figcaption>
     </figure>
     <div>
+      <p><a href="#architecture">Camera architecture</a> · <a href="#validation">Validation results</a></p>
       <h2 id="demo-heading">The bench demo</h2>
       <p>The prototype streams a live view over Wi-Fi. After operator confirmation, the interface displays the identified part, overlays pin labels, and retrieves the datasheet. Lighting and alignment affect recognition.</p>
     </div>
@@ -65,17 +66,23 @@
         <figcaption>Custom controller PCB in the assembled wearable.</figcaption>
       </figure>
     </div>
-    <ol class="signal-flow" aria-label="Final image path">
-      <li><strong>Capture</strong><span>OV5640 on a separate ESP32-S3</span></li>
-      <li><strong>Transport</strong><span>UART JPEG, length and CRC32 checks</span></li>
-      <li><strong>Recognition</strong><span>Wi-Fi to the vision and datasheet interface</span></li>
-    </ol>
+    <figure class="architecture" id="architecture">
+      <figcaption><strong>Final camera and recognition architecture</strong></figcaption>
+      <ol class="signal-flow">
+        <li><strong>OV5640 camera</strong><span>Feeds the separate ESP32-S3 capture node.</span></li>
+        <li><strong>Camera node</strong><span>Returns JPEG frames over UART.</span></li>
+        <li><strong>Custom controller</strong><span>Checks frame length and CRC32, then sends image data over Wi-Fi.</span></li>
+        <li><strong>Recognition interface</strong><span>Displays the identified part, overlays pins, and retrieves the datasheet.</span></li>
+      </ol>
+      <p>The UART link carries capture requests and acknowledgments as well as frame data. The controller handles the physical button and status LEDs.</p>
+    </figure>
   </section>
 
   <section>
-    <h2>Protocol validation</h2>
+    <h2 id="validation">Protocol validation</h2>
+    <p><strong>20 of 20 UART stress-test captures passed</strong> in the run documented in the final ECE 445 presentation. The test replayed a known JPEG using an emulated camera and tracked transaction latency and controller heap. It measured transport and acceptance of a known image.</p>
     <p>The controller checks frame length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions. Python emulation exercised corrupted payloads, invalid lengths, oversized frames, and communication failures.</p>
-    <p>The 20-trial stress harness replayed a known JPEG from an emulated camera and recorded transaction latency and heap usage on the controller. The bench video shows the separate end-to-end demonstration on the assembled wearable.</p>
+    <p>The bench video shows the end-to-end wearable demonstration. The final presentation reported that the planned 100-trial recognition evaluation was still pending.</p>
     <p><a href="/projects.html#glasses">Smart Glasses engineering notes</a> · <a href="/k1.html">Booster K1 case study</a></p>
   </section>
 </main>

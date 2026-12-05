@@ -8,7 +8,7 @@
   <title>K1 Push Recovery: Hridik Hingorani</title>
   <link rel="canonical" href="https://hridikhingorani.com/k1.html" />
   <meta name="description" content="Learning robust humanoid locomotion: PPO push recovery on the Booster K1, a survival-gated push curriculum, domain randomization, and sim-to-real deployment on hardware." />
-  <link rel="stylesheet" crossorigin href="/assets/case-DrzFPJHJ.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-f_uu4Cqc.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,8 +47,8 @@
       <div class="stats">
         <div class="stat">
           <div class="k">Simulation</div>
-          <div class="v">61% → 87%</div>
-          <div class="c">recovered from one 15–40 N·s trunk push, baseline vs push-trained (stage1), 256 trials per policy. stage1 trained only up to 10–30 N·s. Adding domain randomization: 93%, against 86% for stage1 in the same evaluation.</div>
+          <div class="v">93% vs 86% recovery</div>
+          <div class="c">Push curriculum plus domain randomization (<code>dr_ramp</code>) versus push-only stage1 after one 15–40 N·s trunk push in the same normal-physics simulation, about 1,024 robots per policy. <a href="#dr-results">Matched evaluation</a>.</div>
         </div>
         <div class="stat">
           <div class="k hw">Hardware</div>
@@ -62,15 +62,16 @@
         </div>
       </div>
       <div class="links">
-        <a class="btn" href="#hardware">Hardware results</a>
-        <a class="btn" href="#results">Simulation results</a>
+        <a class="btn" href="#dr-results">Simulation comparison</a>
+        <a class="btn" href="#setup">Training architecture</a>
+        <a class="btn" href="#hardware">Deployment and hardware results</a>
         <a class="btn" href="#resources">Sources</a>
       </div>
     </div>
   </section>
 
   <div class="note">
-    <strong>Reading the numbers.</strong> The 61% → 87% figure is measured in simulation with calibrated impulses.
+    <strong>Reading the numbers.</strong> The 93% and 86% results are from the matched simulation. The earlier 61% to 87% improvement compares the unmodified HW3 policy with push-only stage1 in a separate 256-trial evaluation.
     The hardware pushes were by hand and their impulse was not measured, so the hardware result shows that the policies
     transferred and held every push on the day; it does not measure a hardware recovery rate or rank the policies.
   </div>

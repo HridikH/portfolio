@@ -8,7 +8,7 @@
   <title>Engineering Notes: Hridik Hingorani</title>
   <link rel="canonical" href="https://hridikhingorani.com/projects.html" />
   <meta name="description" content="Embedded engineering case studies by Hridik Hingorani covering ESP32 camera bring-up, RISC-V drivers, FPGA graphics, robotics, and Polaris GEM autonomy." />
-  <link rel="stylesheet" crossorigin href="/assets/case-DrzFPJHJ.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-f_uu4Cqc.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -81,7 +81,7 @@
     <p>The controller firmware uses a physical button and LED-based state indicators. The UART camera path
       validates JPEG length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions.
       Python camera emulation and fault-injection scripts exercise corrupted payloads, invalid or oversized lengths,
-      and communication failures. The 20-trial stress harness feeds a known JPEG from an emulated camera and records transaction latency and controller heap.
+      and communication failures. The final presentation reports <a href="/glasses.html#validation">20 of 20 UART stress-test captures passed</a> using a known JPEG from an emulated camera. The harness records transaction latency and controller heap.
       Wi-Fi carries image data to the recognition software.</p>
   </section>
 
@@ -140,9 +140,13 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
     <p class="proj-meta">Python · C++ · ROS 2 · OpenCV · four-person team, ECE 484 · Oct 2026 to present</p>
     <p>A ROS 2 autonomy stack for a full-scale Ackermann-steered electric vehicle: follow the lane along a recorded route,
       stop for signs, pedestrians and obstacles, resume, and stop at the goal. I own dynamics, controls and testing.</p>
-    <div class="note"><strong>Status, stated precisely.</strong> On the vehicle: camera-based lane keeping on straights and
-      through turns. In simulation: full laps in our track simulator. Not yet demonstrated on the vehicle: live sign,
-      pedestrian and obstacle stops and start-to-goal runs (scheduled for the December 11 demo).</div>
+    <div class="note"><strong>Validation as of December 5, 2026.</strong>
+      On the vehicle, camera-based lane keeping ran on straights and turns. The track simulator completed full laps.
+      The full autonomous start-to-goal run and live sign, pedestrian, and obstacle stops are scheduled for the December 11 demo.</div>
+    <h3>Recorded-lap localization replay</h3>
+    <p>The December 3 integration package documents a replay of the November 17 lap using recorded wheel speed,
+      gyro, and camera data, with RTK used for scoring. With nominal initialization the maximum lateral localization
+      error was 0.36 m. Starting 0.8 m off along-track raised it to 1.15 m in the second turnaround, which failed the replay test.</p>
     <div class="two">
       <div>
         <h3>My part: control and test tooling</h3>
@@ -260,20 +264,13 @@ K = (R + Bᵀ P B)⁻¹ Bᵀ P A,    u = −K x,   |u| ≤ 25 N</pre>
 
   <section class="proj" id="skills">
     <h2>Technical skills</h2>
-    <div class="tw"><table>
-      <tbody>
-        <tr><th>Embedded C/C++ and Python</th><td>ESP-IDF, bare-metal C, Python tooling, ROS 2</td></tr>
-        <tr><th>Hardware bring-up and firmware</th><td>Rail verification, board diagnostics, KiCad, ESP32-S3, TI C2000</td></tr>
-        <tr><th>Camera, display, and connectivity</th><td>OV5640, SCCB/I²C, DVP, UART, USB HID, HDMI, Wi-Fi</td></tr>
-        <tr><th>System validation and diagnostics</th><td>Peripheral emulation, fault injection, heap and latency telemetry, RTL timing analysis, ROS bag replay</td></tr>
-        <tr><th>Linux, operating systems, and drivers</th><td>RISC-V, Sv39, VirtIO, UART, RTC, GDB, QEMU</td></tr>
-        <tr><th>Learning and simulation</th><td>PPO, reward design, curriculum learning, domain randomization, policy evaluation, sim-to-real; PyTorch, NumPy, MuJoCo (mjlab), Gazebo; Slurm on NCSA Delta, Weights &amp; Biases</td></tr>
-        <tr><th>Control</th><td>impedance control, PD/PID, LQR, pole placement, state observers, Pure Pursuit, Stanley, friction compensation, gain scheduling</td></tr>
-        <tr><th>Dynamics and kinematics</th><td>Jacobian-transpose control, product of exponentials, analytic IK, system identification</td></tr>
-        <tr><th>Robotics and embedded</th><td>ROS / ROS 2, OpenCV, TI C2000, ESP32-S3 (ESP-IDF), bare-metal firmware, I2C, UART, ADC, PWM, KiCad</td></tr>
-        <tr><th>Languages and tools</th><td>Python, C, C++, MATLAB/Simulink, Rust, SystemVerilog; Linux, Git, GDB, QEMU</td></tr>
-      </tbody>
-    </table></div>
+    <dl class="skill-list">
+      <div><dt>Languages and tools</dt><dd>C, C++, Python, Rust, SystemVerilog, MATLAB/Simulink, Git</dd></div>
+      <div><dt>Firmware and hardware</dt><dd>ESP-IDF, ESP32-S3, TI C2000, bare-metal firmware, KiCad, rail verification, OV5640, SCCB/I²C, DVP, UART, USB HID, HDMI, Wi-Fi, ADC, PWM</dd></div>
+      <div><dt>Operating systems and validation</dt><dd>Linux, RISC-V, Sv39 virtual memory, VirtIO, RTC, GDB, QEMU, peripheral emulation, fault injection, heap and latency telemetry, RTL timing analysis</dd></div>
+      <div><dt>Robotics and controls</dt><dd>ROS and ROS 2, bag replay, OpenCV, impedance control, PD/PID, LQR, pole placement, state observers, Pure Pursuit, Stanley, friction compensation, gain scheduling, Jacobian-transpose control, product of exponentials, analytic IK, system identification</dd></div>
+      <div><dt>Learning and simulation</dt><dd>PPO, reward design, curriculum learning, domain randomization, policy evaluation, sim-to-real, PyTorch, NumPy, MuJoCo/mjlab, Gazebo, Slurm on NCSA Delta, Weights &amp; Biases</dd></div>
+    </dl>
   </section>
 </main>
 
