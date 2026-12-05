@@ -540,7 +540,7 @@ button:focus-visible,
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-  opacity: var(--ring-opacity);
+  opacity: calc(var(--ring-opacity) * var(--preview-visibility, 1));
   transform: translate3d(calc(-50% + var(--ring-x) * var(--orbit-width) / 2), calc(var(--ring-depth) * -13rem), calc(var(--ring-depth) * -370px)) rotateY(var(--ring-angle));
   pointer-events: none;
 }

@@ -56,7 +56,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
   const par = useRef({ x: 0, y: 0 });
   const framing = useRef(1);
 
-  const gallery = useRef<{ slot: DOMRect; bounds: DOMRect; headerBottom: number }>();
+  const gallery = useRef<{ slot: DOMRect; bounds: DOMRect; headerBottom: number; element: HTMLElement }>();
   const ringWeight = useRef(0);
   const ringOffsetY = useRef(0);
   const stageOpacity = useRef(1);
@@ -64,11 +64,12 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
 
   useEffect(() => {
     const slot = document.querySelector('.carousel-robot-space');
-    const windowElement = slot?.closest('.carousel-window');
+    const windowElement = slot?.closest<HTMLElement>('.carousel-window');
     if (!slot || !windowElement) return;
     const header = document.querySelector('.hud');
     const measure = () => {
       gallery.current = {
+        element: windowElement,
         slot: slot.getBoundingClientRect(),
         bounds: windowElement.getBoundingClientRect(),
         headerBottom: header?.getBoundingClientRect().bottom ?? 0,
@@ -134,6 +135,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, onFocusCh
     const wide = size.width >= 1100;
     const sideCenter = (size.width + Math.min(672, size.width * 0.68)) / 4;
     readingOffset.current = THREE.MathUtils.damp(readingOffset.current, wide ? reading * sideCenter : 0, L, delta);
+    view?.element.style.setProperty('--preview-visibility', (wide ? 1 - reading : 1).toFixed(3));
     const galleryOpacity = wide ? 1 : 1 - reading;
     stageOpacity.current = THREE.MathUtils.damp(stageOpacity.current, lerp(1, galleryOpacity, blend), L, delta);
     gl.domElement.style.opacity = stageOpacity.current.toFixed(3);
