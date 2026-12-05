@@ -1,10 +1,10 @@
 // The site: fixed WebGL stage + native scroll column driving the camera rig.
-// Sections: hero, project stations (from stations.ts, single source of truth),
-// off the clock, contact.
+// Sections: hero, highlights, project gallery, experience, off the clock, contact.
 import { Component, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import RobotModel from './three/RobotModel';
+import CircularCarousel from './components/CircularCarousel';
 import Stage from './three/Stage';
 import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
@@ -12,12 +12,21 @@ import { detectTier, prefersReducedMotion } from './three/quality';
 import { stations, links, offClock, contact, highlights, cardSide, Station, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
-const SECTIONS = 1 + stations.length + recordSections.length + 2;
-const DANCE_CYCLES = Math.round((SECTIONS - 1) / 1.5);
+const SHOWCASE_SECTIONS = 3;
+const SECTIONS = SHOWCASE_SECTIONS + recordSections.length + 2;
+const projectItems = stations.map((project) => ({
+  id: project.id,
+  title: project.title,
+  subtitle: project.hud,
+  image: project.media?.type === 'image' ? project.media.src : project.media?.poster ?? project.gallery?.[project.gallery.length - 1]?.poster,
+}));
+const highlightItems = highlights.map((highlight) => ({
+  id: highlight.id, title: highlight.label, subtitle: highlight.value, image: highlight.clip?.poster,
+}));
 
 // Catches any failure inside the WebGL stage (GLB decode error, lost context,
 // Three.js init failure) so the whole page never blanks out. On error we fall
-// back to the static robot poster + body-mapped cards instead of a dead canvas.
+// back to the static robot poster while the carousels remain usable.
 class StageErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -35,7 +44,6 @@ class StageErrorBoundary extends Component<{ onError: () => void; children: Reac
 // Interpolate between panel centers, including panels taller than the viewport.
 function useScrollProgress(reduced: boolean) {
   const progress = useRef(0);
-  const lastScroll = useRef(-Infinity);
   const [section, setSection] = useState(0);
   useEffect(() => {
     if (reduced) return;
@@ -61,20 +69,16 @@ function useScrollProgress(reduced: boolean) {
     };
     const observer = new ResizeObserver(measure);
     panels.forEach((panel) => observer.observe(panel));
-    const trackScroll = () => {
-      lastScroll.current = performance.now();
-      onScroll();
-    };
     measure();
-    window.addEventListener('scroll', trackScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', trackScroll);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
     };
   }, [reduced]);
-  return { progress, section, lastScroll };
+  return { progress, section };
 }
 
 function RecordCard({ data, active }: { data: RecordSectionData; active: boolean }) {
@@ -195,15 +199,29 @@ export default function App() {
   const [robotFailed, setRobotFailed] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(1);
   const highlight = highlights[highlightIndex];
-  const { progress, section, lastScroll } = useScrollProgress(reduced);
+  const [projectIndex, setProjectIndex] = useState(0);
+  const [robotPaused, setRobotPaused] = useState(false);
+  const project = stations[projectIndex];
+  const { progress, section } = useScrollProgress(reduced);
+  const dancing = !reduced && !robotPaused;
   const mouse = useRef({ x: 0, y: 0 });
   const focus = useRef(new THREE.Vector3(0, 0.8, 0));
   const [dofClose, setDofClose] = useState(false);
 
-  // active station: sections 1..8
-  const activeStation: Station | null =
-    section >= 1 && section <= stations.length ? stations[section - 1] : null;
+  const activeStation = section === 2 ? project : null;
   const activeRegion: Region | null = activeStation?.region ?? null;
+
+  useEffect(() => {
+    const showLinkedProject = () => {
+      const index = stations.findIndex(({ id }) => window.location.hash === `#${id}`);
+      if (index < 0) return;
+      setProjectIndex(index);
+      document.getElementById('projects')?.scrollIntoView();
+    };
+    showLinkedProject();
+    window.addEventListener('hashchange', showLinkedProject);
+    return () => window.removeEventListener('hashchange', showLinkedProject);
+  }, []);
 
   useEffect(() => {
     if (reduced || tier === 'low') return;
@@ -259,8 +277,8 @@ export default function App() {
             <Stage mode="dark" tier={tier} />
             <RobotModel
               activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
-              idle={!reduced}
-              dance={reduced ? undefined : { progress, lastScroll, cycles: DANCE_CYCLES }}
+              idle={dancing}
+              dance={dancing}
               onReady={() => setModelReady(true)}
             />
             <Effects tier={tier} focusTarget={focus.current} dofEnabled={dofClose && !reduced} />
@@ -270,8 +288,6 @@ export default function App() {
             mouse={mouse}
             parallax={!reduced && tier !== 'low'}
             frozen={reduced}
-            danceCycles={DANCE_CYCLES}
-            lastScroll={lastScroll}
             onFocusChange={(t, d) => {
               focus.current.copy(t);
               const close = d < 0.7;
@@ -290,6 +306,10 @@ export default function App() {
           {activeStation ? activeStation.hud : 'PORTFOLIO'}
         </div>
         <nav className="hud-actions" aria-label="Site">
+          {!staticView && !reduced && <button type="button" className="robot-toggle"
+            onClick={() => setRobotPaused((paused) => !paused)}>
+            {robotPaused ? 'Resume robot' : 'Pause robot'}
+          </button>}
           <a href="/k1.html">K1 case study</a>
           <a href="/projects.html">Notes</a>
           <a href={links.resume} target="_blank" rel="noopener noreferrer">Resume ↓</a>
@@ -318,46 +338,9 @@ export default function App() {
                   <a className="feature-action" href="/projects.html#glasses-demo">Watch Demo</a>
                 </div>
               </div>
-              <a className="hero-feature-title hero-secondary" href="/k1.html">
-                Humanoid Push Recovery, Booster K1
-              </a>
-              <ul className="hero-stats" aria-label="Research highlights">
-                {highlights.map((item, index) => (
-                  <li key={item.id}>
-                    <button type="button" aria-pressed={highlightIndex === index}
-                      aria-controls="highlight-detail" onClick={() => setHighlightIndex(index)}>
-                      <span className="hs-k">{item.label}</span>
-                      <span className="hs-v">{item.value}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div id="highlight-detail" className="highlight-detail" aria-live="polite">
-                <div key={highlight.id} className={`highlight-content${highlight.clip ? " with-clip" : ""}`}>
-                  <div>
-                    <p>{highlight.caption}</p>
-                    {highlight.comparison && (
-                      <div className="highlight-comparison">
-                        {highlight.comparison.map((item) => (
-                          <div key={item.label}>
-                            <span>{item.label}</span>
-                            <span className="highlight-track" aria-hidden="true">
-                              <span style={{ width: `${item.value}%` }} />
-                            </span>
-                            <strong>{item.value}%</strong>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <a href={highlight.href}>{highlight.action}</a>
-                  </div>
-                  {highlight.clip && (
-                    <video src={highlight.clip.src} poster={highlight.clip.poster} controls muted playsInline
-                      preload="none" aria-label="Booster K1 physical push-recovery test" />
-                  )}
-                </div>
-              </div>
               <div className="hero-links">
+                <a href="#highlights">Highlights</a>
+                <a href="#projects">Project gallery</a>
                 <a href="/k1.html#hardware">Hardware video</a>
                 <a href="https://github.com/HridikH/k1-push-recovery" target="_blank" rel="noopener noreferrer">Code ↗</a>
                 <a href="/projects.html">Engineering notes</a>
@@ -367,29 +350,59 @@ export default function App() {
               </div>
             </div>
             <p className="hero-sub">
-              Scroll to explore the projects on the robot.
+              Browse the highlights and projects below.
             </p>
             <p className="hero-note">
               {staticView
-                ? 'Static view: the interactive robot could not load. Projects are mapped head to toe below.'
+                ? 'Static robot preview.'
                 : 'The render is a Unitree G1 model, used here for visualization.'}
             </p>
           </div>
         </section>
 
-        {stations.map((s, i) => (
-          <section className={`panel ${cardSide(i)}`} id={s.id} key={s.id}>
-            <StationCard s={s} active={section === i + 1} />
-          </section>
-        ))}
+        <section className="panel showcase" id="highlights">
+          <CircularCarousel id="highlights" title="Highlights" items={highlightItems}
+            index={highlightIndex} onSelect={setHighlightIndex}>
+            <div key={highlight.id} className={`highlight-content${highlight.clip ? " with-clip" : ""}`}>
+              <div>
+                <p>{highlight.caption}</p>
+                {highlight.comparison && (
+                  <div className="highlight-comparison">
+                    {highlight.comparison.map((item) => (
+                      <div key={item.label}>
+                        <span>{item.label}</span>
+                        <span className="highlight-track" aria-hidden="true">
+                          <span style={{ width: `${item.value}%` }} />
+                        </span>
+                        <strong>{item.value}%</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <a href={highlight.href}>{highlight.action}</a>
+              </div>
+              {highlight.clip && (
+                <video src={highlight.clip.src} poster={highlight.clip.poster} controls muted playsInline
+                  preload="none" aria-label="Booster K1 physical push-recovery test" />
+              )}
+            </div>
+          </CircularCarousel>
+        </section>
+
+        <section className="panel showcase" id="projects">
+          <CircularCarousel id="projects" title="Project gallery" items={projectItems}
+            index={projectIndex} onSelect={setProjectIndex}>
+            <StationCard key={project.id} s={project} active />
+          </CircularCarousel>
+        </section>
 
         {recordSections.map((r, i) => (
-          <section className={`panel record ${cardSide(stations.length + i)}`} key={r.hud}>
-            <RecordCard data={r} active={section === stations.length + 1 + i} />
+          <section className={`panel record ${cardSide(2 + i)}`} key={r.hud}>
+            <RecordCard data={r} active={section === SHOWCASE_SECTIONS + i} />
           </section>
         ))}
 
-        <section className={`panel beat ${cardSide(stations.length + recordSections.length)}`} id="off-clock">
+        <section className={`panel beat ${cardSide(2 + recordSections.length)}`} id="off-clock">
           <div className={`card closing ${section === SECTIONS - 2 ? "active" : ""}`}>
             <div className="card-anatomy">{offClock.label}</div>
             <h2>{offClock.title}</h2>
@@ -406,7 +419,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className={`panel beat ${cardSide(stations.length + recordSections.length + 1)}`} id="contact">
+        <section className={`panel beat ${cardSide(2 + recordSections.length + 1)}`} id="contact">
           <div className={`card closing ${section === SECTIONS - 1 ? "active" : ""}`}>
             <div className="card-anatomy">{contact.label}</div>
             <h2>{contact.title}</h2>

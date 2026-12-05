@@ -2,10 +2,9 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { cardSide, stations } from '../data/stations';
+import { cardSide } from '../data/stations';
 import { recordSections } from '../data/resume';
 
-import { dancePhase, scrollDanceWeight } from './dance';
 
 export const ROBOT_HEIGHT = 1.32; // meters, G1 actual
 
@@ -17,49 +16,19 @@ export type Keyframe = {
 };
 
 const openSide = (index: number) => cardSide(index) === 'left' ? 1 : -1;
-const frameSide = (index: number) => index === 0 ? 1 : openSide(index - 1);
+const frameSide = (index: number) => index < 3 ? 1 : openSide(index - 1);
 
 export function buildKeyframes(): Keyframe[] {
-  const y = (bodyY: number) => ROBOT_HEIGHT * (1 - bodyY);
-  const frames: Keyframe[] = [];
-
-  // hero: full body, three-quarter (keeps the chest logo off the focal point)
-  frames.push({ targetY: 0.78, dist: 3.1, azimuth: 0.28, height: 0.25 });
-
-  for (const [index, s] of stations.entries()) {
-    const side = openSide(index);
-    switch (s.region) {
-      case 'brain':
-        frames.push({ targetY: y(s.bodyY), dist: 1.03, azimuth: side * 0.5, height: 0.1 });
-        break;
-      case 'eyes':
-        frames.push({ targetY: y(s.bodyY), dist: 0.97, azimuth: side * 0.25, height: 0.02 });
-        break;
-      case 'face':
-        frames.push({ targetY: y(s.bodyY), dist: 0.98, azimuth: side * 0.55, height: 0.0 });
-        break;
-      case 'jaw':
-        frames.push({ targetY: Math.max(1.02, y(s.bodyY)), dist: 1.04, azimuth: side * 0.35, height: -0.06 });
-        break;
-      case 'spine':
-        frames.push({ targetY: 0.92, dist: 1.35, azimuth: side * 0.52, height: 0.05 });
-        break;
-      case 'arms': // the hands beat: frame forearms + fingers
-        frames.push({ targetY: 0.85, dist: 1.6, azimuth: side * 0.55, height: 0.08 });
-        break;
-      case 'core':
-        frames.push({ targetY: 0.90, dist: 2.25, azimuth: side * 0.49, height: 0.20 });
-        break;
-      case 'legs':
-        frames.push({ targetY: 0.24, dist: 1.42, azimuth: side * 0.43, height: 0.07 });
-        break;
-    }
-  }
+  const frames: Keyframe[] = [
+    { targetY: 0.74, dist: 3.2, azimuth: 0.28, height: 0.25 },
+    { targetY: 0.72, dist: 3.35, azimuth: 0.38, height: 0.19 },
+    { targetY: 0.72, dist: 3.55, azimuth: 0.22, height: 0.16 },
+  ];
 
   for (const index of recordSections.keys()) {
-    frames.push({ targetY: 0.78, dist: 2.7, azimuth: openSide(stations.length + index) * 0.4, height: 0.23 });
+    frames.push({ targetY: 0.78, dist: 2.7, azimuth: openSide(2 + index) * 0.4, height: 0.23 });
   }
-  const closingIndex = stations.length + recordSections.length;
+  const closingIndex = 2 + recordSections.length;
   frames.push({ targetY: 0.85, dist: 2.55, azimuth: openSide(closingIndex) * 0.46, height: 0.25 });
   frames.push({ targetY: 0.72, dist: 3.4, azimuth: openSide(closingIndex + 1) * 0.18, height: 0.30 });
 
@@ -75,13 +44,11 @@ type Props = {
   progress: React.MutableRefObject<number>; // 0..1 scroll progress (raw, undamped)
   mouse: React.MutableRefObject<{ x: number; y: number }>;
   parallax: boolean;
-  danceCycles: number;
-  lastScroll: React.MutableRefObject<number>;
   frozen?: boolean; // reduced motion: park on hero frame
   onFocusChange?: (target: THREE.Vector3, dist: number) => void;
 };
 
-export default function CameraRig({ progress, mouse, parallax, frozen, danceCycles, lastScroll, onFocusChange }: Props) {
+export default function CameraRig({ progress, mouse, parallax, frozen, onFocusChange }: Props) {
   const { camera, size } = useThree();
   const frames = useMemo(buildKeyframes, []);
   const cur = useRef({ targetY: frames[0].targetY, dist: frames[0].dist, azimuth: frames[0].azimuth, height: frames[0].height });
@@ -100,19 +67,11 @@ export default function CameraRig({ progress, mouse, parallax, frozen, danceCycl
     const a = frames[i];
     const b = frames[Math.min(i + 1, n)];
 
-    const shotTarget = THREE.MathUtils.lerp(a.targetY, b.targetY, f);
-    const phaseOfDance = dancePhase(frozen ? 0 : progress.current, danceCycles);
-    // Leave room above and below the moving limbs while retaining the
-    // dedicated lower-leg views at their closest approach.
-    const dance = scrollDanceWeight(phaseOfDance, lastScroll.current);
-    const shinFocus = 1 - THREE.MathUtils.smootherstep(shotTarget, 0.24, 0.68);
-    const wide = size.width < 760 ? 4.0 : 3.55;
-    const reframe = dance * (1 - 0.72 * shinFocus);
     const goal = {
-      targetY: THREE.MathUtils.lerp(shotTarget, 0.70, reframe),
-      dist: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.32 * arc, wide, reframe),
-      azimuth: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.azimuth, b.azimuth, f), 0.23, reframe * 0.75),
-      height: THREE.MathUtils.lerp(THREE.MathUtils.lerp(a.height, b.height, f) + 0.10 * arc, 0.13, reframe),
+      targetY: THREE.MathUtils.lerp(a.targetY, b.targetY, f),
+      dist: THREE.MathUtils.lerp(a.dist, b.dist, f) + 0.18 * arc,
+      azimuth: THREE.MathUtils.lerp(a.azimuth, b.azimuth, f),
+      height: THREE.MathUtils.lerp(a.height, b.height, f) + 0.07 * arc,
     };
 
     const L = 15;
@@ -135,7 +94,7 @@ export default function CameraRig({ progress, mouse, parallax, frozen, danceCycl
     const placement = THREE.MathUtils.lerp(frameSide(i), frameSide(i + 1), f);
     framing.current = THREE.MathUtils.damp(framing.current, placement, L, delta);
     const halfWidth = dist * Math.tan(THREE.MathUtils.degToRad(35 / 2)) * size.width / size.height;
-    const offset = Math.min(halfWidth * 0.48, 0.9) * -framing.current * viewport;
+    const offset = Math.min(halfWidth * 0.58, 1.05) * -framing.current * viewport;
     const offsetX = Math.cos(az) * offset;
     const offsetZ = -Math.sin(az) * offset;
     camera.position.set(

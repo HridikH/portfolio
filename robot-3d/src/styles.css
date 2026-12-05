@@ -55,7 +55,8 @@ body {
 }
 .hud-status { color: var(--secondary); }
 .hud-actions { display: flex; gap: 0.9rem; }
-.hud-actions a {
+.hud-actions a,
+.robot-toggle {
   pointer-events: auto;
   color: var(--text);
   text-decoration: none;
@@ -436,27 +437,16 @@ button:focus-visible,
 }
 .hero-feature-title { font-weight: 600; color: var(--text); text-decoration: none; font-size: 0.98rem; }
 .hero-feature-title:hover { color: var(--accent); }
-.hero-stats {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.8rem;
-}
-.hero-stats li { min-width: 0; }
-.hs-k { display: block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-.hs-v { display: block; font-size: 1.15rem; font-weight: 650; letter-spacing: -0.02em; margin-top: 0.1rem; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.75rem; font-size: 0.84rem; }
 .hero-links a { color: var(--secondary); text-decoration: none; }
 .hero-links a:hover { text-decoration: underline; }
 @media (max-width: 720px) {
-  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hud-actions a:nth-child(2) { display: none; }
+  .hud-actions a:nth-of-type(2) { display: none; }
 }
 @media (max-width: 480px) {
   .hud-actions { gap: 0.4rem; }
   .hud-actions a { padding: 0.3rem 0.6rem; }
-  .hud-actions a:nth-child(4) { display: none; } /* Contact: still in the hero links and at the end of the page */
+  .hud-actions a:nth-of-type(4) { display: none; } /* Contact: still in the hero links and at the end of the page */
   .hero-kicker { letter-spacing: 0.16em; margin-top: 2.4rem; }
   .hero-feature { padding: 0.9rem 0.8rem 0.8rem; }
 }
@@ -474,7 +464,6 @@ button:focus-visible,
 .hero-lead .hero-feature-title { font-size: 1.05rem; line-height: 1.25; }
 .hero-lead p { margin-top: 0.4rem; color: var(--steel); font-size: 0.88rem; line-height: 1.4; }
 .feature-action { display: inline-block; margin-top: 0.5rem; font-weight: 650; color: var(--accent); }
-.hero-secondary { display: inline-block; margin-top: 0.9rem; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 850px) {
   .hero-copy { width: min(100%, 640px); margin-inline: auto; }
@@ -485,25 +474,6 @@ button:focus-visible,
   .hero-lead img { max-width: 240px; }
 }
 
-.hero-stats button {
-  width: 100%;
-  height: 100%;
-  min-height: 3.5rem;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid #344247;
-  border-top: 2px solid #344247;
-  border-radius: 3px;
-  background: #101719;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
-}
-.hero-stats button:hover { background: #1c2b30; }
-.hero-stats button[aria-pressed='true'] { border-top-color: var(--accent); background: #202f32; }
-.hs-v { font-variant-numeric: tabular-nums; font-size: clamp(0.88rem, 1.3vw, 1.1rem); }
-.highlight-detail { padding: 0.8rem 0 0.15rem; font-size: 0.88rem; color: var(--steel); min-height: 8.4rem; }
 .highlight-content { animation: highlight-in 170ms ease both; }
 .highlight-content p { line-height: 1.5; }
 .highlight-content a { display: inline-block; margin-top: 0.45rem; color: var(--accent); }
@@ -515,7 +485,6 @@ button:focus-visible,
 @keyframes highlight-in { from { opacity: 0; transform: translateY(3px); } }
 @keyframes highlight-bar { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-stats button { transition: none; }
   .highlight-content, .highlight-track > span { animation: none; }
 }
 
@@ -536,4 +505,142 @@ button:focus-visible,
 }
 @media (min-width: 641px) and (max-width: 850px) {
   .card.wide { width: min(530px, 60vw); }
+}
+
+.robot-toggle { font: inherit; cursor: pointer; text-transform: none; white-space: nowrap; }
+.robot-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.showcase { scroll-margin-top: 3.5rem; align-items: flex-start; }
+.carousel-frame {
+  width: min(64vw, 960px);
+  min-width: 0;
+  background: var(--stage);
+  border: 1px solid #344247;
+}
+.carousel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.2rem clamp(0.8rem, 3vw, 1.6rem);
+  border-bottom: 1px solid #344247;
+}
+.carousel-header h2 { font-size: clamp(1.35rem, 3vw, 2.25rem); letter-spacing: -0.035em; }
+.carousel-position { color: var(--steel); font: 0.8rem var(--mono); white-space: nowrap; }
+.carousel-window {
+  overflow: clip;
+  touch-action: pan-y;
+  background: #0e1315;
+}
+.carousel-ring {
+  position: relative;
+  height: clamp(13rem, 25vw, 19.5rem);
+  perspective: 780px;
+  perspective-origin: center 47%;
+}
+.carousel-ring::before {
+  content: '';
+  position: absolute;
+  inset: 24% 5% 9%;
+  border: 1px solid #2b3b40;
+  border-radius: 50%;
+}
+.carousel-tile {
+  position: absolute;
+  top: 50%;
+  z-index: var(--ring-layer);
+  left: calc(50% + var(--ring-x) * 40%);
+  width: clamp(9rem, 42%, 18.5rem);
+  height: 76%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: var(--text);
+  background: #1b2529;
+  border: 1px solid #51646a;
+  border-radius: 7px;
+  overflow: hidden;
+  opacity: var(--ring-opacity);
+  transform: translate(-50%, -50%) translateZ(calc(var(--ring-depth) * -330px))
+    rotateY(var(--ring-angle));
+  transition: transform 440ms cubic-bezier(.2,.75,.25,1), left 440ms cubic-bezier(.2,.75,.25,1), opacity 350ms, border-color 200ms;
+  cursor: pointer;
+  text-align: left;
+}
+.carousel-tile[aria-current='true'] { border-color: var(--accent); }
+.carousel-tile:hover { border-color: var(--accent); }
+.carousel-tile img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 68%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.tile-label {
+  z-index: 1;
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 34%;
+  background: #171d20;
+  padding: 0.65rem 0.8rem;
+}
+.carousel-tile:not(:has(img)) .tile-label {
+  min-height: 100%;
+  align-content: center;
+  text-align: center;
+}
+.tile-title { font: 650 clamp(0.82rem, 1.55vw, 1rem)/1.25 var(--sans); }
+.tile-subtitle { font: 0.72rem/1.2 var(--mono); color: var(--accent); }
+.highlights-frame .tile-subtitle { font: 650 clamp(1rem, 2.3vw, 1.6rem)/1.1 var(--sans); }
+.carousel-controls {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem clamp(0.8rem, 3vw, 1.6rem);
+  border-block: 1px solid #344247;
+}
+.carousel-controls label { min-width: 0; flex: 1; max-width: 24rem; }
+.carousel-controls button,
+.carousel-controls select {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+  color: var(--text);
+  border: 1px solid #344247;
+  border-radius: 3px;
+  background: #171d20;
+  font: inherit;
+}
+.carousel-controls button { cursor: pointer; }
+.carousel-controls button:hover { border-color: var(--accent); }
+.carousel-controls select { max-width: 100%; width: 100%; text-overflow: ellipsis; }
+.carousel-detail { padding: clamp(0.8rem, 3vw, 1.6rem); }
+.carousel-detail .card { width: 100%; border: 0; padding: 0; background: transparent; }
+.carousel-detail .card h2 { font-size: clamp(1.4rem, 2.7vw, 2rem); }
+.carousel-detail .card video, .carousel-detail .card > img { max-height: 22rem; object-fit: contain; }
+.carousel-detail .highlight-content { color: var(--steel); }
+.carousel-detail .highlight-content video { width: clamp(7rem, 16vw, 11rem); height: 11rem; }
+@media (max-width: 850px) {
+  .showcase { display: block; padding-block: 3rem; }
+  .carousel-frame { width: 100%; }
+}
+@media (max-width: 480px) {
+  .carousel-controls button, .carousel-controls select { font-size: 0.82rem; }
+  .carousel-tile { width: 50%; }
+  .carousel-tile img { height: 60%; }
+  .tile-label { min-height: 42%; }
+  .robot-toggle { font-size: 0.65rem; padding: 0.3rem 0.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel-tile { transition: none; }
 }

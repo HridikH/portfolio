@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import type { Region } from '../data/stations';
 import { buildMaterials, palette, regionMatchers } from './materials';
-import { dancePhase, scrollDanceWeight } from './dance';
+import { danceWeight } from './dance';
 
 const BASE = import.meta.env.BASE_URL;
 const MODEL_URL = `${BASE}models/g1.glb`;
@@ -20,7 +20,7 @@ type Props = {
   activeRegion: Region | null;
   idle?: boolean; // servo micro-motion + breathing
   onReady?: (info: RobotHandle) => void;
-  dance?: { progress: React.MutableRefObject<number>; cycles: number; lastScroll: React.MutableRefObject<number> };
+  dance?: boolean;
 };
 
 // Idle articulation targets (node name -> axis + amplitude rad + frequency Hz)
@@ -180,7 +180,7 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     const match = activeRegion ? regionMatchers[activeRegion] : null;
-    const pulse = 0.75 + 0.25 * Math.sin(t * 2.4);
+    const pulse = idle ? 0.75 + 0.25 * Math.sin(t * 2.4) : 0.75;
 
     meshes.current.forEach((list, nodeName) => {
       const target = match && match(nodeName) ? 1 : 0;
@@ -201,10 +201,10 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
     });
 
     let floorOffset = 0;
-    if (pivots && dance) {
-      const phase = dancePhase(dance.progress.current, dance.cycles);
+    if (pivots) {
+      const phase = (t / 3.4) % 1;
       const ease = THREE.MathUtils.smootherstep;
-      const envelope = scrollDanceWeight(phase, dance.lastScroll.current);
+      const envelope = dance ? danceWeight(phase) : 0;
       const beat = phase * Math.PI * 4;
       const sway = Math.sin(beat) * envelope;
       const dip = (0.14 + 0.18 * (0.5 + 0.5 * Math.cos(beat))) * envelope;
@@ -242,9 +242,8 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
         q.setFromEuler(euler);
         node.quaternion.copy(base).multiply(q);
       }
-      // barely-there body bob
-      if (group.current) group.current.position.y = floorOffset + 0.0015 * Math.sin(t * Math.PI * 2 * 0.24);
     }
+    if (group.current) group.current.position.y = floorOffset + (idle ? 0.0015 * Math.sin(t * Math.PI * 2 * 0.24) : 0);
   });
 
   return (
