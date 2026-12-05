@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101416" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>K1 Push Recovery: Hridik Hingorani</title>
   <meta name="description" content="Learning robust humanoid locomotion: PPO push recovery on the Booster K1, a survival-gated push curriculum, domain randomization, and sim-to-real deployment on hardware." />
-  <link rel="stylesheet" crossorigin href="/assets/case-DVDA7wUE.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-BKzw5lbt.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -114,39 +116,39 @@
     <svg class="diagram" viewBox="0 0 960 300" role="img" aria-labelledby="dg1t dg1d" font-family="-apple-system, Helvetica, Arial, sans-serif">
       <title id="dg1t">Training loop</title>
       <desc id="dg1d">4,096 MuJoCo environments step on one GPU. Each step the actor reads a 75-dimensional observation and outputs 22 joint position targets, which PD controllers track at 200 Hz. Events inject trunk pushes and randomize physics. Every 24 control steps PPO updates actor and critic; the critic also sees privileged state, 90 dimensions.</desc>
-      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e6e73"/></marker></defs>
-      <rect x="10" y="40" width="270" height="200" rx="12" fill="#f5f5f7" stroke="#d2d2d7"/>
-      <text x="24" y="66" font-size="14" font-weight="600" fill="#1d1d1f">mjlab · 4,096 envs on 1 GPU</text>
-      <text x="24" y="92" font-size="12" fill="#3a3a3c">MuJoCo physics, dt 5 ms</text>
-      <text x="24" y="112" font-size="12" fill="#3a3a3c">joint PD on position targets</text>
-      <rect x="24" y="128" width="242" height="46" rx="8" fill="#fff" stroke="#e3e3e8"/>
-      <text x="34" y="147" font-size="12" fill="#b5701a" font-weight="600">events</text>
-      <text x="34" y="164" font-size="11.5" fill="#3a3a3c">trunk impulses · velocity kicks · DR</text>
-      <rect x="24" y="182" width="242" height="46" rx="8" fill="#fff" stroke="#e3e3e8"/>
-      <text x="34" y="201" font-size="12" fill="#0071e3" font-weight="600">curriculum</text>
-      <text x="34" y="218" font-size="11.5" fill="#3a3a3c">push strength by stage or by survival</text>
-      <rect x="380" y="30" width="240" height="96" rx="12" fill="#fff" stroke="#0071e3"/>
-      <text x="394" y="56" font-size="14" font-weight="600" fill="#1d1d1f">Actor (policy)</text>
-      <text x="394" y="78" font-size="12" fill="#3a3a3c">MLP 512-256-128, ELU</text>
-      <text x="394" y="98" font-size="12" fill="#3a3a3c">obs 75 → 22 joint targets</text>
-      <text x="394" y="116" font-size="12" fill="#3a3a3c">Gaussian, 50 Hz</text>
-      <rect x="380" y="170" width="240" height="96" rx="12" fill="#fff" stroke="#d2d2d7"/>
-      <text x="394" y="196" font-size="14" font-weight="600" fill="#1d1d1f">Critic</text>
-      <text x="394" y="218" font-size="12" fill="#3a3a3c">MLP 512-256-128, ELU</text>
-      <text x="394" y="238" font-size="12" fill="#3a3a3c">obs 90 (adds privileged state)</text>
-      <rect x="720" y="100" width="230" height="96" rx="12" fill="#f5f5f7" stroke="#d2d2d7"/>
-      <text x="734" y="126" font-size="14" font-weight="600" fill="#1d1d1f">PPO update</text>
-      <text x="734" y="148" font-size="12" fill="#3a3a3c">every 24 steps × 4,096 envs</text>
-      <text x="734" y="168" font-size="12" fill="#3a3a3c">5 epochs × 4 minibatches</text>
-      <text x="734" y="186" font-size="12" fill="#3a3a3c">adaptive LR, KL target 0.01</text>
-      <line x1="280" y1="80" x2="376" y2="80" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
-      <text x="290" y="72" font-size="11" fill="#6e6e73">observation</text>
-      <line x1="376" y1="110" x2="284" y2="110" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
-      <text x="292" y="126" font-size="11" fill="#6e6e73">action</text>
-      <line x1="280" y1="215" x2="376" y2="215" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
-      <text x="288" y="207" font-size="11" fill="#6e6e73">reward, state</text>
-      <line x1="620" y1="78" x2="716" y2="130" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
-      <line x1="620" y1="218" x2="716" y2="170" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aababc"/></marker></defs>
+      <rect x="10" y="40" width="270" height="200" rx="12" fill="#101719" stroke="#415056"/>
+      <text x="24" y="66" font-size="14" font-weight="600" fill="#edf3f3">mjlab · 4,096 envs on 1 GPU</text>
+      <text x="24" y="92" font-size="12" fill="#cbd7d8">MuJoCo physics, dt 5 ms</text>
+      <text x="24" y="112" font-size="12" fill="#cbd7d8">joint PD on position targets</text>
+      <rect x="24" y="128" width="242" height="46" rx="8" fill="#171d20" stroke="#344247"/>
+      <text x="34" y="147" font-size="12" fill="#e0aa69" font-weight="600">events</text>
+      <text x="34" y="164" font-size="11.5" fill="#cbd7d8">trunk impulses · velocity kicks · DR</text>
+      <rect x="24" y="182" width="242" height="46" rx="8" fill="#171d20" stroke="#344247"/>
+      <text x="34" y="201" font-size="12" fill="#85d8d6" font-weight="600">curriculum</text>
+      <text x="34" y="218" font-size="11.5" fill="#cbd7d8">push strength by stage or by survival</text>
+      <rect x="380" y="30" width="240" height="96" rx="12" fill="#171d20" stroke="#85d8d6"/>
+      <text x="394" y="56" font-size="14" font-weight="600" fill="#edf3f3">Actor (policy)</text>
+      <text x="394" y="78" font-size="12" fill="#cbd7d8">MLP 512-256-128, ELU</text>
+      <text x="394" y="98" font-size="12" fill="#cbd7d8">obs 75 → 22 joint targets</text>
+      <text x="394" y="116" font-size="12" fill="#cbd7d8">Gaussian, 50 Hz</text>
+      <rect x="380" y="170" width="240" height="96" rx="12" fill="#171d20" stroke="#415056"/>
+      <text x="394" y="196" font-size="14" font-weight="600" fill="#edf3f3">Critic</text>
+      <text x="394" y="218" font-size="12" fill="#cbd7d8">MLP 512-256-128, ELU</text>
+      <text x="394" y="238" font-size="12" fill="#cbd7d8">obs 90 (adds privileged state)</text>
+      <rect x="720" y="100" width="230" height="96" rx="12" fill="#101719" stroke="#415056"/>
+      <text x="734" y="126" font-size="14" font-weight="600" fill="#edf3f3">PPO update</text>
+      <text x="734" y="148" font-size="12" fill="#cbd7d8">every 24 steps × 4,096 envs</text>
+      <text x="734" y="168" font-size="12" fill="#cbd7d8">5 epochs × 4 minibatches</text>
+      <text x="734" y="186" font-size="12" fill="#cbd7d8">adaptive LR, KL target 0.01</text>
+      <line x1="280" y1="80" x2="376" y2="80" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="290" y="72" font-size="11" fill="#aababc">observation</text>
+      <line x1="376" y1="110" x2="284" y2="110" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="292" y="126" font-size="11" fill="#aababc">action</text>
+      <line x1="280" y1="215" x2="376" y2="215" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="288" y="207" font-size="11" fill="#aababc">reward, state</text>
+      <line x1="620" y1="78" x2="716" y2="130" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="620" y1="218" x2="716" y2="170" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar)"/>
     </svg>
     <figcaption>Training loop as configured in the repository. The critic's extra inputs (body linear velocity, foot height, air time, contact state and forces) exist only in simulation.</figcaption>
   </figure>
@@ -381,30 +383,30 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
     <svg class="diagram" viewBox="0 0 960 230" role="img" aria-labelledby="dg2t dg2d" font-family="-apple-system, Helvetica, Arial, sans-serif">
       <title id="dg2t">Deployment pipeline</title>
       <desc id="dg2d">The trained checkpoint is exported to ONNX and run on the K1's onboard computer by Booster's deploy tool. It builds the same 75-dimensional observation from the IMU and joint encoders, runs the policy at 50 Hz, and publishes joint targets on /joint_ctrl, which the K1's motor controllers track. If tilt passes 60 degrees the tool stops the policy and puts the robot in damping mode. A second terminal records ROS 2 bags.</desc>
-      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e6e73"/></marker></defs>
-      <rect x="10" y="60" width="150" height="80" rx="10" fill="#f5f5f7" stroke="#d2d2d7"/>
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aababc"/></marker></defs>
+      <rect x="10" y="60" width="150" height="80" rx="10" fill="#101719" stroke="#415056"/>
       <text x="22" y="88" font-size="13" font-weight="600">Checkpoint</text>
-      <text x="22" y="108" font-size="11.5" fill="#3a3a3c">PyTorch → ONNX</text>
-      <text x="22" y="126" font-size="11.5" fill="#3a3a3c">+ Booster metadata</text>
-      <rect x="210" y="30" width="330" height="140" rx="10" fill="#fff" stroke="#0071e3"/>
+      <text x="22" y="108" font-size="11.5" fill="#cbd7d8">PyTorch → ONNX</text>
+      <text x="22" y="126" font-size="11.5" fill="#cbd7d8">+ Booster metadata</text>
+      <rect x="210" y="30" width="330" height="140" rx="10" fill="#171d20" stroke="#85d8d6"/>
       <text x="222" y="54" font-size="13" font-weight="600">booster_deploy on the K1's computer</text>
-      <text x="222" y="78" font-size="11.5" fill="#3a3a3c">IMU + encoders → 75-dim observation</text>
-      <text x="222" y="98" font-size="11.5" fill="#3a3a3c">ONNX policy, 50 Hz → 22 joint targets</text>
-      <text x="222" y="118" font-size="11.5" fill="#3a3a3c">X: Custom mode (Booster warm-up walker)</text>
-      <text x="222" y="138" font-size="11.5" fill="#3a3a3c">A: our policy takes over</text>
-      <text x="222" y="158" font-size="11.5" fill="#b5701a">tilt > 60° → stop, exit to damping</text>
-      <rect x="590" y="60" width="170" height="80" rx="10" fill="#f5f5f7" stroke="#d2d2d7"/>
+      <text x="222" y="78" font-size="11.5" fill="#cbd7d8">IMU + encoders → 75-dim observation</text>
+      <text x="222" y="98" font-size="11.5" fill="#cbd7d8">ONNX policy, 50 Hz → 22 joint targets</text>
+      <text x="222" y="118" font-size="11.5" fill="#cbd7d8">X: Custom mode (Booster warm-up walker)</text>
+      <text x="222" y="138" font-size="11.5" fill="#cbd7d8">A: our policy takes over</text>
+      <text x="222" y="158" font-size="11.5" fill="#e0aa69">tilt > 60° → stop, exit to damping</text>
+      <rect x="590" y="60" width="170" height="80" rx="10" fill="#101719" stroke="#415056"/>
       <text x="602" y="88" font-size="13" font-weight="600">K1 joint PD</text>
-      <text x="602" y="108" font-size="11.5" fill="#3a3a3c">/joint_ctrl, 50 Hz</text>
-      <text x="602" y="126" font-size="11.5" fill="#3a3a3c">/low_state, ~500 Hz</text>
-      <rect x="800" y="60" width="150" height="80" rx="10" fill="#fff" stroke="#d2d2d7"/>
+      <text x="602" y="108" font-size="11.5" fill="#cbd7d8">/joint_ctrl, 50 Hz</text>
+      <text x="602" y="126" font-size="11.5" fill="#cbd7d8">/low_state, ~500 Hz</text>
+      <rect x="800" y="60" width="150" height="80" rx="10" fill="#171d20" stroke="#415056"/>
       <text x="812" y="88" font-size="13" font-weight="600">ros2 bag record</text>
-      <text x="812" y="108" font-size="11.5" fill="#3a3a3c">states, IMU, joints,</text>
-      <text x="812" y="126" font-size="11.5" fill="#3a3a3c">remote, fall detector</text>
-      <line x1="160" y1="100" x2="206" y2="100" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar2)"/>
-      <line x1="540" y1="100" x2="586" y2="100" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar2)"/>
-      <line x1="760" y1="100" x2="796" y2="100" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar2)"/>
-      <text x="485" y="205" font-size="11.5" fill="#6e6e73" text-anchor="middle">Same observation layout and action scaling as training; the deploy task is k1_mjlab_velocity_flat.</text>
+      <text x="812" y="108" font-size="11.5" fill="#cbd7d8">states, IMU, joints,</text>
+      <text x="812" y="126" font-size="11.5" fill="#cbd7d8">remote, fall detector</text>
+      <line x1="160" y1="100" x2="206" y2="100" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <line x1="540" y1="100" x2="586" y2="100" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <line x1="760" y1="100" x2="796" y2="100" stroke="#aababc" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <text x="485" y="205" font-size="11.5" fill="#aababc" text-anchor="middle">Same observation layout and action scaling as training; the deploy task is k1_mjlab_velocity_flat.</text>
     </svg>
   </figure>
 
