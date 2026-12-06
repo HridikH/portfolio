@@ -27,18 +27,19 @@ function StudioEnvironment() {
 type Props = {
   mode: PaletteMode; // 'light' (default, Apple-studio) or 'dark' (cinematic)
   tier: Tier;
+  transparent?: boolean;
 };
 
 // Procedural studio environment via Lightformers — no HDR download,
 // deterministic reflections, palette-swappable.
-export default function Stage({ mode, tier }: Props) {
+export default function Stage({ mode, tier, transparent = false }: Props) {
   const light = mode === 'light';
   const bg = light ? palette.stage : palette.stageDark;
 
   return (
     <>
-      <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, light ? 8 : 4.2, light ? 18 : 10]} />
+      {!transparent && <color attach="background" args={[bg]} />}
+      {!transparent && <fog attach="fog" args={[bg, light ? 8 : 4.2, light ? 18 : 10]} />}
 
       <StudioEnvironment />
 
@@ -61,7 +62,7 @@ export default function Stage({ mode, tier }: Props) {
       <ambientLight intensity={light ? 0.2 : 0.16} />
 
       {/* Floor */}
-      {tier === 'high' ? (
+      {!transparent && (tier === 'high' ? (
         <mesh rotation-x={-Math.PI / 2} position-y={0}>
           <planeGeometry args={[24, 24]} />
           <MeshReflectorMaterial
@@ -83,7 +84,7 @@ export default function Stage({ mode, tier }: Props) {
           <planeGeometry args={[24, 24]} />
           <meshStandardMaterial color={light ? '#ececef' : '#090b09'} roughness={0.95} metalness={0} />
         </mesh>
-      )}
+      ))}
 
       <ContactShadows
         position={[0, 0.001, 0]}

@@ -1,0 +1,14 @@
+:root {
+  color-scheme: light;
+  --stage: #fbe8e1;
+  --paper: #fff6f1;
+  --text: #2c2226;
+  --ink-soft: #514148;
+  --steel: #655158;
+  --accent: #873b52;
+  --secondary: #873b52;
+  --accent-hover: #6d2d40;
+  --rule: #d7b3af;
+  --pending: #805021;
+  --studio-gradient: linear-gradient(125deg, #fff7ef 5%, #fbe4d9 52%, #f6dce5 100%);
+}

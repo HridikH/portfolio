@@ -229,7 +229,7 @@ export default function App() {
   const BASE = import.meta.env.BASE_URL;
 
   return (
-    <div className={`site ${staticView ? 'static' : ''}`} data-mode="dark">
+    <div className={`site ${staticView ? 'static' : ''}`}>
       {staticView && (
         <div className="stage-fixed stage-fallback">
           <img
@@ -248,6 +248,7 @@ export default function App() {
           dpr={tier === 'low' ? [1, 1.5] : [1, 2]}
           camera={{ position: [0, 1.0, 3.1], fov: 35, near: 0.05, far: 60 }}
           gl={{
+            alpha: true,
             antialias: tier === 'low',
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.0,
@@ -256,7 +257,7 @@ export default function App() {
           frameloop={reduced ? 'demand' : 'always'}
         >
           <Suspense fallback={null}>
-            <Stage mode="dark" tier={tier} />
+            <Stage mode="light" tier={tier} transparent />
             <RobotModel
               activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
               idle={dancing}
