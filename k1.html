@@ -8,7 +8,7 @@
   <title>K1 Push Recovery: Hridik Hingorani</title>
   <link rel="canonical" href="https://hridikhingorani.com/k1.html" />
   <meta name="description" content="Learning robust humanoid locomotion: PPO push recovery on the Booster K1, a survival-gated push curriculum, domain randomization, and sim-to-real deployment on hardware." />
-  <link rel="stylesheet" crossorigin href="/assets/case-5QUn1bZ7.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-HBVUSC6V.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
   <section class="summary" aria-label="Summary">
     <figure>
       <video src="/media/k1-hw-dr.mp4" poster="/media/k1-hw-dr-poster.jpg" controls muted playsinline preload="metadata"
-             aria-label="Booster K1 running the push-plus-domain-randomization policy while a teammate pushes it by hand"></video>
+             aria-label="Booster K1 running the push-plus-domain-randomization policy while a teammate pushes it by hand"><a href="/media/k1-hw-dr.mp4">Watch the K1 push recovery test</a></video>
       <figcaption>Physical K1 running the push + domain-randomization policy while it is pushed by hand on a safety gantry. Original footage: <a href="https://drive.google.com/drive/folders/13ApoX8ARui_jXwjQTF56umYJQiuYH7tX">Drive folder</a>.</figcaption>
     </figure>
     <div>
@@ -53,7 +53,7 @@
         <div class="stat">
           <div class="k hw">Hardware</div>
           <div class="v">0 falls · ~18 pushes</div>
-          <div class="c">hand pushes on a safety gantry, unmeasured force. Peak trunk tilt 32° against a ~60° fall threshold. K1's own fall detector never left READY.</div>
+          <div class="c">hand pushes on a safety gantry, unmeasured force. Peak trunk tilt 32° against the deployment tool’s ~60° stop. K1's own fall detector never left READY.</div>
         </div>
         <div class="stat">
           <div class="k">Training</div>
@@ -259,7 +259,7 @@ torque_w  = torch.cross(offset_w, force_w, dim=-1)       <span class="cm"># off-
   </table></div>
   <p class="small muted">Unchanged from HW3 in both: encoder bias ±0.015 rad, limb and trunk inertia perturbation, terrain contact softness.</p>
 
-  <h2 id="results">Experiments and results <span class="tag sim">simulation</span></h2>
+  <h2 id="results">Experiments and results</h2>
   <h3>Protocol</h3>
   <ul>
     <li>Policies fine-tuned from the HW3 walking checkpoint (<code>model_20999</code>, the one already running on the robot).</li>
@@ -290,8 +290,7 @@ torque_w  = torch.cross(offset_w, force_w, dim=-1)       <span class="cm"># off-
   </figure>
   <p><strong>Findings.</strong> stage1 cut falls at 15–40 N·s from 39% to 13% (recovery 61% → 87%) without ever training at
     that level. Continuing the same schedule undid it: more aggressive curricula fell below the untrained baseline
-    (stage3 at every level). Each cell is one run and one seed, so differences of a few points (for example stage0 vs
-    stage1 at 15–40 N·s) are within run-to-run noise; no confidence intervals are claimed.</p>
+    (stage3 at every level). Each cell is one evaluation run. This experiment does not establish how small differences vary across repeat evaluations.</p>
 
   <h3 id="dr-results">Push + domain randomization</h3>
   <p>Two DR policies, both fine-tuned from HW3 with the wider <a href="#dr">randomization ranges</a>: one on the fixed
@@ -313,13 +312,14 @@ torque_w  = torch.cross(offset_w, force_w, dim=-1)       <span class="cm"># off-
       <tr class="hl"><td>DR physics · push + DR (dr_ramp)</td><td class="n">0</td><td class="n">4</td><td class="n"><strong>13</strong></td><td class="n">30</td></tr>
     </tbody>
   </table></div>
-  <p class="small muted">*HW3 rows are from a second run of the same test a day earlier; stage1 appears in both runs and
-    agrees to within about 1.5 points per cell. The dr_ramp checkpoint tested is from the training run the deployed ONNX
-    was exported from. Raw outputs, with per-direction rates: <code>results/laptop_2026-11-16/</code> and
-    <code>results/delta_2026-11-15/</code> in the team repository.</p>
+  <p class="small muted">*HW3 fell 39% of the time at 15–40 N·s in the earlier 256-robot experiment and 31% in
+    the separate roughly 1,024-robot evaluation. They used the same checkpoint and protocol with different evaluation
+    cohorts. The saved outputs do not isolate the cause of the eight-point shift. The 93% versus 86% headline compares
+    <code>dr_ramp</code> and <code>stage1</code> within the same normal-physics evaluation. Raw outputs:
+    <code>results/laptop_2026-11-16/</code> and <code>results/delta_2026-11-15/</code>.</p>
   <p><strong>Findings.</strong> Domain randomization on its own did not help: on the fixed curriculum it fell slightly
     more than stage1 (17% vs 14% at 15–40 N·s). Combined with the survival-gated ladder it halved stage1's falls
-    (14% → 7% at 15–40 N·s, 33% → 22% at 20–50 N·s), at push strengths it never trained on. On randomized physics the
+    (14% → 7% at 15–40 N·s, 33% → 22% at 20–50 N·s), in the same evaluation. On randomized physics the
     baseline falls 42% of the time at 15–40 N·s; dr_ramp falls 13%.</p>
 
   <h2 id="failure">Failure analysis and the adaptive curriculum</h2>
@@ -363,7 +363,7 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
     fall rates (measured 95/90/70% survival against 95/90/70% set; it climbed, held at 70%, resumed at the saved level
     after a restart, and climbed again once survival reached 84%).</p>
   <figure class="fig">
-    <img src="/figures/k1-adaptive-ladder.svg" alt="Step chart: the ladder climbed from 20 to 40 N·s upper bound in 8 decisions, then to 45 N·s, and held. Survival stayed between 79 and 86 percent after the climb and never dropped below the 70 percent step-down line." width="720" height="420" loading="lazy" />
+    <img src="/figures/k1-adaptive-ladder.svg" alt="The ladder reached 15–40 N·s after eight decisions and later held at 17.5–45 N·s without stepping down." width="720" height="420" loading="lazy" />
     <figcaption>One ladder run (laptop RTX 3050), read from its state file. The ladder climbed to 15–40 N·s in eight decisions, held there
       while survival sat at 79–82%, then reached 17.5–45 N·s and held at 81–85% survival. It never stepped down. Data: <code>scripts/figure-data/adaptive_ladder_rtx3050.json</code>.</figcaption>
   </figure>
@@ -444,15 +444,15 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
 
   <div class="vids">
     <figure>
-      <video src="/media/k1-hw-hw3.mp4" poster="/media/k1-hw-hw3-poster.jpg" controls muted playsinline preload="none" aria-label="Baseline HW3 policy on the K1 being pushed by hand"></video>
+      <video src="/media/k1-hw-hw3.mp4" poster="/media/k1-hw-hw3-poster.jpg" controls muted playsinline preload="none" aria-label="Baseline HW3 policy on the K1 being pushed by hand"><a href="/media/k1-hw-hw3.mp4">Watch the HW3 hardware baseline</a></video>
       <figcaption>Baseline (HW3) on hardware.</figcaption>
     </figure>
     <figure>
-      <video src="/media/k1-hw-stage1.mp4" poster="/media/k1-hw-stage1-poster.jpg" controls muted playsinline preload="none" aria-label="Push plus domain randomization policy on the K1 being pushed by hand"></video>
+      <video src="/media/k1-hw-stage1.mp4" poster="/media/k1-hw-stage1-poster.jpg" controls muted playsinline preload="none" aria-label="Push plus domain randomization policy on the K1 being pushed by hand"><a href="/media/k1-hw-stage1.mp4">Watch the policy on the physical K1</a></video>
       <figcaption>Push + DR (<code>dr_ramp</code>) on hardware, run <code>deploy3_dr_ramp_run1</code> from 42 s: the clip's audio and timestamp both match that bag.</figcaption>
     </figure>
     <figure>
-      <video class="wide" src="/media/k1-sim-push.mp4" poster="/media/k1-sim-push-poster.jpg" controls muted playsinline preload="none" aria-label="Simulated K1 receiving trunk pushes, shown as arrows"></video>
+      <video class="wide" src="/media/k1-sim-push.mp4" poster="/media/k1-sim-push-poster.jpg" controls muted playsinline preload="none" aria-label="Simulated K1 receiving trunk pushes, shown as arrows"><a href="/media/k1-sim-push.mp4">Watch the K1 simulation</a></video>
       <figcaption>Simulation: push arrows show impulse (2 cm per N·s) and the contact point.</figcaption>
     </figure>
   </div>
@@ -464,10 +464,10 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
     yet trained: upper-body posture and angular-momentum terms strong enough to shape the gait.</p>
 
   <h2 id="limits">Limitations and next steps</h2>
+  <p>Training used a 63° tilt termination. The deployment tool used a separate stop at about 60°.</p>
   <ul>
     <li><strong>Hardware pushes were not calibrated.</strong> No force or impulse was measured, about 18 pushes over 4 runs, one session. Every policy held every push, so the hardware data cannot rank them. The planned comparison is 3 policies × 4 directions × 3 repeatable levels × 3 repeats (108 trials) with a fixed-swing push stick.</li>
-    <li><strong>Single seed.</strong> Each simulated result is one training run.</li>
-    <li><strong>One run per DR variant.</strong> The DR-alone vs DR-plus-ladder comparison <a href="#dr-results">above</a> is one training run each; the ladder's gain is large, but repeat seeds were not run.</li>
+    <li><strong>One training seed per policy.</strong> The headline and DR variant comparisons use one trained checkpoint per policy. We did not repeat training across independent seeds.</li>
   </ul>
 
   <h2 id="resources">Resources</h2>

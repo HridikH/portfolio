@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://hridikhingorani.com/glasses.html">
   <meta property="og:title" content="Smart Glasses | Hridik Hingorani">
   <meta property="og:image" content="https://hridikhingorani.com/media/smart-glasses-poster.jpg">
-  <link rel="stylesheet" crossorigin href="/assets/case-5QUn1bZ7.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-HBVUSC6V.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,8 +33,8 @@
   <h1>Smart Glasses</h1>
   <p class="lede">A wearable embedded system that helps identify unfamiliar electronic components and pull up their pinouts and manufacturer datasheets.</p>
 
-  <section class="summary" aria-labelledby="demo-heading">
-    <figure id="demo">
+  <section class="summary" id="demo" aria-labelledby="demo-heading">
+    <figure>
       <video controls playsinline preload="none" width="1920" height="1080" poster="/media/smart-glasses-poster.jpg"
         aria-label="Narrated demonstration of the assembled Smart Glasses and recognition interface">
         <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
@@ -82,7 +82,7 @@
     <h2 id="validation">Protocol validation</h2>
     <p><strong>20 of 20 UART stress-test captures passed</strong> in the run documented in the final ECE 445 presentation. The test replayed a known JPEG using an emulated camera and tracked transaction latency and controller heap. It measured transport and acceptance of a known image.</p>
     <p>The controller checks frame length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions. Python emulation exercised corrupted payloads, invalid lengths, oversized frames, and communication failures.</p>
-    <p>The bench video shows the end-to-end wearable demonstration. The final presentation reported that the planned 100-trial recognition evaluation was still pending.</p>
+    <p>The bench video shows the end-to-end wearable demonstration. This page reports the demonstrated workflow and UART stress test. It gives no recognition accuracy rate.</p>
     <p><a href="/projects.html#glasses">Smart Glasses engineering notes</a> · <a href="/k1.html">Booster K1 case study</a></p>
   </section>
 </main>
