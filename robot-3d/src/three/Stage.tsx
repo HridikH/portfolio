@@ -57,8 +57,8 @@ export default function Stage({ mode, tier }: Props) {
         shadow-camera-top={3}
         shadow-camera-bottom={-1}
       />
-      <directionalLight position={[3, 2, -2]} intensity={light ? 0.45 : 1.05} color={light ? '#ffffff' : '#9db8ff'} />
-      <ambientLight intensity={light ? 0.2 : 0.16} />
+      <directionalLight position={[3, 2, -2]} intensity={light ? 0.45 : 0.7} color={light ? '#ffffff' : '#9db8ff'} />
+      <ambientLight intensity={light ? 0.2 : 0.08} />
 
       {/* Floor */}
       {tier === 'high' ? (
@@ -73,7 +73,7 @@ export default function Stage({ mode, tier }: Props) {
             depthScale={1.1}
             minDepthThreshold={0.4}
             maxDepthThreshold={1.3}
-            color={light ? '#eeeef1' : '#161d20'}
+            color={light ? '#eeeef1' : '#0d0d10'}
             metalness={light ? 0.1 : 0.4}
             mirror={0.5}
           />
@@ -81,7 +81,7 @@ export default function Stage({ mode, tier }: Props) {
       ) : (
         <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
           <planeGeometry args={[24, 24]} />
-          <meshStandardMaterial color={light ? '#ececef' : '#161d20'} roughness={0.95} metalness={0} />
+          <meshStandardMaterial color={light ? '#ececef' : '#0d0d10'} roughness={0.95} metalness={0} />
         </mesh>
       )}
 

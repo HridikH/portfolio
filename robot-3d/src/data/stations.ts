@@ -47,7 +47,7 @@ export type Station = {
 // strictly descending it; bodyY still pins each project to its correct body region.
 export const cardSide = (index: number) => index % 2 === 0 ? 'right' : 'left';
 
-export const stations: Station[] = [
+const projects: Station[] = [
   {
     id: 'glasses',
     no: 'PRJ-01',
@@ -267,7 +267,16 @@ export const stations: Station[] = [
   },
 ];
 
-export const selectedProjects = stations.filter(({ id }) => ['glasses', 'humanoidrl', 'crs', 'kernel', 'autonomy'].includes(id));
+// Preserve the December 4 camera route while using the updated project copy.
+const scrollOrder = [
+  'humanoidrl', 'crs', 'ur3', 'kernel', 'autonomy', 'flexhand',
+  'glasses', 'jupiter', 'fpga', 'pendulum', 'cartpole', 'motionplanning',
+];
+
+export const stations = scrollOrder.map((id, index) => {
+  const project = projects.find((station) => station.id === id)!;
+  return { ...project, side: cardSide(index) as 'left' | 'right' };
+});
 
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
 export const k1Highlights = [

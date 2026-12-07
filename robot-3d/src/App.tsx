@@ -1,5 +1,6 @@
 // The site: fixed WebGL stage + native scroll column driving the camera rig.
-// Sections: hero, selected projects, archive, experience, off the clock, contact.
+// Sections: hero, project stations (from stations.ts, single source of truth),
+// off the clock, contact.
 import { Component, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
@@ -8,17 +9,17 @@ import Stage from './three/Stage';
 import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
-import { stations, links, offClock, contact, k1Highlights, cardSide, selectedProjects, Station, Region } from './data/stations';
+import type { PaletteMode } from './three/materials';
+import { stations, links, offClock, contact, k1Highlights, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
-const FIRST_RECORD = 1 + selectedProjects.length;
-const SECTIONS = FIRST_RECORD + recordSections.length + 2;
-const archivedProjects = stations.filter((project) => !selectedProjects.includes(project));
-const [simulation, robotTests, training] = k1Highlights;
+type ScrollStation = (typeof stations)[number];
+
+const SECTIONS = 1 + stations.length + recordSections.length + 2;
 
 // Catches any failure inside the WebGL stage (GLB decode error, lost context,
 // Three.js init failure) so the whole page never blanks out. On error we fall
-// back to the static robot poster while the project cards remain usable.
+// back to the static robot poster + body-mapped cards instead of a dead canvas.
 class StageErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -33,41 +34,42 @@ class StageErrorBoundary extends Component<{ onError: () => void; children: Reac
   }
 }
 
-// Interpolate between panel centers, including panels taller than the viewport.
+// Per-section scroll mapping: measures actual .panel offsets so sections of
+// unequal height (the record dossiers) stay aligned with camera keyframes.
 function useScrollProgress(reduced: boolean) {
   const progress = useRef(0);
   const [section, setSection] = useState(0);
   useEffect(() => {
     if (reduced) return;
-    const panels = Array.from(document.querySelectorAll<HTMLElement>('.scroll-col > .panel'));
-    if (panels.length < 2) return;
-    let anchors: number[] = [];
+    const panels = () => Array.from(document.querySelectorAll<HTMLElement>('.panel'));
     const onScroll = () => {
-      const y = window.scrollY;
-      const next = anchors.findIndex((anchor) => anchor > y);
-      const i = next === -1 ? anchors.length - 2 : Math.max(0, next - 1);
-      const fraction = THREE.MathUtils.clamp((y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]), 0, 1);
-      const position = i + fraction;
-      progress.current = position / (anchors.length - 1);
-      setSection(Math.round(position));
+      const els = panels();
+      if (!els.length) return;
+      const y = window.scrollY + window.innerHeight / 2;
+      let idx = 0;
+      let frac = 0;
+      for (let i = 0; i < els.length; i++) {
+        const top = els[i].offsetTop;
+        const h = els[i].offsetHeight || 1;
+        if (y >= top && y < top + h) {
+          idx = i;
+          frac = (y - top) / h;
+          break;
+        }
+        if (y >= top + h) idx = i + (i === els.length - 1 ? 1 : 0);
+      }
+      // Sampling at viewport center: a section is "reached" when centered,
+      // so shift by half a section to land keyframe i exactly at center of i.
+      const pos = Math.max(0, Math.min(idx + frac - 0.5, SECTIONS - 1));
+      progress.current = pos / (SECTIONS - 1);
+      setSection(Math.round(pos));
     };
-    const measure = () => {
-      anchors = panels.map((panel) =>
-        panel.getBoundingClientRect().top + window.scrollY + (panel.offsetHeight - window.innerHeight) / 2,
-      );
-      anchors[0] = 0;
-      anchors[anchors.length - 1] = document.documentElement.scrollHeight - window.innerHeight;
-      onScroll();
-    };
-    const observer = new ResizeObserver(measure);
-    panels.forEach((panel) => observer.observe(panel));
-    measure();
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      observer.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', onScroll);
     };
   }, [reduced]);
   return { progress, section };
@@ -75,7 +77,7 @@ function useScrollProgress(reduced: boolean) {
 
 function RecordCard({ data, active }: { data: RecordSectionData; active: boolean }) {
   return (
-    <div className={`card wide ${active ? 'active' : ''}`}>
+    <div className={`card wide center-h ${active ? 'active' : ''}`}>
       <div className="card-hud">
         <span className="card-region">{data.hud}</span>
       </div>
@@ -100,12 +102,14 @@ function RecordCard({ data, active }: { data: RecordSectionData; active: boolean
   );
 }
 
-function StationCard({ s, active, showTitle = true }: { s: Station; active: boolean; showTitle?: boolean }) {
+function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
   const pending = s.phase === 'in-progress' || s.phase === 'planned';
   const badge = s.phase === 'in-progress' ? 'In progress' : s.phase === 'planned' ? 'Planned' : null;
   return (
-    <div className={`card ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
+    <div className={`card ${s.side} ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
+      <div className="card-index" aria-hidden="true">{s.no.replace('PRJ-', '')}</div>
       <div className="card-hud">
+        <span className="card-no">{s.no}</span>
         <span className="card-region">{s.hud}</span>
         {badge && (
           <span className="card-status" role="status">
@@ -113,27 +117,8 @@ function StationCard({ s, active, showTitle = true }: { s: Station; active: bool
           </span>
         )}
       </div>
-      {showTitle && <h2>{s.title}</h2>}
+      <h2>{s.title}</h2>
       <div className="card-anatomy">{s.anatomy}</div>
-      <div className="card-actions">
-        {s.demo && <a className="card-link case" href={s.demo}>Watch Demo</a>}
-        {s.caseStudy && (
-          <a className="card-link case" href={s.caseStudy}>
-            {s.id === 'humanoidrl' ? 'Read the case study' : 'Technical notes'}
-          </a>
-        )}
-        {s.link ? (
-          <a className="card-link" href={s.link} target="_blank" rel="noopener noreferrer">
-            {s.id === 'humanoidrl' ? 'Source code ↗' : 'View project ↗'}
-          </a>
-        ) : s.caseStudy ? null : pending ? (
-          <span className="card-link pending">
-            {s.phase === 'planned' ? 'Planned · not yet built' : 'In progress · repo coming'}
-          </span>
-        ) : s.linkNote ? (
-          <span className="card-link note">{s.linkNote}</span>
-        ) : null}
-      </div>
       <p>{s.blurb}</p>
       {s.progress && (
         <div className="card-progress">
@@ -154,6 +139,20 @@ function StationCard({ s, active, showTitle = true }: { s: Station; active: bool
           aria-label={`${s.title} demonstration`}
         />
       )}
+      {s.id === 'humanoidrl' && (
+        <div className="card-gallery">
+          <figure>
+            <video src="/media/k1-sim-push.mp4" poster="/media/k1-sim-push-poster.jpg"
+              muted loop playsInline controls preload="none" aria-label="Booster K1 simulated push recovery" />
+            <figcaption>Simulated push recovery</figcaption>
+          </figure>
+          <figure>
+            <video src="/media/k1-hw-dr.mp4" poster="/media/k1-hw-dr-poster.jpg"
+              muted loop playsInline controls preload="none" aria-label="Booster K1 physical robot push test" />
+            <figcaption>Physical robot push test</figcaption>
+          </figure>
+        </div>
+      )}
       {s.media?.type === 'image' && (
         <img src={s.media.src} alt={s.media.alt ?? `${s.title} preview`} loading="lazy" />
       )}
@@ -162,7 +161,23 @@ function StationCard({ s, active, showTitle = true }: { s: Station; active: bool
           <span key={t}>{t}</span>
         ))}
       </div>
-
+      {s.demo && <a className="card-link case" href={s.demo}>Watch demo →</a>}
+      {s.caseStudy && (
+        <a className="card-link case" href={s.caseStudy}>
+          {s.id === 'humanoidrl' ? 'Read the case study →' : 'Technical notes →'}
+        </a>
+      )}
+      {s.link ? (
+        <a className="card-link" href={s.link} target="_blank" rel="noopener noreferrer">
+          {s.id === 'humanoidrl' ? 'Source code ↗' : 'View project ↗'}
+        </a>
+      ) : s.caseStudy ? null : pending ? (
+        <span className="card-link pending">
+          {s.phase === 'planned' ? 'Planned · not yet built' : 'In progress · repo coming'}
+        </span>
+      ) : s.linkNote ? (
+        <span className="card-link note">{s.linkNote}</span>
+      ) : null}
     </div>
   );
 }
@@ -182,28 +197,16 @@ export default function App() {
   const hasWebGL = useMemo(webglAvailable, []);
   const [modelReady, setModelReady] = useState(false);
   const [robotFailed, setRobotFailed] = useState(false);
-  const [robotPaused, setRobotPaused] = useState(false);
+  const [mode] = useState<PaletteMode>('light'); // palette swappable here
   const { progress, section } = useScrollProgress(reduced);
-  const dancing = !reduced && !robotPaused;
   const mouse = useRef({ x: 0, y: 0 });
   const focus = useRef(new THREE.Vector3(0, 0.8, 0));
   const [dofClose, setDofClose] = useState(false);
 
-  const activeStation = selectedProjects[section - 1];
+  // active station: sections 1..8
+  const activeStation: ScrollStation | null =
+    section >= 1 && section <= stations.length ? stations[section - 1] : null;
   const activeRegion: Region | null = activeStation?.region ?? null;
-
-  useEffect(() => {
-    const showLinkedProject = () => {
-      const id = window.location.hash.slice(1);
-      if (!['highlights', 'projects', 'archive'].includes(id) && !stations.some((project) => project.id === id)) return;
-      const target = document.getElementById(id);
-      if (target instanceof HTMLDetailsElement) target.open = true;
-      target?.scrollIntoView();
-    };
-    showLinkedProject();
-    window.addEventListener('hashchange', showLinkedProject);
-    return () => window.removeEventListener('hashchange', showLinkedProject);
-  }, []);
 
   useEffect(() => {
     if (reduced || tier === 'low') return;
@@ -229,7 +232,7 @@ export default function App() {
   const BASE = import.meta.env.BASE_URL;
 
   return (
-    <div className={`site ${staticView ? 'static' : ''}`} data-mode="dark">
+    <div className={`site ${staticView ? 'static' : ''}`} data-mode={mode}>
       {staticView && (
         <div className="stage-fixed stage-fallback">
           <img
@@ -256,11 +259,10 @@ export default function App() {
           frameloop={reduced ? 'demand' : 'always'}
         >
           <Suspense fallback={null}>
-            <Stage mode="dark" tier={tier} />
+            <Stage mode={mode} tier={tier} />
             <RobotModel
-              activeRegion={activeRegion === 'core' ? 'spine' : activeRegion}
-              idle={dancing}
-              dance={dancing}
+              activeRegion={activeRegion}
+              idle={false}
               onReady={() => setModelReady(true)}
             />
             <Effects tier={tier} focusTarget={focus.current} dofEnabled={dofClose && !reduced} />
@@ -281,128 +283,82 @@ export default function App() {
       </StageErrorBoundary>
       )}
 
-      <a className="skip-link" href="#main">Skip to content</a>
+      {/* HUD: name + status left/center, persistent actions right */}
       <header className="hud">
         <div className="hud-name">HRIDIK HINGORANI</div>
         <div className="hud-status">
-          {activeStation ? activeStation.hud : 'PORTFOLIO'}
+          {activeStation ? `${activeStation.no} · ${activeStation.hud}` : 'DIAGNOSTIC MODE'}
         </div>
         <nav className="hud-actions" aria-label="Site">
-          {!staticView && !reduced && <button type="button" className="robot-toggle"
-            onClick={() => setRobotPaused((paused) => !paused)}>
-            {robotPaused ? 'Resume robot' : 'Pause robot'}
-          </button>}
-          <a href={links.resume}>Resume</a>
+          <a href="/k1.html">K1 case study</a>
+          <a href="/projects.html">Notes</a>
           <a href={links.github}>GitHub</a>
           <a href={links.linkedin}>LinkedIn</a>
+          <a href={links.resume} target="_blank" rel="noopener noreferrer">Resume ↓</a>
           <a href={`mailto:${links.email}`}>Contact</a>
         </nav>
       </header>
 
       {/* scroll column */}
-      <main className="scroll-col" id="main" tabIndex={-1}>
+      <main className="scroll-col" id="main">
         <section className="panel hero">
           <div className="hero-copy">
-            <p className="hero-kicker">Computer Engineering · University of Illinois Urbana-Champaign</p>
+            <p className="hero-kicker">Robotics · Reinforcement Learning · Control Systems</p>
             <h1>Hridik Hingorani</h1>
             <p className="hero-role">
-              I write firmware, bring up boards, and test control software on robots and vehicles.
+              Computer Engineering at UIUC, Mathematics minor, graduating May 2027. I train humanoid
+              policies in simulation, run them on real robots, and write the feedback controllers underneath.
             </p>
-            <p className="hero-sub">Computer Engineering B.S. · Mathematics minor · May 2027</p>
-            <nav className="hero-links" aria-label="Portfolio sections">
-              <a href="#highlights">Selected work</a>
-              <a href="#archive">Archive</a>
-              <a href="/projects.html">Engineering notes</a>
-              <a href="/projects.html#skills">Skills</a>
-            </nav>
+            <div className="hero-feature">
+              <a className="hero-feature-title" href="/k1.html">
+                Featured: sim-to-real push recovery on the Booster K1 humanoid →
+              </a>
+              <ul className="hero-stats" aria-label="Research highlights">
+                {k1Highlights.map((h) => (
+                  <li key={h.value}>
+                    <span className="hs-k">{h.label}</span>
+                    <span className="hs-v">{h.value}</span>
+                    <span className="hs-c">{h.caption}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="hero-links">
+                <a href="/k1.html#hardware">Hardware video</a>
+                <a href="https://github.com/HridikH/k1-push-recovery" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                <a href="/projects.html">Engineering notes</a>
+                <a href="/projects.html#skills">Skills</a>
+                <a href={links.resume} target="_blank" rel="noopener noreferrer">Resume ↓</a>
+                <a href={`mailto:${links.email}`}>Contact</a>
+              </div>
+            </div>
+            <p className="hero-sub">
+              Projects are mapped to the robot from head to toe. Scroll to explore.
+            </p>
+            <p className="hero-note">
+              {staticView
+                ? 'Static view: the interactive robot could not load. Projects are mapped head to toe below.'
+                : 'The render is a Unitree G1 model, used here for visualization.'}
+            </p>
+            <div className="scroll-cue">▼</div>
           </div>
         </section>
 
-        <section className="panel project-panel right" id="highlights" aria-labelledby="featured-title">
-          <article className="featured-card" id="glasses">
-            <span id="projects" aria-hidden="true" />
-            <h2 id="featured-title">Selected work</h2>
-            <video className="featured-media" controls playsInline preload="none" poster="/media/smart-glasses-poster.jpg"
-              aria-label="Narrated Smart Glasses demonstration">
-              <source src="/media/smart-glasses-demo.mp4" type="video/mp4" />
-              <track kind="captions" src="/media/smart-glasses-en.vtt" srcLang="en" label="English" />
-            </video>
-            <div className="featured-copy">
-              <p className="work-context">ECE 445 senior design · Embedded vision</p>
-              <h3><a href="/glasses.html">Smart Glasses</a></h3>
-              <p>A wearable that identifies electronic components and retrieves datasheets. I brought up the ESP32-S3 camera path and worked on the UART JPEG transport and diagnostics.</p>
-              <p className="work-caption"><a href="/glasses.html#validation">20/20 UART stress-test captures passed</a> with an emulated camera.</p>
-              <div className="featured-links">
-                <a href="/glasses.html">Read the case study</a>
-                <a href="/glasses.html#demo">Watch the demo</a>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <section className="panel project-panel left" id="humanoidrl" aria-label="Booster K1 Push Recovery">
-          <article className="featured-card">
-            <div className="featured-evidence">
-              {robotTests.clip && (
-                <video className="featured-media" src={robotTests.clip.src} poster={robotTests.clip.poster}
-                  controls muted playsInline preload="none" aria-label="Physical Booster K1 hand-push test on a safety gantry" />
-              )}
-              <figure>
-                <a href="/k1.html#hardware">
-                  <img src="/figures/k1-hw-tilt.svg" width="720" height="630" loading="lazy"
-                    alt="Trunk tilt traces for four physical K1 runs, including a 32 degree peak for the push plus domain randomization policy" />
-                </a>
-                <figcaption>Trunk tilt from the hardware runs.</figcaption>
-              </figure>
-            </div>
-            <div className="featured-copy">
-              <p className="work-context">Humanoid locomotion · Sim-to-real</p>
-              <h3><a href="/k1.html">Booster K1 Push Recovery</a></h3>
-              <p>I built the push curriculum and fall-rate benchmark for a walking policy, then tested the policy on the physical K1 with the team.</p>
-              <dl className="featured-results">
-                {[simulation, robotTests, training].map((metric) => (
-                  <div key={metric.id}>
-                    <dt>{metric.label}</dt>
-                    <dd><a href={metric.href} title={metric.caption}>{metric.value}</a></dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="work-caption">93% with domain randomization and the adaptive curriculum versus 86% with push-only training, after one 15–40 N·s push in the same normal-physics simulation.</p>
-              <p className="work-caption">Hardware result covers about 18 hand pushes on a safety gantry. Push force was unmeasured.</p>
-              <div className="featured-links"><a href="/k1.html">Read the case study</a><a href="/k1.html#hardware">Hardware results</a></div>
-            </div>
-          </article>
-        </section>
-
-        {selectedProjects.slice(2).map((project, i) => (
-          <section className={`panel project-panel ${cardSide(i + 2)}`} id={project.id} key={project.id}
-            aria-label={project.title}>
-            <StationCard s={project} active={section === i + 3} />
+        {stations.map((s, i) => (
+          <section className="panel" id={s.id} key={s.id}>
+            {i === 0 && <span id="projects" />}
+            {s.id === 'glasses' && <span id="highlights" />}
+            <StationCard s={s} active={section === i + 1} />
           </section>
         ))}
-
-        <section className="work-archive" id="archive" aria-labelledby="archive-title">
-          <h2 id="archive-title">Project archive</h2>
-          <ul>
-            {archivedProjects.map((item) => (
-              <li key={item.id}>
-                <details id={item.id}>
-                  <summary>{item.title}</summary>
-                  <StationCard s={item} active={false} showTitle={false} />
-                </details>
-              </li>
-            ))}
-          </ul>
-        </section>
 
         {recordSections.map((r, i) => (
-          <section className={`panel record ${cardSide(FIRST_RECORD - 1 + i)}`} key={r.hud}>
-            <RecordCard data={r} active={section === FIRST_RECORD + i} />
+          <section className="panel record" key={r.hud}>
+            <RecordCard data={r} active={section === stations.length + 1 + i} />
           </section>
         ))}
 
-        <section className={`panel beat ${cardSide(FIRST_RECORD - 1 + recordSections.length)}`} id="off-clock">
-          <div className={`card closing ${section === SECTIONS - 2 ? "active" : ""}`}>
+        <section className="panel beat" id="off-clock">
+          <div className="card center">
             <div className="card-anatomy">{offClock.label}</div>
             <h2>{offClock.title}</h2>
             <p>{offClock.body}</p>
@@ -418,8 +374,8 @@ export default function App() {
           </div>
         </section>
 
-        <section className={`panel beat ${cardSide(FIRST_RECORD - 1 + recordSections.length + 1)}`} id="contact">
-          <div className={`card closing ${section === SECTIONS - 1 ? "active" : ""}`}>
+        <section className="panel beat" id="contact">
+          <div className="card center">
             <div className="card-anatomy">{contact.label}</div>
             <h2>{contact.title}</h2>
             <p>{contact.body}</p>
@@ -433,6 +389,9 @@ export default function App() {
               <a className="btn primary" href={links.cvFull} target="_blank" rel="noopener noreferrer">Full CV ↓</a>
               <a className="btn" href={links.resume} target="_blank" rel="noopener noreferrer">Resume (concise) ↓</a>
             </div>
+            <p className="muted">
+              STATUS: <span className="ok">{contact.status}</span>
+            </p>
           </div>
         </section>
       </main>

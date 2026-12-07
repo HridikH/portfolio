@@ -5,7 +5,7 @@ export type PaletteMode = 'light' | 'dark';
 
 export const palette = {
   stage: '#f5f5f7',
-  stageDark: '#101416',
+  stageDark: '#0a0a0c',
   text: '#1d1d1f',
   accent: '#0071e3',
   secondary: '#0066cc',

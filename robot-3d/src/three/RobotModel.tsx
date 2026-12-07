@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -19,7 +19,6 @@ type Props = {
   activeRegion: Region | null;
   idle?: boolean; // servo micro-motion + breathing
   onReady?: (info: RobotHandle) => void;
-  dance?: boolean;
 };
 
 // Idle articulation targets (node name -> axis + amplitude rad + frequency Hz)
@@ -33,56 +32,7 @@ const IDLE_JOINTS: Array<{ node: string; axis: 'x' | 'y' | 'z'; amp: number; fre
   { node: 'right_wrist_roll_link', axis: 'x', amp: 0.01, freq: 0.15, phase: 2.2 },
 ];
 
-// The GLB is exported as sibling meshes. Build a temporary joint hierarchy
-// around the original attachment points without altering the model asset.
-function danceRig(root: THREE.Object3D, head: THREE.Object3D | undefined) {
-  const torso = root.getObjectByName('torso_link');
-  const parent = torso?.parent;
-  if (!torso || !parent || !head) return null;
-
-  function pivot(name: string, parts: RegExp) {
-    const joint = root.getObjectByName(name);
-    if (!joint || !parent) return null;
-    const group = new THREE.Group();
-    group.position.copy(joint.position);
-    parent.add(group);
-    for (const part of [...parent.children]) {
-      if (parts.test(part.name)) group.attach(part);
-    }
-    return group;
-  }
-
-  const limbs = (['left', 'right'] as const).map((side) => {
-    const shoulder = pivot(`${side}_shoulder_roll_link`, new RegExp(`^${side}_shoulder_(roll|yaw)_`));
-    const elbow = pivot(`${side}_elbow_link`, new RegExp(`^${side}_(elbow|wrist|hand)_`));
-    const hip = pivot(`${side}_hip_roll_link`, new RegExp(`^${side}_hip_(roll|yaw)_`));
-    const knee = pivot(`${side}_knee_link`, new RegExp(`^${side}_knee_`));
-    const ankle = pivot(`${side}_ankle_pitch_link`, new RegExp(`^${side}_ankle_`));
-    if (!shoulder || !elbow || !hip || !knee || !ankle) return null;
-    const restAnkleY = root.worldToLocal(ankle.getWorldPosition(new THREE.Vector3())).y;
-    shoulder.attach(elbow);
-    hip.attach(knee);
-    knee.attach(ankle);
-    return { shoulder, elbow, hip, knee, ankle, restAnkleY };
-  });
-
-  const waist = pivot('torso_link', /^(torso_link|logo_link|waist_roll_link)$|_shoulder_pitch_link$/);
-  const [left, right] = limbs;
-  if (!waist || !left || !right) return null;
-  waist.attach(left.shoulder);
-  waist.attach(right.shoulder);
-  const neck = new THREE.Group();
-  const bounds = new THREE.Box3().setFromObject(head);
-  bounds.getCenter(neck.position);
-  neck.position.y = bounds.min.y;
-  parent.worldToLocal(neck.position);
-  parent.add(neck);
-  neck.attach(head);
-  waist.attach(neck);
-  return { waist, neck, limbs: [left, right] };
-}
-
-export default function RobotModel({ activeRegion, idle = true, onReady, dance }: Props) {
+export default function RobotModel({ activeRegion, idle = true, onReady }: Props) {
   const gltf = useGLTF(MODEL_URL, DRACO_PATH);
   const group = useRef<THREE.Group>(null!);
   const mats = useMemo(buildMaterials, []);
@@ -92,11 +42,8 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
   const baseQuats = useRef<Map<string, THREE.Quaternion>>(new Map());
   const highlight = useRef<Map<string, number>>(new Map()); // node -> 0..1
 
-  const { scene, pivots } = useMemo(() => {
-    const root = gltf.scene.clone(true);
-    meshes.current.clear();
-    baseQuats.current.clear();
-    highlight.current.clear();
+  const scene = useMemo(() => {
+    const root = gltf.scene;
 
     // Assign materials by URDF group + node overrides, clone per mesh.
     root.traverse((obj) => {
@@ -150,8 +97,6 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
       meshes.current.set('face_led', [ledMesh]);
     }
 
-    const gesture = danceRig(root, head);
-
     // Save base orientations for idle articulation.
     for (const j of IDLE_JOINTS) {
       const node = root.getObjectByName(j.node);
@@ -166,7 +111,7 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
     const height = bbox.max.y - bbox.min.y;
     onReady?.({ height });
 
-    return { scene: root, pivots: gesture };
+    return root;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf]);
 
@@ -174,13 +119,15 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
   const accent = useMemo(() => new THREE.Color(palette.accent), []);
   const euler = useMemo(() => new THREE.Euler(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
-  const anklePosition = useMemo(() => new THREE.Vector3(), []);
-  const danceAmount = useRef(dance ? 1 : 0);
+
+  useEffect(() => {
+    // reset highlight targets when region changes
+  }, [activeRegion]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     const match = activeRegion ? regionMatchers[activeRegion] : null;
-    const pulse = idle ? 0.75 + 0.25 * Math.sin(t * 2.4) : 0.75;
+    const pulse = 0.75 + 0.25 * Math.sin(t * 2.4);
 
     meshes.current.forEach((list, nodeName) => {
       const target = match && match(nodeName) ? 1 : 0;
@@ -200,44 +147,6 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
       }
     });
 
-    let floorOffset = 0;
-    if (pivots) {
-      const phase = (t / 4.2) % 1;
-      const ease = THREE.MathUtils.smootherstep;
-      // Only explicit pause/resume changes intensity. The choreography's
-      // periodic limb motion stays at full strength through the loop seam.
-      const amount = THREE.MathUtils.damp(danceAmount.current, dance ? 1 : 0, 14, delta);
-      danceAmount.current = amount < 0.001 ? 0 : amount > 0.999 ? 1 : amount;
-      const envelope = danceAmount.current;
-      const beat = phase * Math.PI * 8;
-      const sway = Math.sin(beat * 0.5) * envelope;
-      const dip = (0.17 + 0.19 * (0.5 + 0.5 * Math.cos(beat))) * envelope;
-      const turn = envelope * Math.sin(phase * Math.PI * 2);
-      pivots.waist.rotation.set(0.10 * envelope, 0.39 * turn, -0.24 * sway);
-      pivots.neck.rotation.set(-0.36 * dip, -0.25 * turn, 0.19 * sway);
-
-      for (const [index, limb] of pivots.limbs.entries()) {
-        const sign = index === 0 ? 1 : -1;
-        const kickStart = index === 0 ? 0.21 : 0.58;
-        const kick = envelope * ease(phase, kickStart, kickStart + 0.10)
-          * (1 - ease(phase, kickStart + 0.13, kickStart + 0.30));
-        const pump = sign * Math.cos(beat * 0.5) * envelope;
-        limb.shoulder.rotation.set(-0.40 * envelope + 0.75 * pump, -0.14 * turn,
-          sign * (0.42 * envelope + 0.24 * pump + 0.18 * kick));
-        limb.elbow.rotation.set(-0.79 * envelope - 0.35 * pump, 0, sign * (0.27 * envelope + 0.2 * pump));
-        limb.hip.rotation.set(-dip - 0.74 * kick, sign * 0.27 * kick, sign * (0.05 * envelope + 0.31 * kick));
-        limb.knee.rotation.x = 2.02 * dip * (1 - 0.87 * kick);
-        limb.ankle.rotation.set(-limb.hip.rotation.x - limb.knee.rotation.x, 0, -limb.hip.rotation.z);
-      }
-
-      if (envelope > 0) {
-        // Keep the supporting foot at floor height as the knees bend.
-        floorOffset = Math.max(...pivots.limbs.map(({ ankle, restAnkleY }) =>
-          restAnkleY - scene.worldToLocal(ankle.getWorldPosition(anklePosition)).y,
-        ));
-      }
-    }
-
     // Idle servo micro-motion
     if (idle) {
       for (const j of IDLE_JOINTS) {
@@ -249,8 +158,9 @@ export default function RobotModel({ activeRegion, idle = true, onReady, dance }
         q.setFromEuler(euler);
         node.quaternion.copy(base).multiply(q);
       }
+      // barely-there body bob
+      if (group.current) group.current.position.y = 0.0015 * Math.sin(t * Math.PI * 2 * 0.24);
     }
-    if (group.current) group.current.position.y = floorOffset + (idle ? 0.0015 * Math.sin(t * Math.PI * 2 * 0.24) : 0);
   });
 
   return (
