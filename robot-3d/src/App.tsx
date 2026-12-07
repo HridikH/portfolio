@@ -319,7 +319,7 @@ export default function App() {
             <h1>Hridik Hingorani</h1>
             <p className="hero-role">I bring up custom boards, write firmware, and test control software on robots and vehicles.</p>
             <nav className="hero-links" aria-label="Portfolio sections">
-              <a href="#humanoidrl">Selected work ↓</a>
+              <a href="#glasses">Selected work ↓</a>
               <a href="#archive">More projects</a>
               <a href="/projects.html">Engineering notes</a>
               <a href="/projects.html#skills">Skills</a>

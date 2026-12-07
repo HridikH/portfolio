@@ -33,9 +33,9 @@
 
   <nav aria-label="Projects">
     <ol class="toc">
+      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#k1">Booster K1 push recovery</a></li>
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
-      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
       <li><a href="#kernel">RISC-V operating system kernel</a></li>
       <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
@@ -44,6 +44,47 @@
       <li><a href="#skills">Technical skills</a></li>
     </ol>
   </nav>
+
+  <section class="proj" id="glasses">
+    <h2>Embedded AI Smart Glasses | Custom Hardware, Firmware &amp; Computer Vision</h2>
+    <p class="proj-meta">ECE 445 senior design · Three-person team · ESP32-S3 · Embedded C · OV5640</p>
+    <p>A wearable embedded platform for hands-free electronic component identification and datasheet retrieval.
+      The final bench demo shows a wireless live feed, an operator-confirmed part identification, pin labels over
+      the component image, and the manufacturer’s datasheet. Recognition depends on lighting and alignment.</p>
+    <figure id="glasses-demo" class="project-demo">
+      <video class="wide" controls playsinline preload="none" poster="/media/smart-glasses-poster.jpg"
+        aria-label="Final narrated smart glasses demonstration" width="1920" height="1080">
+        <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
+        <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
+        <a href="/media/smart-glasses-demo.mp4">Open the MP4 demo</a>
+      </video>
+      <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Open MP4</a></figcaption>
+    </figure>
+    <div class="two">
+      <div>
+        <h3>My contribution</h3>
+        <p>I worked on the ESP32-S3 capture and communication firmware, camera bring-up and diagnostics,
+          and integration with the team’s vision pipeline. The custom board, wearable assembly, vision pipeline,
+          and operator interface were part of the team project.</p>
+        <h3>Board bring-up</h3>
+        <p>The custom board’s original camera design used SCCB/I²C for sensor configuration and 8-bit DVP
+          for image data. Bench checks recorded approximately 3.3 V, 2.8 V, and 1.5 V at the rails.
+          USB supported bench firmware and serial diagnostics. The final bypass moved sensor capture off that PCB’s
+          direct DVP path to a separate ESP32-S3 camera node using the OV5640.</p>
+      </div>
+      <figure>
+        <img class="wide" src="/media/smart-glasses-pcb.jpg" loading="lazy" width="1200" height="675"
+          alt="Custom ESP32-S3 PCB mounted inside the wearable enclosure">
+        <figcaption>Custom controller PCB in the assembled prototype.</figcaption>
+      </figure>
+    </div>
+    <h3>Capture, transport, and validation</h3>
+    <p>The controller firmware uses a physical button and LED-based state indicators. The UART camera path
+      validates JPEG length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions.
+      Python camera emulation and fault-injection scripts exercise corrupted payloads, invalid or oversized lengths,
+      and communication failures. The final presentation reports <a href="/glasses.html#validation">20 of 20 UART stress-test captures passed</a> using a known JPEG from an emulated camera. The harness records transaction latency and controller heap.
+      Wi-Fi carries image data to the recognition software.</p>
+  </section>
 
   <section class="proj" id="k1">
     <h2>Booster K1 Push Recovery</h2>
@@ -86,47 +127,6 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
       <li>Debugged actuator saturation, loop-timing overruns and near-singular configurations on an oscilloscope.</li>
     </ul>
     <p class="small muted">Code is course lab work and is not public (available on request). No logged trajectory plots are published yet.</p>
-  </section>
-
-  <section class="proj" id="glasses">
-    <h2>Embedded AI Smart Glasses | Custom Hardware, Firmware &amp; Computer Vision</h2>
-    <p class="proj-meta">ECE 445 senior design · Three-person team · ESP32-S3 · Embedded C · OV5640</p>
-    <p>A wearable embedded platform for hands-free electronic component identification and datasheet retrieval.
-      The final bench demo shows a wireless live feed, an operator-confirmed part identification, pin labels over
-      the component image, and the manufacturer’s datasheet. Recognition depends on lighting and alignment.</p>
-    <figure id="glasses-demo" class="project-demo">
-      <video class="wide" controls playsinline preload="none" poster="/media/smart-glasses-poster.jpg"
-        aria-label="Final narrated smart glasses demonstration" width="1920" height="1080">
-        <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
-        <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
-        <a href="/media/smart-glasses-demo.mp4">Open the MP4 demo</a>
-      </video>
-      <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Open MP4</a></figcaption>
-    </figure>
-    <div class="two">
-      <div>
-        <h3>My contribution</h3>
-        <p>I worked on the ESP32-S3 capture and communication firmware, camera bring-up and diagnostics,
-          and integration with the team’s vision pipeline. The custom board, wearable assembly, vision pipeline,
-          and operator interface were part of the team project.</p>
-        <h3>Board bring-up</h3>
-        <p>The custom board’s original camera design used SCCB/I²C for sensor configuration and 8-bit DVP
-          for image data. Bench checks recorded approximately 3.3 V, 2.8 V, and 1.5 V at the rails.
-          USB supported bench firmware and serial diagnostics. The final bypass moved sensor capture off that PCB’s
-          direct DVP path to a separate ESP32-S3 camera node using the OV5640.</p>
-      </div>
-      <figure>
-        <img class="wide" src="/media/smart-glasses-pcb.jpg" loading="lazy" width="1200" height="675"
-          alt="Custom ESP32-S3 PCB mounted inside the wearable enclosure">
-        <figcaption>Custom controller PCB in the assembled prototype.</figcaption>
-      </figure>
-    </div>
-    <h3>Capture, transport, and validation</h3>
-    <p>The controller firmware uses a physical button and LED-based state indicators. The UART camera path
-      validates JPEG length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions.
-      Python camera emulation and fault-injection scripts exercise corrupted payloads, invalid or oversized lengths,
-      and communication failures. The final presentation reports <a href="/glasses.html#validation">20 of 20 UART stress-test captures passed</a> using a known JPEG from an emulated camera. The harness records transaction latency and controller heap.
-      Wi-Fi carries image data to the recognition software.</p>
   </section>
 
   <!-- UR3 -->

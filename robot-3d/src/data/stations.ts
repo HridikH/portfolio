@@ -266,7 +266,7 @@ const projects: Station[] = [
 ];
 
 // Six projects get individual scroll stops. The rest remain available in the archive.
-const featuredIds = ['humanoidrl', 'crs', 'glasses', 'ur3', 'kernel', 'autonomy'];
+const featuredIds = ['glasses', 'humanoidrl', 'crs', 'ur3', 'kernel', 'autonomy'];
 
 export const stations = featuredIds.map((id, index) => ({
   ...projects.find((project) => project.id === id)!,
