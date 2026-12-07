@@ -34,13 +34,13 @@
   <nav aria-label="Projects">
     <ol class="toc">
       <li><a href="#k1">Booster K1 push recovery</a></li>
-      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
-      <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
+      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
-      <li><a href="#balance">Underactuated balance control</a></li>
       <li><a href="#kernel">RISC-V operating system kernel</a></li>
+      <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
       <li><a href="#fpga">FPGA graphics and aim trainer</a></li>
+      <li><a href="#balance">Underactuated balance control</a></li>
       <li><a href="#skills">Technical skills</a></li>
     </ol>
   </nav>
@@ -54,6 +54,38 @@
       in the recorded session.</p>
     <p><a href="/k1.html">Read the K1 case study</a> · <a href="/k1.html#dr-results">See the matched benchmark</a> ·
       <a href="/k1.html#hardware">Watch hardware tests</a></p>
+  </section>
+
+  <!-- CRS -->
+  <section class="proj" id="crs">
+    <h2>Real-Time Task-Space Impedance Control, CRS Arm <span class="tag done">hardware</span></h2>
+    <p class="proj-meta">Bare-metal C · TI C2000 TMS320F28335 · 3-joint CRS arm · Spring 2026 (ME 446)</p>
+    <p>A 1 kHz impedance controller in C that makes a 3-joint arm behave like a programmable spring and damper in Cartesian
+      space, with stiffness that changes per waypoint. Validated on the arm with peg-in-hole insertion and compliant
+      contour following along a zig-zag path.</p>
+    <div class="two">
+      <div>
+        <h3>Control law</h3>
+<pre class="eq">x, ẋ   = f(q), J(q) q̇                  forward kinematics
+F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per waypoint
+τ      = J(q)ᵀ F + τ_fric(q̇)
+τ_fric = b ⊙ q̇ + c ⊙ sign(q̇)             viscous + Coulomb, per joint
+τ_i    = clamp(τ_i, −5, +5) N·m</pre>
+        <p class="small">Each waypoint carries its own stiffness mode. Making some Cartesian axes soft and others stiff gives
+          selective compliance: the arm yields where contact is expected and holds position elsewhere.</p>
+      </div>
+      <figure class="vids" style="display:block">
+        <video class="wide" src="/media/crs-arm.mp4" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following"><a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a></video>
+        <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force.</figcaption>
+      </figure>
+    </div>
+    <h3>Engineering details</h3>
+    <ul>
+      <li>Joint velocity from finite-differenced encoder angles through a 3-sample moving average, inside the 1 ms loop.</li>
+      <li>Normal force against a surface is open-loop: commanded through an estimated contact stiffness (no force sensor), and checked against a physical scale.</li>
+      <li>Debugged actuator saturation, loop-timing overruns and near-singular configurations on an oscilloscope.</li>
+    </ul>
+    <p class="small muted">Code is course lab work and is not public (available on request). No logged trajectory plots are published yet.</p>
   </section>
 
   <section class="proj" id="glasses">
@@ -97,6 +129,45 @@
       Wi-Fi carries image data to the recognition software.</p>
   </section>
 
+  <!-- UR3 -->
+  <section class="proj" id="ur3">
+    <h2>UR3 Kinematics and Robotic Drawing <span class="tag done">hardware</span></h2>
+    <p class="proj-meta">Python · ROS · OpenCV · ECE 470 · Jan to May 2026</p>
+    <p>Give the arm an image; it extracts contours, maps them to a 20 cm square on the table, and draws them with a pen on a
+      physical 6-DOF UR3, using inverse kinematics solved in closed form. Classical vision and analytic motion planning,
+      no learning. Drew a 142-stroke test image in 7 minutes on hardware.</p>
+    <div class="two">
+      <div>
+        <h3>Kinematics</h3>
+<pre class="eq">Forward (product of exponentials):
+  T(θ) = e^[S1]θ1 e^[S2]θ2 ··· e^[S6]θ6 M,   S_i = (ω_i, −ω_i × q_i)
+Inverse (closed form, elbow-up):
+  wrist centre from the pen tip and yaw
+  θ1 from base geometry, arcsin correction for the shoulder offset
+  θ2, θ3 from the two-link triangle (law of cosines)
+  θ4 keeps the tool vertical,  θ5 = −90°,  θ6 from yaw
+  check: T(θ) recomputed by FK before sending</pre>
+      </div>
+      <div>
+        <h3>Vision to motion</h3>
+<pre class="eq">image → grayscale + Gaussian blur → Canny (50, 150)
+      → findContours + approxPolyDP (0.2% of arc length)
+      → drop strokes &lt; 50 px → pixels to metres (20 cm square)
+per stroke: pen-up MoveJ to start, pen-down MoveL through
+            every waypoint, pen-up at the end</pre>
+        <p class="small">Joint targets go out on <code>ur3/command</code>. The program waits until every joint's
+          feedback on <code>ur3/position</code> is within <strong>0.0005 rad</strong> of its target before sending the
+          next waypoint: that number is the per-joint arrival threshold in the code, not a separately measured tracking error.</p>
+      </div>
+    </div>
+    <div class="vids">
+      <figure><video class="wide" src="/media/ur3.mp4" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen"><a href="/media/ur3.mp4">Watch the UR3 contour drawing</a></video>
+        <figcaption>UR3 drawing on hardware.</figcaption></figure>
+    </div>
+    <p><a class="btn" href="https://github.com/HridikH/ur3-image-drawing">Source code</a>
+      <span class="small muted">The repository README lists the known limitations as they ran on hardware.</span></p>
+  </section>
+
   <section class="proj" id="kernel">
     <h2>RISC-V Preemptive Multitasking OS Kernel</h2>
     <p class="proj-meta">ECE 391 · C and RISC-V assembly · QEMU and GDB</p>
@@ -110,54 +181,6 @@
         alt="Illustrated Ulta-Pulta OS shell showing boot messages and the date command">
       <figcaption>Ulta-Pulta OS terminal illustration</figcaption>
     </figure>
-  </section>
-
-  <section class="proj" id="fpga">
-    <h2>FPGA Real-Time Graphics and Aim Trainer</h2>
-    <p class="proj-meta">SystemVerilog · HDMI · USB HID</p>
-    <p>An FPGA aim trainer integrating HDMI video generation, pixel-level graphics, USB HID input, and audio.
-      Validation includes RTL simulation, timing analysis, and testing on the physical FPGA.
-      The hardware clip shows mouse input and target rendering on the HDMI display.</p>
-    <figure id="fpga-demo" class="project-demo fpga-demo">
-      <video controls muted playsinline preload="none" poster="/media/fpga-aim-trainer-poster.jpg"
-             width="480" height="680" aria-label="Physical FPGA aim trainer responding to mouse input">
-        <source src="/media/fpga-aim-trainer.mp4" type="video/mp4">
-        <a href="/media/fpga-aim-trainer.mp4">Watch the FPGA aim trainer demo</a>
-      </video>
-      <figcaption>Mouse input and live target rendering on the FPGA. <a href="/media/fpga-aim-trainer.mp4">Open the gameplay clip</a></figcaption>
-    </figure>
-  </section>
-
-  <!-- CRS -->
-  <section class="proj" id="crs">
-    <h2>Real-Time Task-Space Impedance Control, CRS Arm <span class="tag done">hardware</span></h2>
-    <p class="proj-meta">Bare-metal C · TI C2000 TMS320F28335 · 3-joint CRS arm · Spring 2026 (ME 446)</p>
-    <p>A 1 kHz impedance controller in C that makes a 3-joint arm behave like a programmable spring and damper in Cartesian
-      space, with stiffness that changes per waypoint. Validated on the arm with peg-in-hole insertion and compliant
-      contour following along a zig-zag path.</p>
-    <div class="two">
-      <div>
-        <h3>Control law</h3>
-<pre class="eq">x, ẋ   = f(q), J(q) q̇                  forward kinematics
-F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per waypoint
-τ      = J(q)ᵀ F + τ_fric(q̇)
-τ_fric = b ⊙ q̇ + c ⊙ sign(q̇)             viscous + Coulomb, per joint
-τ_i    = clamp(τ_i, −5, +5) N·m</pre>
-        <p class="small">Each waypoint carries its own stiffness mode. Making some Cartesian axes soft and others stiff gives
-          selective compliance: the arm yields where contact is expected and holds position elsewhere.</p>
-      </div>
-      <figure class="vids" style="display:block">
-        <video class="wide" src="/media/crs-arm.mp4" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following"><a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a></video>
-        <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force.</figcaption>
-      </figure>
-    </div>
-    <h3>Engineering details</h3>
-    <ul>
-      <li>Joint velocity from finite-differenced encoder angles through a 3-sample moving average, inside the 1 ms loop.</li>
-      <li>Normal force against a surface is open-loop: commanded through an estimated contact stiffness (no force sensor), and checked against a physical scale.</li>
-      <li>Debugged actuator saturation, loop-timing overruns and near-singular configurations on an oscilloscope.</li>
-    </ul>
-    <p class="small muted">Code is course lab work and is not public (available on request). No logged trajectory plots are published yet.</p>
   </section>
 
   <!-- GEM -->
@@ -205,43 +228,20 @@ Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
       <span class="small muted">Code lives in the course organization and is private.</span></p>
   </section>
 
-  <!-- UR3 -->
-  <section class="proj" id="ur3">
-    <h2>UR3 Kinematics and Robotic Drawing <span class="tag done">hardware</span></h2>
-    <p class="proj-meta">Python · ROS · OpenCV · ECE 470 · Jan to May 2026</p>
-    <p>Give the arm an image; it extracts contours, maps them to a 20 cm square on the table, and draws them with a pen on a
-      physical 6-DOF UR3, using inverse kinematics solved in closed form. Classical vision and analytic motion planning,
-      no learning. Drew a 142-stroke test image in 7 minutes on hardware.</p>
-    <div class="two">
-      <div>
-        <h3>Kinematics</h3>
-<pre class="eq">Forward (product of exponentials):
-  T(θ) = e^[S1]θ1 e^[S2]θ2 ··· e^[S6]θ6 M,   S_i = (ω_i, −ω_i × q_i)
-Inverse (closed form, elbow-up):
-  wrist centre from the pen tip and yaw
-  θ1 from base geometry, arcsin correction for the shoulder offset
-  θ2, θ3 from the two-link triangle (law of cosines)
-  θ4 keeps the tool vertical,  θ5 = −90°,  θ6 from yaw
-  check: T(θ) recomputed by FK before sending</pre>
-      </div>
-      <div>
-        <h3>Vision to motion</h3>
-<pre class="eq">image → grayscale + Gaussian blur → Canny (50, 150)
-      → findContours + approxPolyDP (0.2% of arc length)
-      → drop strokes &lt; 50 px → pixels to metres (20 cm square)
-per stroke: pen-up MoveJ to start, pen-down MoveL through
-            every waypoint, pen-up at the end</pre>
-        <p class="small">Joint targets go out on <code>ur3/command</code>. The program waits until every joint's
-          feedback on <code>ur3/position</code> is within <strong>0.0005 rad</strong> of its target before sending the
-          next waypoint: that number is the per-joint arrival threshold in the code, not a separately measured tracking error.</p>
-      </div>
-    </div>
-    <div class="vids">
-      <figure><video class="wide" src="/media/ur3.mp4" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen"><a href="/media/ur3.mp4">Watch the UR3 contour drawing</a></video>
-        <figcaption>UR3 drawing on hardware.</figcaption></figure>
-    </div>
-    <p><a class="btn" href="https://github.com/HridikH/ur3-image-drawing">Source code</a>
-      <span class="small muted">The repository README lists the known limitations as they ran on hardware.</span></p>
+  <section class="proj" id="fpga">
+    <h2>FPGA Real-Time Graphics and Aim Trainer</h2>
+    <p class="proj-meta">SystemVerilog · HDMI · USB HID</p>
+    <p>An FPGA aim trainer integrating HDMI video generation, pixel-level graphics, USB HID input, and audio.
+      Validation includes RTL simulation, timing analysis, and testing on the physical FPGA.
+      The hardware clip shows mouse input and target rendering on the HDMI display.</p>
+    <figure id="fpga-demo" class="project-demo fpga-demo">
+      <video controls muted playsinline preload="none" poster="/media/fpga-aim-trainer-poster.jpg"
+             width="480" height="680" aria-label="Physical FPGA aim trainer responding to mouse input">
+        <source src="/media/fpga-aim-trainer.mp4" type="video/mp4">
+        <a href="/media/fpga-aim-trainer.mp4">Watch the FPGA aim trainer demo</a>
+      </video>
+      <figcaption>Mouse input and live target rendering on the FPGA. <a href="/media/fpga-aim-trainer.mp4">Open the gameplay clip</a></figcaption>
+    </figure>
   </section>
 
   <!-- Balance -->

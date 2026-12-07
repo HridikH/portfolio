@@ -266,15 +266,17 @@ const projects: Station[] = [
 ];
 
 // Six projects get individual scroll stops. The rest remain available in the archive.
-const featuredIds = ['humanoidrl', 'crs', 'autonomy', 'ur3', 'kernel', 'glasses'];
+const featuredIds = ['humanoidrl', 'crs', 'glasses', 'ur3', 'kernel', 'autonomy'];
 
 export const stations = featuredIds.map((id, index) => ({
   ...projects.find((project) => project.id === id)!,
   side: cardSide(index),
 }));
-export const archive = projects
-  .filter((project) => !featuredIds.includes(project.id))
-  .map((project) => ({ ...project, side: 'right' as const }));
+const archiveIds = ['fpga', 'pendulum', 'jupiter', 'motionplanning', 'cartpole', 'flexhand'];
+export const archive = archiveIds.map((id) => ({
+  ...projects.find((project) => project.id === id)!,
+  side: 'right' as const,
+}));
 
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
 export const k1Highlights = [
