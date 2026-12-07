@@ -27,19 +27,18 @@ function StudioEnvironment() {
 type Props = {
   mode: PaletteMode; // 'light' (default, Apple-studio) or 'dark' (cinematic)
   tier: Tier;
-  transparent?: boolean;
 };
 
 // Procedural studio environment via Lightformers — no HDR download,
 // deterministic reflections, palette-swappable.
-export default function Stage({ mode, tier, transparent = false }: Props) {
+export default function Stage({ mode, tier }: Props) {
   const light = mode === 'light';
   const bg = light ? palette.stage : palette.stageDark;
 
   return (
     <>
-      {!transparent && <color attach="background" args={[bg]} />}
-      {!transparent && <fog attach="fog" args={[bg, light ? 8 : 4.2, light ? 18 : 10]} />}
+      <color attach="background" args={[bg]} />
+      {light && <fog attach="fog" args={[bg, 8, 18]} />}
 
       <StudioEnvironment />
 
@@ -58,11 +57,11 @@ export default function Stage({ mode, tier, transparent = false }: Props) {
         shadow-camera-top={3}
         shadow-camera-bottom={-1}
       />
-      <directionalLight position={[3, 2, -2]} intensity={light ? 0.45 : 1.05} color={light ? '#ffffff' : '#d7ebcb'} />
+      <directionalLight position={[3, 2, -2]} intensity={light ? 0.45 : 1.05} color={light ? '#ffffff' : '#9db8ff'} />
       <ambientLight intensity={light ? 0.2 : 0.16} />
 
       {/* Floor */}
-      {!transparent && (tier === 'high' ? (
+      {tier === 'high' ? (
         <mesh rotation-x={-Math.PI / 2} position-y={0}>
           <planeGeometry args={[24, 24]} />
           <MeshReflectorMaterial
@@ -74,7 +73,7 @@ export default function Stage({ mode, tier, transparent = false }: Props) {
             depthScale={1.1}
             minDepthThreshold={0.4}
             maxDepthThreshold={1.3}
-            color={light ? '#eeeef1' : '#090b09'}
+            color={light ? '#eeeef1' : '#161d20'}
             metalness={light ? 0.1 : 0.4}
             mirror={0.5}
           />
@@ -82,9 +81,9 @@ export default function Stage({ mode, tier, transparent = false }: Props) {
       ) : (
         <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
           <planeGeometry args={[24, 24]} />
-          <meshStandardMaterial color={light ? '#ececef' : '#090b09'} roughness={0.95} metalness={0} />
+          <meshStandardMaterial color={light ? '#ececef' : '#161d20'} roughness={0.95} metalness={0} />
         </mesh>
-      ))}
+      )}
 
       <ContactShadows
         position={[0, 0.001, 0]}
