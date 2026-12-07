@@ -1,0 +1,1 @@
+import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */var r;for(const o of document.querySelectorAll("video[data-project-video]")){const e=(r=o.closest("figure"))==null?void 0:r.querySelector('figcaption a[href$=".mp4"]');e&&(o.src=e.href,o.controls=!0)}

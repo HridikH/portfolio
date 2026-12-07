@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f5f5f7" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Engineering Notes: Hridik Hingorani</title>
+  <title>Engineering Notes | Hridik Hingorani</title>
   <link rel="canonical" href="https://hridikhingorani.com/projects.html" />
   <meta name="description" content="Embedded engineering case studies by Hridik Hingorani covering ESP32 camera bring-up, RISC-V drivers, FPGA graphics, robotics, and Polaris GEM autonomy." />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
@@ -22,6 +22,8 @@
   <meta name="twitter:description" content="Implementation notes and test results from embedded systems, robotics, and autonomy projects.">
   <meta name="twitter:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
   <meta name="twitter:image:alt" content="Hridik Hingorani’s engineering portfolio with a Unitree G1 render">
+  <script type="module" crossorigin src="/assets/projects-Bhzahcsb.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="stylesheet" crossorigin href="/assets/case-HBVUSC6V.css">
 </head>
 <body>
@@ -77,9 +79,9 @@
       The final bench demo shows a wireless live feed, an operator-confirmed part identification, pin labels over
       the component image, and the manufacturer’s datasheet. Recognition depends on lighting and alignment.</p>
     <figure id="glasses-demo" class="project-demo">
-      <video class="wide" controls playsinline preload="none" poster="/media/smart-glasses-poster.jpg"
+      <video class="wide" data-project-video playsinline preload="none" poster="/media/smart-glasses-poster.jpg"
         aria-label="Final narrated smart glasses demonstration" width="1920" height="1080">
-        <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
+
         <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
       </video>
       <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Watch the Smart Glasses demo</a></figcaption>
@@ -129,8 +131,8 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
           selective compliance: the arm yields where contact is expected and holds position elsewhere.</p>
       </div>
       <figure class="vids" style="display:block">
-        <video class="wide" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following">
-          <source src="/media/crs-arm.mp4" type="video/mp4">
+        <video class="wide" poster="/media/crs-arm-poster.jpg" data-project-video muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following">
+
         </video>
         <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force. · <a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a></figcaption>
       </figure>
@@ -177,8 +179,8 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
     </div>
     <div class="vids">
       <figure>
-        <video class="wide" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen">
-          <source src="/media/ur3.mp4" type="video/mp4">
+        <video class="wide" poster="/media/ur3-poster.jpg" data-project-video muted playsinline preload="none" aria-label="UR3 drawing an image with a pen">
+
         </video>
         <figcaption>UR3 drawing on hardware. · <a href="/media/ur3.mp4">Watch the UR3 contour drawing</a></figcaption></figure>
     </div>
@@ -237,8 +239,8 @@ Stanley (front axle, cross-track e, heading error ψ_e):
 Speed: u = Kp e_v + Ki ∫e_v + Kd ė_v  → throttle / brake
 Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
         <figure class="vids" style="display:block">
-          <video class="wide" id="gem-demo" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track">
-            <source src="/media/gem-ev4.mp4" type="video/mp4">
+          <video class="wide" id="gem-demo" poster="/media/gem-ev4-poster.jpg" data-project-video muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track">
+
           </video>
           <figcaption>Lane keeping on the vehicle from the front camera. · <a href="/media/gem-ev4.mp4">Watch the Polaris GEM lane-keeping run</a></figcaption>
         </figure>
@@ -255,9 +257,9 @@ Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
       Validation includes RTL simulation, timing analysis, and testing on the physical FPGA.
       The hardware clip shows mouse input and target rendering on the HDMI display.</p>
     <figure id="fpga-demo" class="project-demo fpga-demo">
-      <video controls muted playsinline preload="none" poster="/media/fpga-aim-trainer-poster.jpg"
+      <video data-project-video muted playsinline preload="none" poster="/media/fpga-aim-trainer-poster.jpg"
              width="480" height="680" aria-label="Physical FPGA aim trainer responding to mouse input">
-        <source src="/media/fpga-aim-trainer.mp4" type="video/mp4">
+
       </video>
       <figcaption>Mouse input and live target rendering on the FPGA. <a href="/media/fpga-aim-trainer.mp4">Open the gameplay clip</a></figcaption>
     </figure>
@@ -279,8 +281,8 @@ x̂̇ = A_s x̂ + B_s u + L_s (y − C x̂),   observer poles faster
 switch (A_s, B_s, K_s, L_s) by pendulum angle</pre>
       </div>
       <figure class="vids" style="display:block">
-        <video class="wide" poster="/media/pendulum-poster.jpg" controls muted playsinline preload="none" aria-label="Inverted pendulum rig balancing">
-          <source src="/media/pendulum.mp4" type="video/mp4">
+        <video class="wide" poster="/media/pendulum-poster.jpg" data-project-video muted playsinline preload="none" aria-label="Inverted pendulum rig balancing">
+
         </video>
         <figcaption>The lab rig balancing under state feedback. · <a href="/media/pendulum.mp4">Watch the pendulum balance test</a></figcaption>
       </figure>

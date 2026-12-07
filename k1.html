@@ -47,7 +47,7 @@
     physical robot.
   </p>
 
-  <p>I built the survival-gated push curriculum, domain-randomization tasks, and fall-rate benchmark, and helped record and analyze the physical robot tests. <a href="#team">Contribution breakdown</a></p>
+  <p>I built the survival-gated push curriculum, domain-randomization tasks, and fall-rate benchmark. During the team’s hardware runs, I recorded the tests, verified controller takeover, detected pushes in the logs, and analyzed trunk tilt. <a href="#team">Contribution breakdown</a></p>
 
   <section class="summary" aria-label="Summary">
     <figure>
@@ -375,7 +375,7 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
     self._mark = now; term.clear_counts()</pre>
   <p>Before it ran on the real simulator, the counting and level logic was tested on a mock push/fall process with known
     fall rates (measured 95/90/70% survival against 95/90/70% set; it climbed, held at 70%, resumed at the saved level
-    after a restart, and climbed again once survival reached 84%).</p>
+    after a restart). The training curriculum advances at 85% survival.</p>
   <figure class="fig">
     <img src="/figures/k1-adaptive-ladder.svg" alt="The ladder reached 15–40 N·s after eight decisions and later held at 17.5–45 N·s without stepping down." width="720" height="420" loading="lazy" />
     <figcaption>One ladder run (laptop RTX 3050), read from its state file. The ladder climbed to 15–40 N·s in eight decisions, held there
@@ -398,7 +398,7 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
   <h2 id="hardware">Sim-to-real deployment <span class="tag done">hardware</span></h2>
   <figure class="fig">
     <svg class="diagram" viewBox="0 0 960 230" role="img" aria-labelledby="dg2t dg2d" font-family="-apple-system, Helvetica, Arial, sans-serif">
-      <title id="dg2t">Deployment pipeline</title>
+      <title id="dg2t">Deployment pipeline.</title>
       <desc id="dg2d">The trained checkpoint is exported to ONNX and run on the K1's onboard computer by Booster's deploy tool. It builds the same 75-dimensional observation from the IMU and joint encoders, runs the policy at 50 Hz, and publishes joint targets on /joint_ctrl, which the K1's motor controllers track. If tilt passes 60 degrees the tool stops the policy and puts the robot in damping mode. A second terminal records ROS 2 bags.</desc>
       <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#aababc"/></marker></defs>
       <rect x="10" y="60" width="150" height="80" rx="10" fill="#101719" stroke="#415056"/>
@@ -494,7 +494,6 @@ if now - self._mark >= dwell_steps and int(total.item()) >= min_pushes:
   <ul>
 
     <li>Hardware videos (original files): <a href="https://drive.google.com/drive/folders/13ApoX8ARui_jXwjQTF56umYJQiuYH7tX">Google Drive</a></li>
-    <li>Final report: in progress, due with the December poster.</li>
   </ul>
   <details class="restricted-sources">
     <summary>Team repository references · GitHub access required</summary>
