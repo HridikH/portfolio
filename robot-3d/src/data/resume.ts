@@ -40,7 +40,7 @@ export const recordSections: RecordSectionData[] = [
             org: 'HealthArk Insights',
             meta: 'May 2025 · August 2025 · Mumbai, India',
             lines: [
-              'Shipped three production Python features to a client-facing document platform (summarization, web scraping, dynamic formatting), holding 92% extraction accuracy across the document simplification pipeline.',
+              'Shipped three production Python features to a client-facing document platform (summarization, web scraping, dynamic formatting).',
               'Gathered and validated requirements directly with clients, taking each feature from specification through production release.',
             ],
           },

@@ -59,7 +59,7 @@ const projects: Station[] = [
     featuredRank: 1,
     blurb:
       'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
-    metric: 'Bench demo verified component lookup, pinouts, and datasheet retrieval',
+    metric: '20/20 UART transactions per emulated-camera run · 1.21–3.65 s observed',
     tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
     caseStudy: '/glasses.html',
     demo: '/glasses.html#demo',
