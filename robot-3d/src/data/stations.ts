@@ -59,7 +59,7 @@ const projects: Station[] = [
     featuredRank: 1,
     blurb:
       'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
-    metric: '20 of 20 UART captures passed with an emulated camera',
+    metric: 'Bench demo verified component lookup, pinouts, and datasheet retrieval',
     tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
     caseStudy: '/glasses.html',
     demo: '/glasses.html#demo',
@@ -76,7 +76,7 @@ const projects: Station[] = [
     title: 'Humanoid Push Recovery, Booster K1',
     // Matched normal-physics comparison at 15–40 N·s (k1.html#dr-results).
     // Hardware: ROS 2 bags deploy3_*; ~18 hand pushes (impulse not measured), 0 falls, peak tilt 32.4°.
-    metric: '93% simulated recovery vs. 86% push-only baseline · 0 falls in about 18 hardware pushes',
+    metric: '93% simulated recovery vs. 86% for push-only training at 15–40 N·s',
     phase: 'completed',
     featuredRank: 1,
     blurb:
@@ -119,7 +119,7 @@ const projects: Station[] = [
     phase: 'completed',
     featuredRank: 2,
     blurb:
-      'Closed-form analytic inverse kinematics derived from scratch for a 6-DOF UR3, alongside product-of-exponentials forward kinematics via matrix exponentials, with joint targets commanded over ROS and held to 0.0005 rad per joint. The vision front end (Canny edge detection, contour extraction, polygonal simplification) maps an arbitrary image onto a 20 cm workspace square. Executed a 142-stroke test drawing in 7 minutes on physical hardware.',
+      'Closed-form analytic inverse kinematics derived from scratch for a 6-DOF UR3, alongside product-of-exponentials forward kinematics via matrix exponentials, with joint targets sent over ROS and a 0.0005 rad software threshold for advancing waypoints. The vision front end (Canny edge detection, contour extraction, polygonal simplification) maps an arbitrary image onto a 20 cm workspace square. Executed a 142-stroke test drawing in 7 minutes on physical hardware.',
     tags: ['Python', 'ROS', 'OpenCV'],
     link: 'https://github.com/HridikH/ur3-image-drawing',
     media: { type: 'video', src: `${BASE}media/ur3.mp4`, poster: `${BASE}media/ur3-poster.jpg` },
@@ -153,13 +153,13 @@ const projects: Station[] = [
     region: 'brain',
     hud: 'BRAIN / AUTONOMY',
     anatomy: 'Decision and planning',
-    title: 'Self-Driving Stack, Polaris GEM ev4',
+    title: 'Self-Driving Stack, Polaris GEM',
     phase: 'in-progress',
     featuredRank: 2,
     blurb:
-      'ROS 2 autonomy on a full-scale Polaris GEM ev4. On a four-person team, I owned control and test tooling: Pure Pursuit, a Stanley comparison, speed PID, and limits on commands to the PACMod drive-by-wire system. Recorded ROS bags and RTK routes supported calibration, replay diagnostics, and track simulation.',
+      'ROS 2 autonomy on a full-scale Polaris GEM. On a four-person team, I owned control and test tooling: Pure Pursuit, a Stanley comparison, speed PID, and limits on commands to the PACMod drive-by-wire system. Recorded ROS bags and RTK routes supported calibration, replay diagnostics, and track simulation.',
     progress:
-      'Hardware: camera-based lane keeping on straights and turns. Recorded-lap replay: up to 0.36 m lateral localization error with nominal initialization. Simulation: full modeled laps. Full autonomous start-to-goal and live stop tests are pending.',
+      'Hardware: camera-based lane keeping on straights and turns. Recorded-lap replay: up to 0.36 m lateral localization error with nominal initialization. Simulation: full modeled laps. Vehicle validation shown here covers lane keeping.',
     tags: ['ROS 2', 'C++', 'Python', 'PACMod', 'Camera perception', 'Gazebo'],
     // Code repo is private to the course org; the public project site has the write-up and videos.
     link: 'https://safeautonomy-illinois-students.github.io/fa26_ece484_final_project_site_team_GEMstones/',
@@ -192,6 +192,7 @@ const projects: Station[] = [
     blurb: 'A SystemVerilog aim trainer that combines HDMI video generation, pixel-level rendering, USB HID input, and audio. Validation spans RTL simulation, implementation timing reports, and testing on the physical FPGA.',
     tags: ['SystemVerilog', 'HDMI', 'USB HID', 'RTL simulation'],
     caseStudy: '/projects.html#fpga',
+    demo: '/projects.html#fpga-demo',
     bodyY: 0.16,
   },
   {
@@ -214,9 +215,6 @@ const projects: Station[] = [
   {
     id: 'pendulum',
     caseStudy: '/projects.html#balance',
-    // 1.1 s is the measured figure (confirmed by Hridik, backed by a plot). The old
-    // 3 s claim and the ~0.9 s design-pole prediction are both retired; use 1.1 s only.
-    metric: '1.1 s settling time',
     no: 'PRJ-10',
     region: 'legs',
     hud: 'LEGS / VEST',
@@ -267,16 +265,16 @@ const projects: Station[] = [
   },
 ];
 
-// Lead with the projects that have the strongest hardware and validation evidence.
-const scrollOrder = [
-  'glasses', 'humanoidrl', 'crs', 'kernel', 'autonomy', 'fpga',
-  'ur3', 'pendulum', 'jupiter', 'cartpole', 'motionplanning', 'flexhand',
-];
+// Six projects get individual scroll stops. The rest remain available in the archive.
+const featuredIds = ['humanoidrl', 'crs', 'autonomy', 'ur3', 'kernel', 'glasses'];
 
-export const stations = scrollOrder.map((id, index) => {
-  const project = projects.find((station) => station.id === id)!;
-  return { ...project, side: cardSide(index) as 'left' | 'right' };
-});
+export const stations = featuredIds.map((id, index) => ({
+  ...projects.find((project) => project.id === id)!,
+  side: cardSide(index),
+}));
+export const archive = projects
+  .filter((project) => !featuredIds.includes(project.id))
+  .map((project) => ({ ...project, side: 'right' as const }));
 
 // Homepage research highlights. Each one names its context; simulated numbers are never presented as hardware.
 export const k1Highlights = [

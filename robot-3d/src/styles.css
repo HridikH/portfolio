@@ -407,3 +407,18 @@ button:focus-visible,
   .hud { gap: 0.5rem; }
   .hud-actions { gap: 0.3rem 0.65rem; }
 }
+
+.project-archive {
+  width: min(42rem, 90vw);
+  margin: 0 auto 3rem;
+  padding: 1.4rem clamp(1rem, 3vw, 2rem);
+  background: #fff;
+  border-top: 1px solid #c7c9d0;
+  scroll-margin-top: 5rem;
+}
+.project-archive h2 { margin-bottom: 0.75rem; letter-spacing: -0.025em; }
+.project-archive details { border-bottom: 1px solid #dedee2; scroll-margin-top: 5rem; }
+.project-archive summary { padding: 0.75rem 0; cursor: pointer; }
+.project-archive summary:hover { color: var(--secondary); }
+.project-archive .card { width: 100%; margin: 0; padding: 0 0 1.2rem; border: 0; box-shadow: none; }
+.project-archive .card h2 { display: none; }

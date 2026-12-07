@@ -10,7 +10,7 @@ import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
 import type { PaletteMode } from './three/materials';
-import { stations, links, offClock, contact, Region } from './data/stations';
+import { archive, stations, links, offClock, contact, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
 type ScrollStation = (typeof stations)[number];
@@ -56,7 +56,10 @@ function useScrollProgress(reduced: boolean) {
           frac = (y - top) / h;
           break;
         }
-        if (y >= top + h) idx = i + (i === els.length - 1 ? 1 : 0);
+        if (y >= top + h) {
+          idx = i;
+          frac = 1;
+        }
       }
       // Sampling at viewport center: a section is "reached" when centered,
       // so shift by half a section to land keyframe i exactly at center of i.
@@ -206,6 +209,18 @@ export default function App() {
   const activeRegion: Region | null = activeStation?.region ?? null;
 
   useEffect(() => {
+    const openArchivedProject = () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (!(target instanceof HTMLDetailsElement)) return;
+      target.open = true;
+      target.scrollIntoView();
+    };
+    openArchivedProject();
+    window.addEventListener('hashchange', openArchivedProject);
+    return () => window.removeEventListener('hashchange', openArchivedProject);
+  }, []);
+
+  useEffect(() => {
     if (reduced || tier === 'low') return;
     const onMove = (e: MouseEvent) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -304,7 +319,8 @@ export default function App() {
             <h1>Hridik Hingorani</h1>
             <p className="hero-role">I bring up custom boards, write firmware, and test control software on robots and vehicles.</p>
             <nav className="hero-links" aria-label="Portfolio sections">
-              <a href="#glasses">Selected work ↓</a>
+              <a href="#humanoidrl">Selected work ↓</a>
+              <a href="#archive">More projects</a>
               <a href="/projects.html">Engineering notes</a>
               <a href="/projects.html#skills">Skills</a>
             </nav>
@@ -318,6 +334,16 @@ export default function App() {
             <StationCard s={s} active={section === i + 1} />
           </section>
         ))}
+
+        <section id="archive" className="project-archive" aria-labelledby="archive-heading">
+          <h2 id="archive-heading">More projects</h2>
+          {archive.map((project) => (
+            <details key={project.id} id={project.id}>
+              <summary>{project.title}</summary>
+              <StationCard s={project} active={false} />
+            </details>
+          ))}
+        </section>
 
         {recordSections.map((r, i) => (
           <section className="panel record" key={r.hud}>

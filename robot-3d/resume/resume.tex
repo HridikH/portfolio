@@ -117,15 +117,15 @@
     \resumeProjectHeading
       {\textbf{Humanoid Push Recovery, Booster K1} $|$ \emph{Python, PPO, mjlab, MuJoCo, Slurm}}{Fall 2026}
       \resumeItemListStart
-        \resumeItem{Deployed the policy sim-to-real on K1 hardware at 50 Hz: zero falls across 4 gantry runs and about 18 hand pushes, peak tilt 32 degrees against a fall threshold of about 60 degrees, with the K1's built-in fall safeguard never engaging}
-        \resumeItem{Cut falls from 39\% to 13\% on unseen 15--40 N$\cdot$s pushes by replacing a failing curriculum with a survival-gated 13-level push ladder and domain randomization}
+        \resumeItem{Reached 93\% simulated recovery versus 86\% for push-only training at 15--40 N$\cdot$s using an adaptive push curriculum and domain randomization}
+        \resumeItem{Deployed the policy sim-to-real on K1 hardware at 50 Hz: zero falls across 4 gantry runs and about 18 hand pushes, peak tilt 32 degrees against the deployment stop at about 60 degrees, with the K1's built-in fall safeguard never engaging}
         \resumeItem{Trained a PPO walking policy for a 19.7 kg humanoid across 4,096 parallel simulations on NCSA Delta, modeling pushes as ramping torso impulses}
       \resumeItemListEnd
     \resumeProjectHeading
-      {\textbf{Self-Driving Stack, Polaris GEM e4} $|$ \emph{C++, Python, ROS 2, Gazebo}}{Fall 2026}
+      {\textbf{Self-Driving Stack, Polaris GEM} $|$ \emph{C++, Python, ROS 2, Gazebo}}{Fall 2026}
       \resumeItemListStart
         \resumeItem{Owned dynamics, controls, and testing on a four-person team building a ROS 2 autonomy stack for a full-scale EV: lane following, stops for signs, pedestrians, and obstacles, and auto-resume}
-        \resumeItem{Wrote the control layer: Pure Pursuit with a Stanley baseline, curvature-based speed planning, a speed PID, and actuator limits, stopping within 2 m of the goal}
+        \resumeItem{Wrote the control layer: Pure Pursuit with a Stanley baseline, curvature-based speed planning, a speed PID, and actuator limits; tested camera-based lane keeping on the vehicle}
         \resumeItem{Built a track simulator and Gazebo world from recorded ROS bags for controller testing}
       \resumeItemListEnd
     \resumeProjectHeading
@@ -145,7 +145,7 @@
       {\textbf{UR3 Vision-Guided Contour Drawing} $|$ \emph{Python, ROS, OpenCV}}{Spring 2026}
       \resumeItemListStart
         \resumeItem{Derived closed-form inverse kinematics for the 6-DOF UR3 with product-of-exponentials forward kinematics, feeding a Canny and contour pipeline that turns images into stroke paths}
-        \resumeItem{Hit joint targets within 0.0005 rad over ROS and drew a 142-stroke image on hardware in 7 minutes}
+        \resumeItem{Used a 0.0005 rad waypoint-advance threshold on ROS joint feedback; drew 142 strokes on hardware in 7 minutes}
       \resumeItemListEnd
   \resumeSubHeadingListEnd
 

@@ -33,6 +33,7 @@
 
   <nav aria-label="Projects">
     <ol class="toc">
+      <li><a href="#k1">Booster K1 push recovery</a></li>
       <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
       <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
@@ -43,6 +44,17 @@
       <li><a href="#skills">Technical skills</a></li>
     </ol>
   </nav>
+
+  <section class="proj" id="k1">
+    <h2>Booster K1 Push Recovery</h2>
+    <p class="proj-meta">PPO · MuJoCo/mjlab · Slurm · NCSA Delta</p>
+    <p>I built a survival-gated push curriculum and used Weights &amp; Biases to track PPO training jobs on NCSA Delta.
+      At 15–40 N·s, the curriculum plus domain randomization reached 93% simulated recovery versus 86% for
+      push-only training in the matched benchmark. The physical K1 held about 18 hand pushes with zero falls
+      in the recorded session.</p>
+    <p><a href="/k1.html">Read the K1 case study</a> · <a href="/k1.html#dr-results">See the matched benchmark</a> ·
+      <a href="/k1.html#hardware">Watch hardware tests</a></p>
+  </section>
 
   <section class="proj" id="glasses">
     <h2>Embedded AI Smart Glasses | Custom Hardware, Firmware &amp; Computer Vision</h2>
@@ -104,7 +116,16 @@
     <h2>FPGA Real-Time Graphics and Aim Trainer</h2>
     <p class="proj-meta">SystemVerilog · HDMI · USB HID</p>
     <p>An FPGA aim trainer integrating HDMI video generation, pixel-level graphics, USB HID input, and audio.
-      Validation includes RTL simulation, timing analysis, and testing on the physical FPGA.</p>
+      Validation includes RTL simulation, timing analysis, and testing on the physical FPGA.
+      The hardware clip shows mouse input and target rendering on the HDMI display.</p>
+    <figure id="fpga-demo" class="project-demo fpga-demo">
+      <video controls muted playsinline preload="none" poster="/media/fpga-aim-trainer-poster.jpg"
+             width="480" height="680" aria-label="Physical FPGA aim trainer responding to mouse input">
+        <source src="/media/fpga-aim-trainer.mp4" type="video/mp4">
+        <a href="/media/fpga-aim-trainer.mp4">Watch the FPGA aim trainer demo</a>
+      </video>
+      <figcaption>Mouse input and live target rendering on the FPGA. <a href="/media/fpga-aim-trainer.mp4">Open the gameplay clip</a></figcaption>
+    </figure>
   </section>
 
   <!-- CRS -->
@@ -126,7 +147,7 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
           selective compliance: the arm yields where contact is expected and holds position elsewhere.</p>
       </div>
       <figure class="vids" style="display:block">
-        <video class="wide" src="/media/crs-arm.mp4" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following"></video>
+        <video class="wide" src="/media/crs-arm.mp4" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following"><a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a></video>
         <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force.</figcaption>
       </figure>
     </div>
@@ -141,17 +162,17 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
 
   <!-- GEM -->
   <section class="proj" id="gem">
-    <h2>Autonomous Driving Stack, Polaris GEM ev4 <span class="tag prog">in progress</span></h2>
+    <h2>Autonomous Driving Stack, Polaris GEM <span class="tag prog">in progress</span></h2>
     <p class="proj-meta">Python · C++ · ROS 2 · OpenCV · four-person team, ECE 484 · Oct 2026 to present</p>
     <p>A ROS 2 autonomy stack for a full-scale Ackermann-steered electric vehicle: follow the lane along a recorded route,
       stop for signs, pedestrians and obstacles, resume, and stop at the goal. I own dynamics, controls and testing.</p>
-    <div class="note"><strong>Validation as of December 5, 2026.</strong>
+    <div class="note"><strong>Validation scope.</strong>
       On the vehicle, camera-based lane keeping ran on straights and turns. The track simulator completed full laps.
-      The full autonomous start-to-goal run and live sign, pedestrian, and obstacle stops are scheduled for the December 11 demo.</div>
+      End-to-end autonomy and live obstacle stops remain outside the verified vehicle results.</div>
     <h3>Recorded-lap localization replay</h3>
-    <p>The December 3 integration package documents a replay of the November 17 lap using recorded wheel speed,
-      gyro, and camera data, with RTK used for scoring. With nominal initialization the maximum lateral localization
-      error was 0.36 m. Starting 0.8 m off along-track raised it to 1.15 m in the second turnaround, which failed the replay test.</p>
+    <p>We replayed recorded wheel speed, gyro, and camera data and scored the result against RTK. The maximum
+      lateral localization error was 0.36 m with nominal initialization. An initial offset of 0.8 m along the
+      route increased the maximum error to 1.15 m in the second turnaround, outside the replay tolerance.</p>
     <div class="two">
       <div>
         <h3>My part: control and test tooling</h3>
@@ -175,7 +196,7 @@ Stanley (front axle, cross-track e, heading error ψ_e):
 Speed: u = Kp e_v + Ki ∫e_v + Kd ė_v  → throttle / brake
 Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
         <figure class="vids" style="display:block">
-          <video class="wide" id="gem-demo" src="/media/gem-ev4.mp4" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track"></video>
+          <video class="wide" id="gem-demo" src="/media/gem-ev4.mp4" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track"><a href="/media/gem-ev4.mp4">Watch the Polaris GEM lane-keeping run</a></video>
           <figcaption>Lane keeping on the vehicle from the front camera.</figcaption>
         </figure>
       </div>
@@ -216,7 +237,7 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
       </div>
     </div>
     <div class="vids">
-      <figure><video class="wide" src="/media/ur3.mp4" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen"></video>
+      <figure><video class="wide" src="/media/ur3.mp4" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen"><a href="/media/ur3.mp4">Watch the UR3 contour drawing</a></video>
         <figcaption>UR3 drawing on hardware.</figcaption></figure>
     </div>
     <p><a class="btn" href="https://github.com/HridikH/ur3-image-drawing">Source code</a>
@@ -232,18 +253,18 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
       <div>
         <p>Pole-placement state feedback with a Luenberger observer, built as two decoupled 2-state blocks and
           gain-scheduled between the upright and hanging linearizations. Friction parameters identified from logged
-          step-response data. Measured settling time 1.1 s on the rig.</p>
+          step-response data. The hardware video shows the rig balancing under feedback.</p>
 <pre class="eq">ẋ = A_s x + B_s u,  y = C x        s ∈ {upright, hanging}
 u = −K_s x̂,   eig(A_s − B_s K_s) at the chosen poles
 x̂̇ = A_s x̂ + B_s u + L_s (y − C x̂),   observer poles faster
 switch (A_s, B_s, K_s, L_s) by pendulum angle</pre>
       </div>
       <figure class="vids" style="display:block">
-        <video class="wide" src="/media/pendulum.mp4" poster="/media/pendulum-poster.jpg" controls muted playsinline preload="none" aria-label="Inverted pendulum rig balancing"></video>
+        <video class="wide" src="/media/pendulum.mp4" poster="/media/pendulum-poster.jpg" controls muted playsinline preload="none" aria-label="Inverted pendulum rig balancing"><a href="/media/pendulum.mp4">Watch the pendulum balance test</a></video>
         <figcaption>The lab rig balancing under state feedback.</figcaption>
       </figure>
     </div>
-    <h3>Cart-pole control simulator <span class="tag sim">simulation</span></h3>
+    <h3>Cart-pole control simulator</h3>
     <p>A Rust simulator of the full nonlinear cart-pole (Lagrangian equations of motion, RK4 at 1 kHz with zero-order hold
       on the control) with a from-scratch LQR: numerical linearization about upright, discretization, and the discrete
       Riccati equation solved by fixed-point iteration. Compared against PID on pole angle.</p>
