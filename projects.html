@@ -47,8 +47,8 @@
 
   <nav aria-label="Projects">
     <ol class="toc">
-      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#k1">Booster K1 push recovery</a></li>
+      <li><a href="#glasses">Embedded AI Smart Glasses</a></li>
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
       <li><a href="#kernel">RISC-V operating system kernel</a></li>
@@ -58,6 +58,17 @@
       <li><a href="#skills">Technical skills</a></li>
     </ol>
   </nav>
+
+  <section class="proj" id="k1">
+    <h2>Booster K1 Push Recovery</h2>
+    <p class="proj-meta">PPO · MuJoCo/mjlab · Slurm · NCSA Delta</p>
+    <p>I built a survival-gated push curriculum and used Weights &amp; Biases to track PPO training jobs on NCSA Delta.
+      At 15–40 N·s, the curriculum plus domain randomization reached 93% simulated recovery versus 86% for
+      push-only training in the matched benchmark. The physical K1 held about 18 hand pushes with zero falls
+      in the recorded session.</p>
+    <p><a href="/k1.html">Read the K1 case study</a> · <a href="/k1.html#dr-results">See the matched benchmark</a> ·
+      <a href="/k1.html#hardware">Watch hardware tests</a></p>
+  </section>
 
   <section class="proj" id="glasses">
     <h2>Embedded AI Smart Glasses | Custom Hardware, Firmware &amp; Computer Vision</h2>
@@ -70,7 +81,6 @@
         aria-label="Final narrated smart glasses demonstration" width="1920" height="1080">
         <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
         <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
-        <a href="/media/smart-glasses-demo.mp4">Watch the Smart Glasses demo</a>
       </video>
       <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Watch the Smart Glasses demo</a></figcaption>
     </figure>
@@ -100,17 +110,6 @@
       Wi-Fi carries image data to the recognition software.</p>
   </section>
 
-  <section class="proj" id="k1">
-    <h2>Booster K1 Push Recovery</h2>
-    <p class="proj-meta">PPO · MuJoCo/mjlab · Slurm · NCSA Delta</p>
-    <p>I built a survival-gated push curriculum and used Weights &amp; Biases to track PPO training jobs on NCSA Delta.
-      At 15–40 N·s, the curriculum plus domain randomization reached 93% simulated recovery versus 86% for
-      push-only training in the matched benchmark. The physical K1 held about 18 hand pushes with zero falls
-      in the recorded session.</p>
-    <p><a href="/k1.html">Read the K1 case study</a> · <a href="/k1.html#dr-results">See the matched benchmark</a> ·
-      <a href="/k1.html#hardware">Watch hardware tests</a></p>
-  </section>
-
   <!-- CRS -->
   <section class="proj" id="crs">
     <h2>Real-Time Task-Space Impedance Control, CRS Arm <span class="tag done">hardware</span></h2>
@@ -132,9 +131,8 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
       <figure class="vids" style="display:block">
         <video class="wide" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following">
           <source src="/media/crs-arm.mp4" type="video/mp4">
-          <a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a>
         </video>
-        <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force.</figcaption>
+        <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force. · <a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a></figcaption>
       </figure>
     </div>
     <h3>Engineering details</h3>
@@ -181,9 +179,8 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
       <figure>
         <video class="wide" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen">
           <source src="/media/ur3.mp4" type="video/mp4">
-          <a href="/media/ur3.mp4">Watch the UR3 contour drawing</a>
         </video>
-        <figcaption>UR3 drawing on hardware.</figcaption></figure>
+        <figcaption>UR3 drawing on hardware. · <a href="/media/ur3.mp4">Watch the UR3 contour drawing</a></figcaption></figure>
     </div>
     <p><a class="btn" href="https://github.com/HridikH/ur3-image-drawing">Source code</a>
       <span class="small muted">The repository README lists the known limitations as they ran on hardware.</span></p>
@@ -242,9 +239,8 @@ Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
         <figure class="vids" style="display:block">
           <video class="wide" id="gem-demo" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track">
             <source src="/media/gem-ev4.mp4" type="video/mp4">
-            <a href="/media/gem-ev4.mp4">Watch the Polaris GEM lane-keeping run</a>
           </video>
-          <figcaption>Lane keeping on the vehicle from the front camera.</figcaption>
+          <figcaption>Lane keeping on the vehicle from the front camera. · <a href="/media/gem-ev4.mp4">Watch the Polaris GEM lane-keeping run</a></figcaption>
         </figure>
       </div>
     </div>
@@ -262,7 +258,6 @@ Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
       <video controls muted playsinline preload="none" poster="/media/fpga-aim-trainer-poster.jpg"
              width="480" height="680" aria-label="Physical FPGA aim trainer responding to mouse input">
         <source src="/media/fpga-aim-trainer.mp4" type="video/mp4">
-        <a href="/media/fpga-aim-trainer.mp4">Watch the FPGA aim trainer demo</a>
       </video>
       <figcaption>Mouse input and live target rendering on the FPGA. <a href="/media/fpga-aim-trainer.mp4">Open the gameplay clip</a></figcaption>
     </figure>
@@ -286,9 +281,8 @@ switch (A_s, B_s, K_s, L_s) by pendulum angle</pre>
       <figure class="vids" style="display:block">
         <video class="wide" poster="/media/pendulum-poster.jpg" controls muted playsinline preload="none" aria-label="Inverted pendulum rig balancing">
           <source src="/media/pendulum.mp4" type="video/mp4">
-          <a href="/media/pendulum.mp4">Watch the pendulum balance test</a>
         </video>
-        <figcaption>The lab rig balancing under state feedback.</figcaption>
+        <figcaption>The lab rig balancing under state feedback. · <a href="/media/pendulum.mp4">Watch the pendulum balance test</a></figcaption>
       </figure>
     </div>
     <h3>Cart-pole control simulator</h3>
