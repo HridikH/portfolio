@@ -92,7 +92,7 @@
       {Software Associates}{May 2026 -- Aug. 2026}
       {AI Software Engineering Intern}{Remote}
       \resumeItemListStart
-        \resumeItem{Built an algorithmic trading system in Python from scratch, combining five technical indicators (RSI, MACD, Bollinger Bands, moving averages, ATR) into a weighted signal engine that issued automated buy, sell, and hold decisions}
+        \resumeItem{Built a Python trading engine that combined five technical indicators into a weighted buy, sell, and hold signal}
         \resumeItem{Integrated the Interactive Brokers API for live market data and order execution with automated stop-loss, take-profit, and trailing-stop logic, and shipped a Flask dashboard streaming live signals, open positions, and P\&L}
       \resumeItemListEnd
     \resumeSubheading
@@ -100,7 +100,7 @@
       {Course Assistant, ECE 385: Digital Systems Laboratory}{Urbana, IL}
       \resumeItemListStart
         \resumeItem{Lead lab sections for 60+ students on SystemVerilog, FPGA timing closure, and hardware-software co-design}
-        \resumeItem{Debug failures across the stack, from simulation waveforms to on-board behavior, isolating whether a fault lives in the RTL, the constraints, or the hardware}
+        \resumeItem{Isolate RTL, timing-constraint, and board-level faults using simulation waveforms and hardware tests}
       \resumeItemListEnd
     \resumeSubheading
       {HealthArk Insights}{May 2025 -- Aug. 2025}
@@ -118,11 +118,17 @@
       {\textbf{Humanoid Push Recovery, Booster K1} $|$ \emph{Python, PPO, mjlab, MuJoCo, Slurm}}{Fall 2026}
       \resumeItemListStart
         \resumeItem{Reached 93\% simulated recovery versus 86\% for push-only training at 15--40 N$\cdot$s using an adaptive push curriculum and domain randomization}
-        \resumeItem{Deployed the policy sim-to-real on K1 hardware at 50 Hz: zero falls across 4 gantry runs and about 18 hand pushes, peak tilt 32 degrees against the deployment stop at about 60 degrees, with the K1's built-in fall safeguard never engaging}
+        \resumeItem{Deployed at 50 Hz on physical K1 hardware: zero falls in about 18 hand pushes across four gantry runs, with a peak tilt of 32 degrees}
         \resumeItem{Trained a PPO walking policy for a 19.7 kg humanoid across 4,096 parallel simulations on NCSA Delta, modeling pushes as ramping torso impulses}
       \resumeItemListEnd
     \resumeProjectHeading
-      {\textbf{Self-Driving Stack, Polaris GEM} $|$ \emph{C++, Python, ROS 2, Gazebo}}{Fall 2026}
+      {\textbf{Smart Glasses for Electronics Component Recognition} $|$ \emph{ECE 445, ESP32-S3, C}}{Fall 2026}
+      \resumeItemListStart
+        \resumeItem{Brought up camera hardware and developed ESP32-S3 firmware for a UART camera bypass with JPEG length and CRC validation}
+        \resumeItem{Passed 20 of 20 UART transactions in each of two emulator stress runs; demonstrated wireless part lookup, pinouts, and datasheets with the team}
+      \resumeItemListEnd
+    \resumeProjectHeading
+      {\textbf{Self-Driving Stack, Polaris GEM} $|$ \emph{C++, Python, ROS 2, Gazebo}}{Oct. 2026 -- Present}
       \resumeItemListStart
         \resumeItem{Owned dynamics, controls, and testing on a four-person team building a ROS 2 autonomy stack for a full-scale EV: lane following, stops for signs, pedestrians, and obstacles, and auto-resume}
         \resumeItem{Wrote the control layer: Pure Pursuit with a Stanley baseline, curvature-based speed planning, a speed PID, and actuator limits; tested camera-based lane keeping on the vehicle}

@@ -31,7 +31,7 @@ export const recordSections: RecordSectionData[] = [
             meta: 'May 2026 · August 2026 · Remote',
             lines: [
               'Built a local-first voice assistant on embedded Linux and Apple Silicon: Whisper STT, LLM routing through Ollama with cloud fallback, Coqui TTS, a FastAPI service layer, and an Electron client. Ran MLX LoRA fine-tuning to adapt the local model’s response behavior.',
-              'Diagnosed and fixed audio-pipeline timing failures, device interface faults, and I2C/UART peripheral errors that were dropping utterances mid-stream, taking capture from intermittent to reliable end to end.',
+              'Diagnosed audio-pipeline timing issues and peripheral faults in the voice assistant.',
               'Built a production Python and Flask algorithmic trading system from scratch on the Interactive Brokers REST API: a five-indicator weighted signal engine (RSI, MACD, Bollinger Bands, moving averages, ATR), automated stop-loss, take-profit and trailing-stop risk logic, and a live position and P&L dashboard.',
             ],
           },
@@ -49,8 +49,8 @@ export const recordSections: RecordSectionData[] = [
     ],
   },
   {
-    hud: 'RECORD / TEACH+RESEARCH',
-    title: 'Teaching & research',
+    hud: 'RECORD / TEACHING',
+    title: 'Teaching',
     groups: [
       {
         heading: 'Course assistant',
@@ -73,27 +73,6 @@ export const recordSections: RecordSectionData[] = [
           },
         ],
       },
-      {
-        heading: 'Research',
-        entries: [
-          {
-            role: 'Project Lead, Brainwaves Team',
-            org: 'NeuroTechX UIUC',
-            meta: 'ongoing',
-            lines: [
-              'Leads the Brainwaves project team, overseeing the club podcast and social output. EEG signal-processing and neural-network research through the club.',
-            ],
-          },
-          {
-            role: 'Independent EEG Research',
-            org: 'Self-directed',
-            meta: 'ongoing',
-            lines: [
-              '8-channel, 2-layer EEG acquisition board in KiCad. Op-amp analog front end with low-pass filtering for microvolt-level biopotentials; schematic capture through PCB layout for signal integrity across all eight channels. Separate from the club work.',
-            ],
-          },
-        ],
-      },
     ],
   },
   {
@@ -103,6 +82,14 @@ export const recordSections: RecordSectionData[] = [
       {
         heading: 'Projects & organizations',
         entries: [
+          {
+            role: 'Project Lead, Brainwaves Team',
+            org: 'NeuroTechX UIUC',
+            meta: 'ongoing',
+            lines: [
+              'Leads the Brainwaves team and oversees podcast production and social media for the club.',
+            ],
+          },
           {
             role: 'Project Lead, StethoSpy',
             org: 'I-MADE UIUC',

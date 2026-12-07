@@ -142,7 +142,7 @@ const projects: Station[] = [
     // Private ECE 391 coursework: not published, to respect course academic-integrity policy.
     link: undefined,
     linkNote: 'Code available on request',
-    media: { type: 'image', src: `${BASE}media/kernel-terminal.svg`, alt: 'Ulta-Pulta OS terminal illustration showing boot messages and the date command' },
+    media: { type: 'image', src: `${BASE}media/kernel-terminal.svg`, alt: 'RISC-V kernel terminal illustration showing boot messages and the date command' },
     bodyY: 0.42,
   },
   {
