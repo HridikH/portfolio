@@ -9,6 +9,20 @@
   <link rel="canonical" href="https://hridikhingorani.com/projects.html" />
   <meta name="description" content="Embedded engineering case studies by Hridik Hingorani covering ESP32 camera bring-up, RISC-V drivers, FPGA graphics, robotics, and Polaris GEM autonomy." />
   <link rel="stylesheet" href="/src/pages/case.css" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hridikhingorani.com/projects.html">
+  <meta property="og:title" content="Engineering Notes | Hridik Hingorani">
+  <meta property="og:description" content="Implementation notes and test results from embedded systems, robotics, and autonomy projects.">
+  <meta property="og:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
+  <meta property="og:image:alt" content="Hridik Hingorani’s engineering portfolio with a Unitree G1 render">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Engineering Notes | Hridik Hingorani">
+  <meta name="twitter:description" content="Implementation notes and test results from embedded systems, robotics, and autonomy projects.">
+  <meta name="twitter:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
+  <meta name="twitter:image:alt" content="Hridik Hingorani’s engineering portfolio with a Unitree G1 render">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -56,9 +70,9 @@
         aria-label="Final narrated smart glasses demonstration" width="1920" height="1080">
         <source src="/media/smart-glasses-demo.mp4" type="video/mp4">
         <track kind="captions" src="/media/smart-glasses-en.vtt" srclang="en" label="English">
-        <a href="/media/smart-glasses-demo.mp4">Open the MP4 demo</a>
+        <a href="/media/smart-glasses-demo.mp4">Watch the Smart Glasses demo</a>
       </video>
-      <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Open MP4</a></figcaption>
+      <figcaption>Final 57-second prototype demo with narration. <a href="/media/smart-glasses-demo.mp4">Watch the Smart Glasses demo</a></figcaption>
     </figure>
     <div class="two">
       <div>
@@ -82,7 +96,7 @@
     <p>The controller firmware uses a physical button and LED-based state indicators. The UART camera path
       validates JPEG length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions.
       Python camera emulation and fault-injection scripts exercise corrupted payloads, invalid or oversized lengths,
-      and communication failures. The final presentation reports <a href="/glasses.html#validation">20 of 20 UART stress-test captures passed</a> using a known JPEG from an emulated camera. The harness records transaction latency and controller heap.
+      and communication failures. The final presentation reports <a href="/glasses.html#validation">20 of 20 UART stress-test captures passed</a> using a known JPEG from an emulated camera. The two recorded stress runs each passed 20 of 20 transactions, with observed transport times of 1.21–3.65 s.
       Wi-Fi carries image data to the recognition software.</p>
   </section>
 
@@ -116,7 +130,10 @@ F      = Kp (x_d − x) + Kd (ẋ_d − ẋ)       Kp, Kd diagonal, set per wayp
           selective compliance: the arm yields where contact is expected and holds position elsewhere.</p>
       </div>
       <figure class="vids" style="display:block">
-        <video class="wide" src="/media/crs-arm.mp4" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following"><a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a></video>
+        <video class="wide" poster="/media/crs-arm-poster.jpg" controls muted playsinline preload="none" aria-label="CRS arm performing compliant peg insertion and contour following">
+          <source src="/media/crs-arm.mp4" type="video/mp4">
+          <a href="/media/crs-arm.mp4">Watch the CRS arm demonstration</a>
+        </video>
         <figcaption>On the arm: peg insertion and contour following. A scale on the fixture is used to check contact force.</figcaption>
       </figure>
     </div>
@@ -161,7 +178,11 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
       </div>
     </div>
     <div class="vids">
-      <figure><video class="wide" src="/media/ur3.mp4" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen"><a href="/media/ur3.mp4">Watch the UR3 contour drawing</a></video>
+      <figure>
+        <video class="wide" poster="/media/ur3-poster.jpg" controls muted playsinline preload="none" aria-label="UR3 drawing an image with a pen">
+          <source src="/media/ur3.mp4" type="video/mp4">
+          <a href="/media/ur3.mp4">Watch the UR3 contour drawing</a>
+        </video>
         <figcaption>UR3 drawing on hardware.</figcaption></figure>
     </div>
     <p><a class="btn" href="https://github.com/HridikH/ur3-image-drawing">Source code</a>
@@ -219,7 +240,10 @@ Stanley (front axle, cross-track e, heading error ψ_e):
 Speed: u = Kp e_v + Ki ∫e_v + Kd ė_v  → throttle / brake
 Limits: |δ| ≤ δ_max, |δ̇| ≤ δ̇_max, |a| ≤ a_max</pre>
         <figure class="vids" style="display:block">
-          <video class="wide" id="gem-demo" src="/media/gem-ev4.mp4" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track"><a href="/media/gem-ev4.mp4">Watch the Polaris GEM lane-keeping run</a></video>
+          <video class="wide" id="gem-demo" poster="/media/gem-ev4-poster.jpg" controls muted playsinline preload="none" aria-label="Polaris GEM lane keeping on the test track">
+            <source src="/media/gem-ev4.mp4" type="video/mp4">
+            <a href="/media/gem-ev4.mp4">Watch the Polaris GEM lane-keeping run</a>
+          </video>
           <figcaption>Lane keeping on the vehicle from the front camera.</figcaption>
         </figure>
       </div>
@@ -260,7 +284,10 @@ x̂̇ = A_s x̂ + B_s u + L_s (y − C x̂),   observer poles faster
 switch (A_s, B_s, K_s, L_s) by pendulum angle</pre>
       </div>
       <figure class="vids" style="display:block">
-        <video class="wide" src="/media/pendulum.mp4" poster="/media/pendulum-poster.jpg" controls muted playsinline preload="none" aria-label="Inverted pendulum rig balancing"><a href="/media/pendulum.mp4">Watch the pendulum balance test</a></video>
+        <video class="wide" poster="/media/pendulum-poster.jpg" controls muted playsinline preload="none" aria-label="Inverted pendulum rig balancing">
+          <source src="/media/pendulum.mp4" type="video/mp4">
+          <a href="/media/pendulum.mp4">Watch the pendulum balance test</a>
+        </video>
         <figcaption>The lab rig balancing under state feedback.</figcaption>
       </figure>
     </div>
