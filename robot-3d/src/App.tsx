@@ -10,7 +10,7 @@ import Effects from './three/Effects';
 import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
 import type { PaletteMode } from './three/materials';
-import { stations, links, offClock, contact, k1Highlights, Region } from './data/stations';
+import { stations, links, offClock, contact, Region } from './data/stations';
 import { recordSections, phone, RecordSectionData } from './data/resume';
 
 type ScrollStation = (typeof stations)[number];
@@ -107,9 +107,7 @@ function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
   const badge = s.phase === 'in-progress' ? 'In progress' : s.phase === 'planned' ? 'Planned' : null;
   return (
     <div className={`card ${s.side} ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
-      <div className="card-index" aria-hidden="true">{s.no.replace('PRJ-', '')}</div>
       <div className="card-hud">
-        <span className="card-no">{s.no}</span>
         <span className="card-region">{s.hud}</span>
         {badge && (
           <span className="card-status" role="status">
@@ -117,8 +115,8 @@ function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
           </span>
         )}
       </div>
-      <h2>{s.title}</h2>
-      <div className="card-anatomy">{s.anatomy}</div>
+      <h2>{s.caseStudy ? <a href={s.caseStudy}>{s.title}</a> : s.title}</h2>
+      {s.metric && <p className="card-metric">{s.metric}</p>}
       <p>{s.blurb}</p>
       {s.progress && (
         <div className="card-progress">
@@ -126,7 +124,6 @@ function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
           {s.progress}
         </div>
       )}
-      {s.metric && <div className="card-metric">{s.metric}</div>}
       {s.media?.type === 'video' && (
         <video
           src={s.media.src}
@@ -287,7 +284,7 @@ export default function App() {
       <header className="hud">
         <div className="hud-name">HRIDIK HINGORANI</div>
         <div className="hud-status">
-          {activeStation ? `${activeStation.no} · ${activeStation.hud}` : 'DIAGNOSTIC MODE'}
+          {activeStation ? activeStation.hud : ''}
         </div>
         <nav className="hud-actions" aria-label="Site">
           <a href="/k1.html">K1 case study</a>
@@ -303,50 +300,21 @@ export default function App() {
       <main className="scroll-col" id="main">
         <section className="panel hero">
           <div className="hero-copy">
-            <p className="hero-kicker">Robotics · Reinforcement Learning · Control Systems</p>
+            <p className="hero-kicker">Computer Engineering · University of Illinois Urbana-Champaign</p>
             <h1>Hridik Hingorani</h1>
-            <p className="hero-role">
-              Computer Engineering at UIUC, Mathematics minor, graduating May 2027. I train humanoid
-              policies in simulation, run them on real robots, and write the feedback controllers underneath.
-            </p>
-            <div className="hero-feature">
-              <a className="hero-feature-title" href="/k1.html">
-                Featured: sim-to-real push recovery on the Booster K1 humanoid →
-              </a>
-              <ul className="hero-stats" aria-label="Research highlights">
-                {k1Highlights.map((h) => (
-                  <li key={h.value}>
-                    <span className="hs-k">{h.label}</span>
-                    <span className="hs-v">{h.value}</span>
-                    <span className="hs-c">{h.caption}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="hero-links">
-                <a href="/k1.html#hardware">Hardware video</a>
-                <a href="https://github.com/HridikH/k1-push-recovery" target="_blank" rel="noopener noreferrer">Code ↗</a>
-                <a href="/projects.html">Engineering notes</a>
-                <a href="/projects.html#skills">Skills</a>
-                <a href={links.resume} target="_blank" rel="noopener noreferrer">Resume ↓</a>
-                <a href={`mailto:${links.email}`}>Contact</a>
-              </div>
-            </div>
-            <p className="hero-sub">
-              Projects are mapped to the robot from head to toe. Scroll to explore.
-            </p>
-            <p className="hero-note">
-              {staticView
-                ? 'Static view: the interactive robot could not load. Projects are mapped head to toe below.'
-                : 'The render is a Unitree G1 model, used here for visualization.'}
-            </p>
-            <div className="scroll-cue">▼</div>
+            <p className="hero-role">I bring up custom boards, write firmware, and test control software on robots and vehicles.</p>
+            <nav className="hero-links" aria-label="Portfolio sections">
+              <a href="#glasses">Selected work ↓</a>
+              <a href="/projects.html">Engineering notes</a>
+              <a href="/projects.html#skills">Skills</a>
+            </nav>
           </div>
         </section>
 
         {stations.map((s, i) => (
           <section className="panel" id={s.id} key={s.id}>
-            {i === 0 && <span id="projects" />}
-            {s.id === 'glasses' && <span id="highlights" />}
+            {i === 0 && <span className="project-anchor" id="projects" />}
+            {s.id === 'glasses' && <span className="project-anchor" id="highlights" />}
             <StationCard s={s} active={section === i + 1} />
           </section>
         ))}

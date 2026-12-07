@@ -59,7 +59,7 @@ const projects: Station[] = [
     featuredRank: 1,
     blurb:
       'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
-    metric: '20/20 UART stress-test captures passed',
+    metric: '20 of 20 UART captures passed with an emulated camera',
     tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
     caseStudy: '/glasses.html',
     demo: '/glasses.html#demo',
@@ -76,7 +76,7 @@ const projects: Station[] = [
     title: 'Humanoid Push Recovery, Booster K1',
     // Matched normal-physics comparison at 15–40 N·s (k1.html#dr-results).
     // Hardware: ROS 2 bags deploy3_*; ~18 hand pushes (impulse not measured), 0 falls, peak tilt 32.4°.
-    metric: '93% vs 86% simulated recovery · 0 falls in ~18 physical hand pushes',
+    metric: '93% simulated recovery vs. 86% push-only baseline · 0 falls in about 18 hardware pushes',
     phase: 'completed',
     featuredRank: 1,
     blurb:
@@ -267,10 +267,10 @@ const projects: Station[] = [
   },
 ];
 
-// Preserve the December 4 camera route while using the updated project copy.
+// Lead with the projects that have the strongest hardware and validation evidence.
 const scrollOrder = [
-  'humanoidrl', 'crs', 'ur3', 'kernel', 'autonomy', 'flexhand',
-  'glasses', 'jupiter', 'fpga', 'pendulum', 'cartpole', 'motionplanning',
+  'glasses', 'humanoidrl', 'crs', 'kernel', 'autonomy', 'fpga',
+  'ur3', 'pendulum', 'jupiter', 'cartpole', 'motionplanning', 'flexhand',
 ];
 
 export const stations = scrollOrder.map((id, index) => {

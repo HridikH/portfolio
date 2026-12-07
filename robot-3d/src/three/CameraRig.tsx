@@ -18,40 +18,21 @@ export type Keyframe = {
 // Section list: hero, 8 stations, off-clock, contact.
 // Camera order down the body: head+torso -> hands -> legs -> pull back out.
 export function buildKeyframes(): Keyframe[] {
-  const y = (bodyY: number) => ROBOT_HEIGHT * (1 - bodyY);
   const frames: Keyframe[] = [];
 
   // hero: full body, three-quarter (keeps the chest logo off the focal point)
   frames.push({ targetY: 0.78, dist: 3.1, azimuth: 0.38, height: 0.25 });
 
-  for (const s of stations) {
-    const side = s.side === 'left' ? 1 : -1; // camera favors the free side
-    switch (s.region) {
-      case 'brain':
-        frames.push({ targetY: y(s.bodyY), dist: 0.55, azimuth: side * 0.5, height: 0.1 });
-        break;
-      case 'eyes':
-        frames.push({ targetY: y(s.bodyY), dist: 0.45, azimuth: side * 0.25, height: 0.02 });
-        break;
-      case 'face':
-        frames.push({ targetY: y(s.bodyY), dist: 0.5, azimuth: side * 0.55, height: 0.0 });
-        break;
-      case 'jaw':
-        frames.push({ targetY: y(s.bodyY), dist: 0.55, azimuth: side * 0.35, height: -0.06 });
-        break;
-      case 'spine':
-        frames.push({ targetY: y(s.bodyY), dist: 0.85, azimuth: side * 0.9, height: 0.05 });
-        break;
-      case 'arms': // the hands beat: frame forearms + fingers
-        frames.push({ targetY: 0.62, dist: 0.55, azimuth: side * 0.75, height: -0.05 });
-        break;
-      case 'core':
-        frames.push({ targetY: 0.76, dist: 1.8, azimuth: side * 0.5, height: 0.1 });
-        break;
-      case 'legs':
-        frames.push({ targetY: y(s.bodyY), dist: 1.05, azimuth: side * 0.6, height: 0.12 });
-        break;
-    }
+  for (const [index, station] of stations.entries()) {
+    const progress = index / Math.max(stations.length - 1, 1);
+    const side = station.side === 'left' ? 1 : -1;
+    // Camera travel follows page order independently of each project's technical category.
+    frames.push({
+      targetY: THREE.MathUtils.lerp(1.12, 0.22, progress),
+      dist: 1.35 + 0.55 * Math.sin(progress * Math.PI),
+      azimuth: side * 0.36,
+      height: 0.12,
+    });
   }
 
   // record sections (experience / teaching+research / leadership+education):
