@@ -33,6 +33,7 @@
     <a class="name" href="/">HRIDIK HINGORANI</a>
     <nav aria-label="Site">
       <a href="/k1.html">K1 case study</a>
+      <a href="/anyskin.html">Tactile gripper</a>
       <a href="/geoaudit.html">GeoAudit</a>
       <a href="/projects.html" aria-current="page">Engineering notes</a>
       <a href="/media/Hridik_Hingorani_Resume.pdf">Resume</a>
@@ -55,6 +56,7 @@
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
       <li><a href="#kernel">RISC-V operating system kernel</a></li>
+      <li><a href="#anyskin">AnySkin–UMI tactile gripper (in development)</a></li>
       <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
       <li><a href="#fpga">FPGA graphics and aim trainer</a></li>
       <li><a href="#balance">Underactuated balance control</a></li>
@@ -205,9 +207,22 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
   </section>
 
   <!-- GEM -->
+  <section class="proj" id="anyskin">
+    <h2>AnySkin–UMI Tactile Gripper <span class="tag prog">in development</span></h2>
+    <p class="proj-meta">ESP32-S3 · MLX90393 · I2C · PCB design · Python · two-person team with Stuti Bhatia · Spring 2027</p>
+    <p>A handheld UMI-style parallel-jaw gripper with replaceable AnySkin magnetic tactile fingertips. It is meant to
+      record synchronized touch and camera data from human grasp demonstrations, then use that data for autonomous slip
+      recovery. I lead electronics, firmware and controls. Stuti Bhatia leads mechanical design and fabrication.</p>
+    <div class="note"><strong>Proposed, not verified.</strong> The plan calls for dual five-magnetometer PCBs
+      (30 magnetic channels), an ESP32-S3 that isolates the two boards' identical I2C address sets, 100 Hz complete
+      tactile frames and 30 fps video. None of these has been measured yet. So far the project definition, architecture
+      and experiment plan are written.</div>
+    <p><a href="/anyskin.html">Read the case study</a> · <a href="/anyskin.html#status">Proposed specifications vs verified results</a></p>
+  </section>
+
   <section class="proj" id="gem">
-    <h2>Autonomous Driving Stack, Polaris GEM <span class="tag prog">in progress</span></h2>
-    <p class="proj-meta">Python · C++ · ROS 2 · OpenCV · four-person team, ECE 484 · Oct 2026 to present</p>
+    <h2>Autonomous Driving Stack, Polaris GEM <span class="tag done">completed</span></h2>
+    <p class="proj-meta">Python · C++ · ROS 2 · OpenCV · four-person team, ECE 484 · Oct to Dec 2026</p>
     <p>A ROS 2 autonomy stack for a full-scale Ackermann-steered electric vehicle: follow the lane along a recorded route,
       stop for signs, pedestrians and obstacles, resume, and stop at the goal. I own dynamics, controls and testing.</p>
     <div class="note"><strong>Validation scope.</strong>
