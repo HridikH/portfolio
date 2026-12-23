@@ -248,6 +248,23 @@ const projects: Station[] = [
     bodyY: 0.9,
   },
   {
+    id: 'geoaudit',
+    metric: 'Sealed held-out test: precision 0.73 · recall 0.50 · FPR 0.04',
+    no: 'PRJ-13',
+    region: 'brain',
+    hud: 'GEO / INTEGRITY',
+    anatomy: 'Spatial reasoning',
+    title: 'GeoAudit: Geospatial Integrity & Reverse Geocoding',
+    phase: 'completed',
+    featuredRank: 7,
+    blurb:
+      'Independent research, not affiliated with Apple. A black-box investigation of Apple MapKit reverse geocoding across 1,015 points in five metropolitan regions. Distant landmark records (up to 10.5 km away) passed their neighbourhood and city labels to query points, and the defect replicated on a sealed held-out set. Built a Swift reproduction, an OSM-based reference correction (2.9 ms median, cached), regression tests, and a boundary-aware remediation proposal. Developed with AI assistance.',
+    tags: ['Swift', 'MapKit', 'Python', 'GIS', 'Computational Geometry', 'Evaluation'],
+    caseStudy: '/geoaudit.html',
+    linkNote: 'Reproduction and report available on request',
+    bodyY: 0.08,
+  },
+  {
     id: 'motionplanning',
     metric: 'A* 6 to 11% shorter · under 20 ms',
     no: 'PRJ-12',
@@ -272,7 +289,7 @@ export const stations = featuredIds.map((id, index) => ({
   ...projects.find((project) => project.id === id)!,
   side: cardSide(index),
 }));
-const archiveIds = ['fpga', 'pendulum', 'jupiter', 'motionplanning', 'cartpole', 'flexhand'];
+const archiveIds = ['geoaudit', 'fpga', 'pendulum', 'jupiter', 'motionplanning', 'cartpole', 'flexhand'];
 export const archive = archiveIds.map((id) => ({
   ...projects.find((project) => project.id === id)!,
   side: 'right' as const,

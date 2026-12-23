@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAudit: Geospatial Integrity &amp; Reverse Geocoding | Hridik Hingorani</title>
+  <link rel="canonical" href="https://hridikhingorani.com/geoaudit.html" />
+  <meta name="description" content="Independent black-box investigation of a reproducible Apple MapKit reverse-geocoding inconsistency: 1,015 sampled points, five regions, a sealed held-out evaluation, a reference correction layer and a boundary-aware remediation proposal." />
+  <link rel="stylesheet" href="/src/pages/case.css" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://hridikhingorani.com/geoaudit.html">
+  <meta property="og:title" content="GeoAudit: Geospatial Integrity &amp; Reverse Geocoding | Hridik Hingorani">
+  <meta property="og:description" content="Independent investigation of reproducible geographic classification inconsistencies in Apple MapKit, with a sealed held-out evaluation and honest limits.">
+  <meta property="og:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
+  <meta property="og:image:alt" content="Hridik Hingorani portfolio preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GeoAudit: Geospatial Integrity &amp; Reverse Geocoding">
+  <meta name="twitter:description" content="Independent investigation of reproducible geographic classification inconsistencies in Apple MapKit.">
+  <meta name="twitter:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","headline":"GeoAudit: Geospatial Integrity & Reverse Geocoding",
+   "description":"Independent investigation of reproducible geographic classification inconsistencies in Apple MapKit.",
+   "author":{"@type":"Person","name":"Hridik Hingorani","url":"https://hridikhingorani.com"},
+   "datePublished":"2026-12-23","url":"https://hridikhingorani.com/geoaudit.html",
+   "keywords":"reverse geocoding, MapKit, GIS, computational geometry, evaluation, Swift, Python"}
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="name" href="/">HRIDIK HINGORANI</a>
+    <nav aria-label="Site">
+      <a href="/k1.html">K1 case study</a>
+      <a href="/geoaudit.html" aria-current="page">GeoAudit</a>
+      <a href="/projects.html">Engineering notes</a>
+      <a href="/media/Hridik_Hingorani_Resume.pdf">Resume</a>
+      <a href="https://github.com/HridikH">GitHub</a>
+      <a href="https://www.linkedin.com/in/HridikH">LinkedIn</a>
+      <a href="mailto:hridikh2@illinois.edu">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="case-study">
+  <p class="kicker">Case study · independent research · December 2026</p>
+  <h1>GeoAudit: Geospatial Integrity &amp; Reverse Geocoding</h1>
+  <p class="lede">
+    An independent investigation of reproducible geographic classification inconsistencies in Apple MapKit. I tested
+    Apple's public reverse-geocoding APIs as a black box, checked their output against OpenStreetMap, and evaluated a
+    reference correction on a sealed held-out dataset.
+  </p>
+
+  <div class="note">
+    <strong>Independent work, not affiliated with Apple.</strong> I used only public, documented APIs. Apple has not
+    reviewed, confirmed, endorsed or deployed anything described here. Where this page describes how Apple's system
+    behaves internally, that is <em>inferred</em> from outputs and labelled as such.
+  </div>
+
+  <section class="summary" aria-label="Summary">
+    <figure>
+      <img src="/figures/geoaudit-snap-map.svg" width="520" height="620"
+           alt="Map of north-east Mumbai: three test points in T Ward, S Ward and Mira-Bhayandar joined by dashed lines to one landmark record 3.2 to 10.5 km away">
+      <figcaption>Three public test coordinates all receive the address of one landmark record 3.2–10.5 km away. Boundaries © OpenStreetMap contributors (ODbL).</figcaption>
+    </figure>
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="k">Sampling</div><div class="v">1,015 points</div>
+          <div class="c">415 in a development sample plus 600 held out (300 validation, 300 sealed test).</div></div>
+        <div class="stat"><div class="k">Coverage</div><div class="v">5 metropolitan regions</div>
+          <div class="c">Mumbai, Delhi, Bengaluru, Nairobi, Los Angeles.</div></div>
+        <div class="stat"><div class="k">Observed defect</div><div class="v">Up to 10.5 km</div>
+          <div class="c">distance between a query point and the landmark record whose address it received.</div></div>
+        <div class="stat"><div class="k">Correction latency</div><div class="v">2.9 ms median</div>
+          <div class="c">reference layer, cached inputs, compute only (p95 4.5 ms).</div></div>
+        <div class="stat"><div class="k">Tests</div><div class="v">26 offline tests pass</div>
+          <div class="c">The suite has 32 tests. The other 6 call Apple's live APIs and are skipped offline.</div></div>
+      </div>
+      <div class="links">
+        <a class="btn" href="#heldout">Held-out results</a>
+        <a class="btn" href="#remediation">Remediation</a>
+        <a class="btn" href="#limits">Limitations</a>
+      </div>
+    </div>
+  </section>
+
+  <nav aria-label="Contents">
+    <ol class="toc">
+      <li><a href="#problem">Problem and motivation</a></li>
+      <li><a href="#blackbox">Black-box investigation</a></li>
+      <li><a href="#sampling">Sampling and cross-provider validation</a></li>
+      <li><a href="#discovery">The failure mode</a></li>
+      <li><a href="#heldout">Held-out evaluation</a></li>
+      <li><a href="#remediation">Correction layer and remediation</a></li>
+      <li><a href="#repro">Regression testing and reproducibility</a></li>
+      <li><a href="#limits">Limitations and next steps</a></li>
+      <li><a href="#status">Status and disclosure</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="problem">1. Problem and motivation</h2>
+  <p>On my iPhone, the Weather app's location title named a neighbourhood several kilometres from where the phone
+    actually was, while Apple Maps showed the right one. I wanted to know whether the mislabel came from Apple's
+    public geocoding layer, and whether it could be measured rather than just anecdotal.</p>
+  <p>The Weather symptom itself is still <strong>unresolved</strong>. Public APIs labelled that area correctly at every
+    coordinate precision, offset and locale I tried. While looking, though, I found a separate defect that does reproduce.</p>
+
+  <h2 id="blackbox">2. Black-box investigation of public APIs</h2>
+  <p>I wrote a small Swift command-line tool that calls <code>MKReverseGeocodingRequest</code> (and the older
+    <code>CLGeocoder</code>, for comparison). For each coordinate it records every public field: the returned item,
+    its location, its structured address and its locale. Requests are spaced 2.5 s apart and back off when throttled.
+    No private endpoints, no system modifications, and raw responses are never redistributed.</p>
+  <p>The key derived quantity is the <strong>snap distance</strong>: how far the returned item is from the query point.
+    In dense areas the median was tens of metres. In sparse areas it reached kilometres.</p>
+
+  <h2 id="sampling">3. Geographic sampling and cross-provider validation</h2>
+  <ul>
+    <li><strong>Development sample (415 points):</strong> grids, a forest transect and rings around a public locality
+      node, at several coordinate precisions and in five locales.</li>
+    <li><strong>Held-out sample (600 points):</strong> seeded random points in five regions, each containing national parks
+      or forests, municipal boundaries and large landmarks. They were split into validation and a test set that was
+      locked by file hash before I looked at it.</li>
+    <li><strong>Independent reference:</strong> OpenStreetMap administrative polygons (ward and municipality containment),
+      plus Nominatim for place-name locations. Nominatim was rate-limited to 1 request/s and every response was cached.</li>
+  </ul>
+
+  <h2 id="discovery">4. The failure mode: landmark-associated misclassification</h2>
+  <p><strong>Observed:</strong> when no address-level feature is near a coordinate, the result can be a distant landmark
+    <em>together with that landmark's stored neighbourhood, city and postcode</em>. In Mumbai, one record, the national
+    park zoo, answered queries up to 10.5 km away. It labelled points in another municipality (Mira-Bhayandar), in Thane
+    and in other Mumbai wards as "Borivali East, Mumbai", with a postcode that belongs to a different district. The
+    same record also returned five different address variants across queries.</p>
+
+  <figure class="fig">
+    <svg class="diagram" viewBox="0 0 960 250" role="img" aria-labelledby="fm1t fm1d" font-family="-apple-system, Helvetica, Arial, sans-serif">
+      <title id="fm1t">Observed failure mode</title>
+      <desc id="fm1d">A query point with no nearby address feature falls back to a distant landmark. The landmark's stored neighbourhood, city and postcode are returned as the query's address. The proposed change derives those fields from the query point's own administrative containment, or omits them.</desc>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e6e73"/></marker></defs>
+      <rect x="10" y="20" width="200" height="90" rx="10" fill="#fff" stroke="#c9c9d0"/>
+      <text x="24" y="48" font-size="14" font-weight="600" fill="#1d1d1f">Query coordinate</text>
+      <text x="24" y="70" font-size="12" fill="#6e6e73">sparse area, no address</text>
+      <text x="24" y="88" font-size="12" fill="#6e6e73">feature nearby</text>
+      <rect x="270" y="20" width="220" height="90" rx="10" fill="#fff" stroke="#c9c9d0"/>
+      <text x="284" y="48" font-size="14" font-weight="600" fill="#1d1d1f">Landmark fallback</text>
+      <text x="284" y="70" font-size="12" fill="#6e6e73">nearest large feature,</text>
+      <text x="284" y="88" font-size="12" fill="#6e6e73">3–10.5 km away</text>
+      <rect x="550" y="20" width="400" height="90" rx="10" fill="#fbf4ea" stroke="#b5701a"/>
+      <text x="564" y="48" font-size="14" font-weight="600" fill="#1d1d1f">Observed: landmark's address returned</text>
+      <text x="564" y="70" font-size="12" fill="#6e6e73">neighbourhood, city and postcode describe the landmark,</text>
+      <text x="564" y="88" font-size="12" fill="#6e6e73">not the query (may be the wrong city)</text>
+      <line x1="210" y1="65" x2="266" y2="65" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="490" y1="65" x2="546" y2="65" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
+      <rect x="550" y="140" width="400" height="90" rx="10" fill="#f0f6ff" stroke="#0071e3"/>
+      <text x="564" y="168" font-size="14" font-weight="600" fill="#1d1d1f">Proposed: describe the query point</text>
+      <text x="564" y="190" font-size="12" fill="#6e6e73">keep landmark fields only if the query lies in the same units;</text>
+      <text x="564" y="208" font-size="12" fill="#6e6e73">otherwise use the query's own containment, or omit</text>
+      <path d="M380,110 L380,185 L546,185" fill="none" stroke="#0071e3" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="24" y="168" font-size="12" fill="#6e6e73">The internal pipeline is <tspan font-style="italic">inferred</tspan> from public outputs only.</text>
+      <text x="24" y="188" font-size="12" fill="#6e6e73">Apple's implementation is not known.</text>
+    </svg>
+    <figcaption>What was observed (top row) and the proposed change (blue). The middle box is a model that fits the outputs, not Apple's code.</figcaption>
+  </figure>
+
+  <p><strong>Is it one bad record?</strong> In the held-out data, single records answered many distant queries in
+    <em>every</em> region: a national park in Nairobi (up to 8.8 km), a Nairobi city-level record (up to 18 km), and a
+    Delhi wildlife sanctuary (up to 4.1 km). Labels were actually <em>wrong</em> only where the record stores a specific
+    neighbourhood and its catchment crosses administrative boundaries: the Mumbai zoo, and possibly the Delhi
+    sanctuary. So the fallback mechanism is general, but the harm is concentrated in a few records.</p>
+
+  <h3>Before and after the reference correction (sealed test set)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Where the point is (OSM)</th><th class="n">Snap</th><th>Label returned</th><th>After correction</th></tr></thead>
+    <tbody>
+      <tr><td>T Ward, Mulund side</td><td class="n">7.6 km</td><td>Borivali East</td><td>Mulund Colony</td></tr>
+      <tr><td>Yeoor, Thane</td><td class="n">4.1 km</td><td>Borivali East</td><td>Yeoor</td></tr>
+      <tr><td>Lokmanya Nagar, Thane</td><td class="n">3.9 km</td><td>Borivali East</td><td>Lokmanya Nagar</td></tr>
+      <tr><td>P/N Ward, Mumbai</td><td class="n">4.9 km</td><td>Borivali East</td><td>P/N Ward (coarser, still correct)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="heldout">5. Independent held-out evaluation</h2>
+  <p>The correction layer's code and thresholds were frozen and recorded (with file hashes) before any held-out data
+    was evaluated. One round of ambiguity fixes was made on the validation split. Those were frozen too, and only then
+    was the sealed test split opened, once.</p>
+
+  <figure class="fig">
+    <svg class="diagram" viewBox="0 0 960 230" role="img" aria-labelledby="hm1t hm1d" font-family="-apple-system, Helvetica, Arial, sans-serif">
+      <title id="hm1t">Held-out precision, recall and false-positive rate</title>
+      <desc id="hm1d">Validation: precision 1.00, recall 0.84, false-positive rate 0.00. Sealed test: precision 0.73, recall 0.50, false-positive rate 0.04.</desc>
+      <g font-size="13" fill="#1d1d1f">
+        <text x="10" y="40" font-weight="600">Precision</text><text x="10" y="110" font-weight="600">Recall</text><text x="10" y="180" font-weight="600">False-positive rate</text>
+      </g>
+      <g>
+        <rect x="170" y="22" width="700" height="14" fill="#ebebef"/><rect x="170" y="22" width="700" height="14" fill="#c9c9d0"/>
+        <rect x="170" y="40" width="511" height="14" fill="#0071e3"/>
+        <text x="880" y="34" font-size="12" fill="#6e6e73">1.00 val</text><text x="691" y="52" font-size="12" fill="#1d1d1f" font-weight="600">0.73 test</text>
+        <rect x="170" y="92" width="700" height="14" fill="#ebebef"/><rect x="170" y="92" width="588" height="14" fill="#c9c9d0"/>
+        <rect x="170" y="110" width="350" height="14" fill="#0071e3"/>
+        <text x="768" y="104" font-size="12" fill="#6e6e73">0.84 val</text><text x="530" y="122" font-size="12" fill="#1d1d1f" font-weight="600">0.50 test</text>
+        <rect x="170" y="162" width="700" height="14" fill="#ebebef"/>
+        <rect x="170" y="180" width="28" height="14" fill="#0071e3"/>
+        <text x="180" y="174" font-size="12" fill="#6e6e73">0.00 val</text><text x="208" y="192" font-size="12" fill="#1d1d1f" font-weight="600">0.04 test</text>
+      </g>
+      <text x="170" y="222" font-size="12" fill="#6e6e73">Grey: validation (inspected; one tuning round). Blue: sealed test (opened once). 16–19 positives per split.</text>
+    </svg>
+    <figcaption>Held-out performance of the reference layer as a detector of wrong labels. The headline numbers are the sealed-test ones.</figcaption>
+  </figure>
+
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Validation</th><th>Sealed test</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Precision / recall / false-positive rate</td><td>1.00 / 0.84 / 0.00</td><td><strong>0.73 / 0.50 / 0.04</strong></td></tr>
+      <tr><td>Wrong / correct labels evaluated</td><td>19 / 72</td><td>16 / 78</td></tr>
+      <tr><td>Median distance from point to wrong label's place, before → after correction</td><td>9.3 → 1.9 km</td><td>6.2 → 3.3 km</td></tr>
+      <tr><td>Latency, median / p95 (compute only, cached)</td><td>2.9 / 4.3 ms</td><td>2.9 / 4.5 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p>The test-set false positives were:</p>
+  <ul>
+    <li>a correct coarse label ("Thane West") replaced by a finer one;</li>
+    <li>a ward name used as a correction;</li>
+    <li>a cosmetic city-name variant;</li>
+    <li>one correction I judged wrong on audit.</li>
+  </ul>
+  <p>A manual audit found that all 8 test misses were errors in my OSM-derived ground truth, not real misses. Every
+    confirmed wrong label (6 of 6, all from the zoo record) was caught. I did the audit myself, so it is reported
+    alongside the frozen numbers, not in place of them.</p>
+
+  <h2 id="remediation">6. Reference correction and boundary-aware remediation</h2>
+  <p><strong>Reference layer (client-side, Python).</strong> For each returned label, it finds where that place actually
+    is, using an independent gazetteer and preferring the nearest place with that name. It then scores the label:</p>
+  <ul>
+    <li><strong>containment (weight 0.5):</strong> same ward, parent or grandparent unit as the query, decayed with distance;</li>
+    <li><strong>proximity (weight 0.3);</strong></li>
+    <li><strong>agreement between independent sources (weight 0.2).</strong></li>
+  </ul>
+  <p>It keeps the label, corrects it, or falls back to the containing city, and is softened near boundaries. It is a
+    diagnostic reference, not a production fix.</p>
+  <p><strong>Proposed server-side change (minimal, fallback path only).</strong></p>
+  <ul>
+    <li>Don't let a fallback item's neighbourhood, city or postcode stand for the query unless the query lies in the same
+      administrative units. Measure against the item's footprint, not its single point.</li>
+    <li>Otherwise, derive those fields from the query's own containment, or omit them.</li>
+    <li>Never inherit postcodes.</li>
+  </ul>
+  <p>I reviewed my own first draft, which was "re-derive if the snap is over 1 km", and changed it. Distance alone is
+    confounded with density: in rural areas, a village 2–5 km away is often the right answer. A distance gate remains
+    only as a backstop, and about 1 km is a <em>candidate heuristic</em> that fits this sample, not an established
+    requirement. In an exploratory check (run after the test set was opened), the "same units" trigger did <em>not</em>
+    outperform simple distance gates as a detector. I report that rather than hide it.</p>
+  <p>A separate data fix is also proposed: give the zoo record a single, consistent address.</p>
+
+  <h2 id="repro">7. Regression testing and reproducibility</h2>
+  <ul>
+    <li><strong>Minimal reproduction:</strong> a 44-line Swift program that geocodes three public coordinates (one control,
+      two defect cases) and exits non-zero when the defect is present. It last reproduced on 22 Dec 2026.</li>
+    <li><strong>Regression fixtures:</strong> 7 cases (controls, snap defects, a cross-city defect, a record-variant case and a
+      boundary case). Offline tests cover the geometry, the validator and the committed reference data. Live tests
+      fail when Apple's behaviour changes, so the report can be kept current.</li>
+    <li><strong>Protocol records:</strong> freeze documents with file hashes, a sealed-test hash record, and rate-limited,
+      cached collection scripts that let anyone regenerate the data rather than redistributing it.</li>
+  </ul>
+
+  <h2 id="limits">8. Limitations, false positives and next steps</h2>
+  <ul>
+    <li><strong>Ground truth</strong> is derived from OpenStreetMap, which lacks many local names. I tightened its rule
+      after inspecting validation data (both versions are reported), and the test set exposed a same-name lookup
+      flaw in it.</li>
+    <li><strong>Small counts:</strong> 16–19 wrong labels per split. All rates are directional.</li>
+    <li><strong>Validation is optimistic:</strong> the ambiguity fixes were chosen on it.</li>
+    <li><strong>Apple's internals</strong> are inferred, never observed. I can't measure Apple's own containment data, so the
+      claim that re-deriving labels preserves correct ones is reasoned, not measured.</li>
+    <li><strong>Not attempted:</strong> WeatherKit (it needs a signed developer entitlement), and any on-device logs.</li>
+    <li><strong>Next:</strong> fix the ground truth's same-name lookup, align the candidate filtering between the development
+      and held-out harnesses, and re-evaluate on a freshly sealed split.</li>
+  </ul>
+
+  <h2 id="status">9. Status and disclosure</h2>
+  <ul>
+    <li><strong>Apple Feedback:</strong> reports for the reverse-geocoding defect and the unresolved Weather issue are drafted
+      but <strong>not yet submitted</strong>. This page will list the Feedback ID once one exists.</li>
+    <li><strong>Code and report:</strong> a sanitized public repository is prepared but not yet published. The reproduction
+      and technical report are available on request:
+      <a href="mailto:hridikh2@illinois.edu?subject=GeoAudit%20reproduction">hridikh2@illinois.edu</a>.</li>
+    <li><strong>AI assistance:</strong> this investigation's code, analysis and write-ups were developed with substantial AI
+      assistance (Anthropic's Claude, via Claude Code), under my direction. Every number on this page comes from the
+      project's recorded runs.</li>
+    <li><strong>Data:</strong> no raw Apple responses and no private coordinates are published. Map boundaries are
+      © OpenStreetMap contributors (ODbL).</li>
+  </ul>
+
+  <h3>Stack</h3>
+  <p>Swift, MapKit, Python, GIS, computational geometry (point-in-polygon, boundary distance),
+    automated regression testing, statistical evaluation.</p>
+</main>
+
+<footer>
+  <span>Hridik Hingorani</span>
+  <a href="/">Home</a>
+  <a href="/k1.html">Booster K1 case study</a>
+  <a href="/projects.html">Engineering notes</a>
+</footer>
+</body>
+</html>
