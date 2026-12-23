@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnySkin–UMI Tactile Gripper (In Development) | Hridik Hingorani</title>
+  <link rel="canonical" href="https://hridikhingorani.com/anyskin.html" />
+  <meta name="description" content="In development: a handheld UMI-style gripper with replaceable AnySkin magnetic tactile fingertips. Dual five-magnetometer PCBs, 30 magnetic channels, ESP32-S3, synchronized camera data, and planned autonomous slip recovery. All specifications are targets, not results." />
+  <link rel="stylesheet" href="/src/pages/case.css" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://hridikhingorani.com/anyskin.html">
+  <meta property="og:title" content="AnySkin–UMI Tactile Gripper (In Development) | Hridik Hingorani">
+  <meta property="og:description" content="A handheld tactile data-collection gripper reproducing AnySkin magnetic skins on a UMI-style interface. In development; specifications are targets.">
+  <meta property="og:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
+  <meta property="og:image:alt" content="Hridik Hingorani portfolio preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AnySkin–UMI Tactile Gripper (In Development)">
+  <meta name="twitter:description" content="A handheld tactile data-collection gripper reproducing AnySkin magnetic skins on a UMI-style interface.">
+  <meta name="twitter:image" content="https://hridikhingorani.com/media/portfolio-preview.jpg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","headline":"AnySkin–UMI Tactile Gripper (In Development)",
+   "description":"Handheld UMI-style gripper with replaceable AnySkin magnetic tactile fingertips; in development.",
+   "author":[{"@type":"Person","name":"Hridik Hingorani","url":"https://hridikhingorani.com"},{"@type":"Person","name":"Stuti Bhatia"}],
+   "datePublished":"2026-12-23","url":"https://hridikhingorani.com/anyskin.html",
+   "keywords":"tactile sensing, AnySkin, ReSkin, UMI, magnetometer, MLX90393, ESP32-S3, slip detection, robotics"}
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="name" href="/">HRIDIK HINGORANI</a>
+    <nav aria-label="Site">
+      <a href="/k1.html">K1 case study</a>
+      <a href="/anyskin.html" aria-current="page">Tactile gripper</a>
+      <a href="/geoaudit.html">GeoAudit</a>
+      <a href="/projects.html">Engineering notes</a>
+      <a href="/media/Hridik_Hingorani_Resume.pdf">Resume</a>
+      <a href="https://github.com/HridikH">GitHub</a>
+      <a href="https://www.linkedin.com/in/HridikH">LinkedIn</a>
+      <a href="mailto:hridikh2@illinois.edu">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="case-study">
+  <p class="kicker">Project · <span class="tag prog">In development</span> · Spring 2027</p>
+  <h1>AnySkin–UMI Tactile Gripper</h1>
+  <p class="lede">
+    A handheld parallel-jaw gripper with replaceable magnetic tactile fingertips. The plan is to reproduce AnySkin
+    tactile sensing, record synchronized touch and camera data from human UMI-style grasp demonstrations, and use
+    that data to build an autonomous slip-recovery controller.
+  </p>
+
+  <div class="note warn">
+    <strong>In development. No experimental results yet.</strong> Every rate, count, dimension and date on this page is a
+    <em>proposed target</em> from the project plan (revised 23 December 2026), not a measurement. There are no hardware
+    photos because nothing shown here has been built and tested. Results will be added here as they are measured.
+    The sensor design is a reproduction of published work (AnySkin and ReSkin), not an original sensor.
+  </div>
+
+  <section class="summary" aria-label="Summary" style="grid-template-columns: 1fr">
+    <div>
+      <div class="stats">
+        <div class="stat"><div class="k">Sensing (planned)</div><div class="v">30 magnetic channels</div>
+          <div class="c">Two fingertip PCBs × five 3-axis magnetometers × Bx, By, Bz.</div></div>
+        <div class="stat"><div class="k">Acquisition (target)</div><div class="v">100 Hz</div>
+          <div class="c">Complete tactile frames across both boards. Not yet measured.</div></div>
+        <div class="stat"><div class="k">Video (target)</div><div class="v">30 fps</div>
+          <div class="c">Wrist camera, time-aligned to the tactile stream.</div></div>
+        <div class="stat"><div class="k">Controller</div><div class="v">ESP32-S3</div>
+          <div class="c">Bus isolation, timestamps, buffering; later, local motor control.</div></div>
+        <div class="stat"><div class="k">Verified results</div><div class="v">None yet</div>
+          <div class="c">Status: project definition and interface plan written.</div></div>
+      </div>
+      <div class="links">
+        <a class="btn" href="#architecture">Architecture</a>
+        <a class="btn" href="#status">Proposed vs verified</a>
+        <a class="btn" href="#roles">Roles</a>
+      </div>
+    </div>
+  </section>
+
+  <nav aria-label="Contents">
+    <ol class="toc">
+      <li><a href="#question">Research question</a></li>
+      <li><a href="#architecture">System architecture</a></li>
+      <li><a href="#electronics">Electronics and I2C address isolation</a></li>
+      <li><a href="#skins">Replaceable magnetic skins</a></li>
+      <li><a href="#data">Synchronized acquisition and data</a></li>
+      <li><a href="#demos">UMI-style demonstrations</a></li>
+      <li><a href="#recovery">Planned autonomous slip recovery</a></li>
+      <li><a href="#status">Proposed specifications vs verified results</a></li>
+      <li><a href="#roles">Roles</a></li>
+      <li><a href="#refs">Foundations and references</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="question">1. Research question</h2>
+  <p>Can an affordable handheld gripper with replaceable magnetic tactile fingertips collect repeatable, contact-rich
+    data, and use it to improve grasp retention on objects it did not see during training?</p>
+  <p>The order of work is deliberate. First reproduce the sensor, then collect useful demonstrations without needing a
+    robot arm, and only then close the loop. Autonomous recovery here means <em>arresting slip before a drop</em>. It does
+    not mean picking up a fallen object or moving the whole arm.</p>
+
+  <h2 id="architecture">2. System architecture (planned)</h2>
+  <p>It is a portable instrument first. The same sensor geometry and action representation are meant to carry over to
+    the powered grasp-recovery version.</p>
+  <figure class="fig">
+    <svg class="diagram" viewBox="0 0 960 230" role="img" aria-labelledby="arT arD" font-family="-apple-system, Helvetica, Arial, sans-serif">
+      <title id="arT">Planned system architecture</title>
+      <desc id="arD">Left and right fingertip skins, five magnetometer chips per board for 30 field channels, plus jaw width and trigger position, feed an ESP32-S3 that isolates the two I2C buses, timestamps and buffers samples. The ESP32-S3 streams to a laptop that records wrist video, synchronized logs, a live viewer, calibration and model training.</desc>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6e6e73"/></marker></defs>
+      <rect x="10" y="20" width="250" height="95" rx="10" fill="#fff" stroke="#c9c9d0"/>
+      <text x="26" y="50" font-size="15" font-weight="600" fill="#1d1d1f">Left + right skins</text>
+      <text x="26" y="74" font-size="13" fill="#6e6e73">5 magnetometers per PCB</text>
+      <text x="26" y="94" font-size="13" fill="#6e6e73">30 field channels total</text>
+      <rect x="10" y="135" width="250" height="75" rx="10" fill="#fff" stroke="#c9c9d0"/>
+      <text x="26" y="165" font-size="15" font-weight="600" fill="#1d1d1f">Jaw width / trigger</text>
+      <text x="26" y="188" font-size="13" fill="#6e6e73">measured position</text>
+      <rect x="350" y="55" width="260" height="120" rx="10" fill="#fff" stroke="#0066cc" stroke-width="1.5"/>
+      <text x="368" y="86" font-size="15" font-weight="600" fill="#1d1d1f">ESP32-S3</text>
+      <text x="368" y="110" font-size="13" fill="#6e6e73">I2C bus isolation, timestamps,</text>
+      <text x="368" y="130" font-size="13" fill="#6e6e73">sequence IDs, buffering;</text>
+      <text x="368" y="150" font-size="13" fill="#6e6e73">later: local motor control</text>
+      <rect x="700" y="55" width="250" height="120" rx="10" fill="#fff" stroke="#c9c9d0"/>
+      <text x="716" y="86" font-size="15" font-weight="600" fill="#1d1d1f">Laptop</text>
+      <text x="716" y="110" font-size="13" fill="#6e6e73">wrist video, synchronized</text>
+      <text x="716" y="130" font-size="13" fill="#6e6e73">logging, viewer, calibration,</text>
+      <text x="716" y="150" font-size="13" fill="#6e6e73">model training</text>
+      <line x1="262" y1="68" x2="346" y2="100" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="262" y1="172" x2="346" y2="135" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="612" y1="115" x2="696" y2="115" stroke="#6e6e73" stroke-width="1.5" marker-end="url(#ar)"/>
+    </svg>
+    <figcaption>Planned data path. This is a design diagram, not a photo of built hardware.</figcaption>
+  </figure>
+
+  <h2 id="electronics">3. Electronics and I2C address isolation</h2>
+  <ul>
+    <li><strong>Dual five-magnetometer PCBs.</strong> Two identical fingertip boards, each with five MLX90393 3-axis
+      magnetometers, common 3.3 V logic, local decoupling, cable strain relief and a connector. Following the original
+      ReSkin bill of materials, each board uses four ABA-011 parts and one ABA-012 to get five unique I2C addresses.
+      Part variants, pin straps and the datasheet are to be verified before ordering.</li>
+    <li><strong>I2C address isolation.</strong> Because the two boards are identical, they share the same five addresses.
+      The ESP32-S3 has to keep the left and right address sets apart, through an I2C multiplexer or two independently
+      verified buses. The full 30-channel scan rate, inter-chip skew and data integrity get measured before filter and
+      gain settings are chosen.</li>
+    <li><strong>Power.</strong> Once a gripper motor is added, motor power stays separate from logic power, with a common
+      reference.</li>
+  </ul>
+  <p class="small">All dimensions, rates and pin assignments are preliminary until the actual CAD, PCB and a populated
+    sensor are checked.</p>
+
+  <h2 id="skins">4. Replaceable magnetic skins</h2>
+  <p>The fingertip is a removable, self-aligning magnetized elastomer skin over the magnetometer board, as in AnySkin.
+    Contact deforms the skin and shifts the magnetic field each chip measures.</p>
+  <ul>
+    <li><strong>Reproduction first:</strong> use the published AnySkin mold and CAD where practical, with the published
+      silicone and magnetic-powder recipe. Skins are cured before magnetizing, in an approved, supervised lab process.</li>
+    <li><strong>Keyed seat:</strong> a repeatable skin seat that controls sensor plane, gap, skin thickness and orientation.
+      The target is the original sensing region of about 20 × 20 mm, inside a provisional 25 × 25 mm envelope that gets
+      re-measured against the real board outline.</li>
+    <li><strong>Replaceability is a claim to test, not assume:</strong> the plan is at least three independently fabricated
+      skins with repeated presses and reseats, comparing baseline and load response across skins.</li>
+  </ul>
+
+  <h2 id="data">5. Synchronized acquisition and data</h2>
+  <p>Targets for the pilot are 100 Hz complete tactile frames and 30 fps video. Actual rates, inter-chip skew, dropouts and
+    latency will be measured and reported. Raw data is stored with validity flags. Device monotonic time and sequence IDs
+    come from the ESP32-S3, and host and video time are aligned using repeatable visible LED events.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Stream</th><th>Planned contents</th></tr></thead>
+    <tbody>
+      <tr><td>Tactile (100 Hz target)</td><td>Raw left/right Bx, By, Bz for each chip (30 field channels); per-chip temperature, gain/filter configuration, status and sample timestamps</td></tr>
+      <tr><td>Proprioception and action</td><td>Jaw width, operator trigger and mode; once actuated, motor command, force target and estimated force, stored separately from measured motion</td></tr>
+      <tr><td>Vision (30 fps target)</td><td>Wrist RGB with frame times, plus a bench side camera or visible marker for independent slip ground truth</td></tr>
+      <tr><td>Metadata and labels</td><td>Object, skin and PCB IDs, calibration version, operator, trial condition, load, contact and slip onset, recovery, damage or drop; raw files plus an HDF5 episode index</td></tr>
+    </tbody>
+  </table></div>
+  <p>Calibration starts with unloaded baselines and known normal loads at several positions, comparing linear and
+    nonlinear fits on held-out presses. Magnetic readings are not forces, and shear needs its own ground truth. Drift and
+    interference are checked at several jaw widths and wrist orientations.</p>
+
+  <h2 id="demos">6. UMI-style demonstrations</h2>
+  <p>The gripper follows the Universal Manipulation Interface idea. A person operates a parallel-jaw gripper by hand,
+    with a fixed camera-to-fingertip geometry, so the recorded observations and actions line up in time and carry over
+    to a robot-compatible mount later. Data collection needs no robot arm. Full 6-DoF trajectory tracking is a later
+    milestone.</p>
+  <p>Planned slip detection, in order: a causal threshold or logistic-regression baseline on field changes and
+    jaw-width velocity, then an LSTM slip/no-slip classifier following AnySkin. The dataset will be split by whole objects
+    (target: 20 objects, 12 training / 4 validation / 4 test), and results reported as held-out precision, recall, F1, false
+    alarms and onset-to-command latency. AnySkin's published 92% unseen-object accuracy is a reference point, not an
+    expected result for this build.</p>
+
+  <h2 id="recovery">7. Planned autonomous slip recovery</h2>
+  <p>This only starts after force calibration is validated. Control flow: approach → hold → detect → bounded recovery →
+    hold, or release on a fault. Mechanical stops, a hard cutoff, an independent force cap, a stale-data watchdog and
+    manual release get tested on a safe block before any actuated trials. There is no unconstrained exploration on hardware.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Condition (same disturbance, grip and force cap)</th><th>Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td>A: Fixed position</td><td>Freeze the jaw command after first contact</td></tr>
+      <tr><td>B: Constant force</td><td>Hold the initial normal-force target</td></tr>
+      <tr><td>C: Threshold recovery</td><td>Bounded force increase on a persistent slip signal</td></tr>
+      <tr><td>D: Learned recovery</td><td>Same recovery law, driven by the trained detector</td></tr>
+      <tr><td>E: Optional RL</td><td>Bounded learned grip adjustment, only after C works</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Planned benchmark: 20 objects × 4 methods × 5 repeats = 400 trials (80 on held-out objects), on a fixed
+    mount with a tether pull and catch tray. Slip is defined as 2 mm of displacement. Recovery means less than 1 mm of
+    motion over the next second, then a 3 s hold without damage. Actual trial counts will be reported.</p>
+
+  <h2 id="status">8. Proposed specifications vs verified results</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Proposed</th><th>Verified</th></tr></thead>
+    <tbody>
+      <tr><td>Magnetic channels on the dual-board system</td><td>30 (2 × 5 chips × 3 axes)</td><td>Not yet tested</td></tr>
+      <tr><td>Complete tactile frame rate</td><td>100 Hz target</td><td>Not yet measured</td></tr>
+      <tr><td>Video rate and time alignment</td><td>30 fps, LED-event alignment</td><td>Not yet measured</td></tr>
+      <tr><td>I2C address isolation (left vs right)</td><td>Multiplexer or separate buses</td><td>Design choice not final</td></tr>
+      <tr><td>Skin replaceability</td><td>≥3 skins, repeated reseats</td><td>Not yet tested</td></tr>
+      <tr><td>Slip detection on held-out objects</td><td>Threshold baseline, then LSTM</td><td>No data yet</td></tr>
+      <tr><td>Autonomous slip recovery</td><td>Bounded recovery vs baselines</td><td>Not started</td></tr>
+      <tr><td>Sensing region</td><td>~20 × 20 mm (25 × 25 mm envelope)</td><td>Board outline not yet measured</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Completed so far:</strong> the project definition, system architecture, ownership split and experiment plan
+    (revised 23 December 2026). <strong>Planned checkpoints:</strong> two integrated fingertips with a raw trace viewer and a
+    five-object demonstration in early February 2027; a labeled pilot dataset and slip-detector evaluation in mid-February;
+    actuated recovery in March and April. These dates are goals, not commitments. If magnetic powder or magnetizer
+    access is blocked, the fallback is a documented substitute, and it won't be called an exact AnySkin reproduction.</p>
+
+  <h2 id="roles">9. Roles</h2>
+  <div class="two">
+    <div>
+      <h3>Hridik Hingorani: electronics, firmware and controls lead</h3>
+      <ul>
+        <li>Sensor PCBs and power: reconstruct the five-chip design, verify part variants, address map, schematic and layout.</li>
+        <li>Firmware and tools: single-board then dual-board bring-up on the ESP32-S3; raw XYZ, status, sequence IDs, timestamps, jaw width and trigger; replay and live plotting.</li>
+        <li>Data and learning: synchronized recording, annotation and evaluation pipeline; force calibration; slip detectors.</li>
+        <li>Control: safe actuator bring-up with force, position and time limits; the causal detector and recovery law.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Stuti Bhatia: mechanical and fabrication lead</h3>
+      <ul>
+        <li>Materials and lab access: silicone, magnetic powder, mold material and approved magnetizer access.</li>
+        <li>CAD and fixtures: fingertip, mold and keyed seat; PCB pocket and sensor-to-skin gap.</li>
+        <li>Gripper packaging: jaws, guides, trigger linkage, camera mount, cable paths and servo accommodation.</li>
+        <li>Fabrication and tests: casting and magnetizing skins; indenter and pull-test fixtures; fit, reseat and wear tests.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small">Shared: a frozen interface drawing (board envelope, seat datums, connector, orientation, width range,
+    camera geometry), paired testing of assembled fingers, data labeling, held-out set agreement and safety review.</p>
+
+  <h2 id="refs">10. Foundations and references</h2>
+  <ul>
+    <li>R. Bhirangi et al., <em>AnySkin: Plug-and-play Skin Sensing for Robotic Touch</em>, 2024. Source of the sensor design,
+      removable magnetic skin and tactile slip-detection approach reproduced here.</li>
+    <li>C. Chi et al., <em>Universal Manipulation Interface</em>, RSS 2024. The handheld demonstration interface and
+      time-aligned observation/action format.</li>
+    <li>R. Bhirangi et al., <em>ReSkin</em>, CoRL 2021. The original five-magnetometer sensor board.</li>
+  </ul>
+
+  <h3>Stack (planned)</h3>
+  <p>ESP32-S3, MLX90393 magnetometers, I2C, PCB design, embedded C/C++ firmware, Python data pipeline, HDF5, camera
+    synchronization, LSTM slip detection, force-limited grip control.</p>
+</main>
+
+<footer>
+  <span>Hridik Hingorani</span>
+  <a href="/">Home</a>
+  <a href="/k1.html">Booster K1 case study</a>
+  <a href="/projects.html">Engineering notes</a>
+</footer>
+</body>
+</html>

@@ -107,7 +107,7 @@ function RecordCard({ data, active }: { data: RecordSectionData; active: boolean
 
 function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
   const pending = s.phase === 'in-progress' || s.phase === 'planned';
-  const badge = s.phase === 'in-progress' ? 'In progress' : s.phase === 'planned' ? 'Planned' : null;
+  const badge = s.statusLabel ?? (s.phase === 'in-progress' ? 'In progress' : s.phase === 'planned' ? 'Planned' : null);
   return (
     <div className={`card ${s.side} ${pending ? 'planned' : ''} ${active ? 'active' : ''}`}>
       <div className="card-hud">
@@ -123,7 +123,7 @@ function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
       <p>{s.blurb}</p>
       {s.progress && (
         <div className="card-progress">
-          <span className="card-progress-label">Progress</span>
+          <span className="card-progress-label">{pending ? 'Progress' : 'Results'}</span>
           {s.progress}
         </div>
       )}
@@ -164,7 +164,7 @@ function StationCard({ s, active }: { s: ScrollStation; active: boolean }) {
       {s.demo && <a className="card-link case" href={s.demo}>Watch demo →</a>}
       {s.caseStudy && (
         <a className="card-link case" href={s.caseStudy}>
-          {s.id === 'humanoidrl' ? 'Read the case study →' : 'Technical notes →'}
+          {s.id === 'humanoidrl' || s.id === 'anyskin' ? 'Read the case study →' : 'Technical notes →'}
         </a>
       )}
       {s.link ? (

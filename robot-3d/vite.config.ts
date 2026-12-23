@@ -14,6 +14,7 @@ export default defineConfig({
         k1: resolve(__dirname, 'k1.html'),
         projects: resolve(__dirname, 'projects.html'),
         geoaudit: resolve(__dirname, 'geoaudit.html'),
+        anyskin: resolve(__dirname, 'anyskin.html'),
       },
     },
     chunkSizeWarningLimit: 1200,

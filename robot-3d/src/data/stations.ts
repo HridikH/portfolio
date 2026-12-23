@@ -35,6 +35,7 @@ export type Station = {
   caseStudy?: string; // on-site technical write-up (k1.html, projects.html#...)
   linkNote?: string; // shown in place of a link for completed work with no public repo (e.g. private coursework)
   phase?: Phase; // undefined == completed
+  statusLabel?: string; // overrides the default badge text for in-progress/planned work
   featuredRank?: number; // 1 = strongest; used for featured ordering, not body order
   progress?: string; // what is done so far, in place of a quantified result
   metric?: string; // one quantified result, rendered as a stat line
@@ -154,7 +155,7 @@ const projects: Station[] = [
     hud: 'BRAIN / AUTONOMY',
     anatomy: 'Decision and planning',
     title: 'Self-Driving Stack, Polaris GEM',
-    phase: 'in-progress',
+    phase: 'completed',
     featuredRank: 2,
     blurb:
       'ROS 2 autonomy on a full-scale Polaris GEM. On a four-person team, I owned control and test tooling: Pure Pursuit, a Stanley comparison, speed PID, and limits on commands to the PACMod drive-by-wire system. Recorded ROS bags and RTK routes supported calibration, replay diagnostics, and track simulation.',
@@ -165,6 +166,24 @@ const projects: Station[] = [
     link: 'https://safeautonomy-illinois-students.github.io/fa26_ece484_final_project_site_team_GEMstones/',
     media: { type: 'video', src: `${BASE}media/gem-ev4.mp4`, poster: `${BASE}media/gem-ev4-poster.jpg` },
     bodyY: 0.06,
+  },
+  {
+    id: 'anyskin',
+    no: 'PRJ-14',
+    region: 'arms',
+    hud: 'HANDS / TOUCH',
+    anatomy: 'Tactile grasp',
+    title: 'AnySkin–UMI Tactile Gripper',
+    phase: 'in-progress',
+    statusLabel: 'In development',
+    featuredRank: 3,
+    blurb:
+      'A handheld UMI-style parallel-jaw gripper with replaceable AnySkin magnetic fingertips, built to record synchronized touch and camera data from human grasp demonstrations and later arrest slip autonomously. Planned: dual five-magnetometer PCBs (30 magnetic channels), an ESP32-S3 isolating the identical left and right I2C address sets, 100 Hz target tactile frames and 30 fps video. I lead electronics, firmware and controls; Stuti Bhatia leads mechanical design and fabrication.',
+    progress:
+      'Project definition, architecture and experiment plan written (Dec 2026). No hardware results yet: every rate and spec above is a target, not a measurement.',
+    tags: ['ESP32-S3', 'MLX90393', 'I2C', 'PCB design', 'Tactile sensing', 'Python'],
+    caseStudy: '/anyskin.html',
+    bodyY: 0.5,
   },
   {
     id: 'flexhand',
@@ -283,7 +302,7 @@ const projects: Station[] = [
 ];
 
 // Six projects get individual scroll stops. The rest remain available in the archive.
-const featuredIds = ['humanoidrl', 'glasses', 'crs', 'ur3', 'kernel', 'autonomy'];
+const featuredIds = ['humanoidrl', 'glasses', 'crs', 'ur3', 'kernel', 'autonomy', 'anyskin'];
 
 export const stations = featuredIds.map((id, index) => ({
   ...projects.find((project) => project.id === id)!,
