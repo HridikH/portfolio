@@ -80,6 +80,8 @@
           <div class="c">The suite has 32 tests. The other 6 call Apple's live APIs and are skipped offline.</div></div>
       </div>
       <div class="links">
+        <a class="btn" href="https://github.com/HridikH/GeoAudit">GitHub repository</a>
+        <a class="btn" href="https://github.com/HridikH/GeoAudit/blob/main/docs/BUG_REPORT_MAPKIT.md">Technical report</a>
         <a class="btn" href="#heldout">Held-out results</a>
         <a class="btn" href="#remediation">Remediation</a>
         <a class="btn" href="#limits">Limitations</a>
@@ -280,15 +282,15 @@
 
   <h2 id="status">9. Status and disclosure</h2>
   <ul>
-    <li><strong>Apple Feedback:</strong> reports for the reverse-geocoding defect and the unresolved Weather issue are drafted
-      but <strong>not yet submitted</strong>. This page will list the Feedback ID once one exists.</li>
-    <li><strong>Code and report:</strong> a sanitized public repository is prepared but not yet published. The reproduction
-      and technical report are available on request:
-      <a href="mailto:hridikh2@illinois.edu?subject=GeoAudit%20reproduction">hridikh2@illinois.edu</a>.</li>
-    <li><strong>AI assistance:</strong> this investigation's code, analysis and write-ups were developed with substantial AI
-      assistance (Anthropic's Claude, via Claude Code), under my direction. Every number on this page comes from the
-      project's recorded runs.</li>
-    <li><strong>Data:</strong> no raw Apple responses and no private coordinates are published. Map boundaries are
+    <li><strong>Apple Feedback:</strong> the reverse-geocoding defect was submitted through Feedback Assistant as
+      <strong>FB26094371</strong> on 23 December 2026, with the reproduction and technical report attached. Status:
+      submitted. Apple has not responded yet. The separate Weather issue is unresolved and has not been filed.</li>
+    <li><strong>Code and report:</strong> public repository
+      <a href="https://github.com/HridikH/GeoAudit">github.com/HridikH/GeoAudit</a>, with the
+      <a href="https://github.com/HridikH/GeoAudit/blob/main/docs/BUG_REPORT_MAPKIT.md">technical report</a> and the
+      <a href="https://github.com/HridikH/GeoAudit/blob/main/repro/main.swift">minimal Swift reproduction</a>.
+      Code is MIT-licensed; OpenStreetMap-derived data remains under ODbL.</li>
+    <li><strong>Data:</strong> every number on this page comes from the project's recorded runs. No raw Apple responses and no private coordinates are published. Map boundaries are
       © OpenStreetMap contributors (ODbL).</li>
   </ul>
 
