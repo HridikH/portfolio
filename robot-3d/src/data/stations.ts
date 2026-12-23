@@ -258,10 +258,10 @@ const projects: Station[] = [
     phase: 'completed',
     featuredRank: 7,
     blurb:
-      'Independent research, not affiliated with Apple. A black-box investigation of Apple MapKit reverse geocoding across 1,015 points in five metropolitan regions. Distant landmark records (up to 10.5 km away) passed their neighbourhood and city labels to query points, and the defect replicated on a sealed held-out set. Built a Swift reproduction, an OSM-based reference correction (2.9 ms median, cached), regression tests, and a boundary-aware remediation proposal. Developed with AI assistance.',
+      'Independent research, not affiliated with Apple. A black-box investigation of Apple MapKit reverse geocoding across 1,015 points in five metropolitan regions. Distant landmark records (up to 10.5 km away) passed their neighbourhood and city labels to query points, and the defect replicated on a sealed held-out set. Built a Swift reproduction, an OSM-based reference correction (2.9 ms median, cached), regression tests, and a boundary-aware remediation proposal. Submitted to Apple as FB26094371.',
     tags: ['Swift', 'MapKit', 'Python', 'GIS', 'Computational Geometry', 'Evaluation'],
+    link: 'https://github.com/HridikH/GeoAudit',
     caseStudy: '/geoaudit.html',
-    linkNote: 'Reproduction and report available on request',
     bodyY: 0.08,
   },
   {
