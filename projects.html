@@ -56,6 +56,7 @@
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
       <li><a href="#kernel">RISC-V operating system kernel</a></li>
+      <li><a href="#stm32">STM32F103 test board</a></li>
       <li><a href="#teleop-hand">Wireless teleoperated hand (in progress)</a></li>
       <li><a href="#anyskin">AnySkin–UMI tactile gripper (in development)</a></li>
       <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
@@ -211,6 +212,16 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
     </figure>
   </section>
 
+  <section class="proj" id="stm32">
+    <h2>STM32F103 Test Board <span class="tag done">hardware</span></h2>
+    <p class="proj-meta">ECE 445 board assignment · C · STM32F103 (Cortex-M3) · USB CDC · STM32CubeMX · ST-Link</p>
+    <ul>
+      <li>Set up the firmware project in STM32CubeMX with USB serial (CDC), SPI, I2C, UART, and GPIO.</li>
+      <li>Programmed the board over SWD with an ST-Link, and used ST-Link and serial output for debugging.</li>
+      <li>Traced a board fault to defective USB-C solder joints and reworked the port.</li>
+    </ul>
+  </section>
+
   <section class="proj" id="teleop-hand">
     <h2>Wireless Teleoperated Hand <span class="tag prog">in progress</span></h2>
     <p class="proj-meta">ESP32 · KiCad · ESP-NOW · I2C · Jul 2026 to present</p>
@@ -347,7 +358,7 @@ K = (R + Bᵀ P B)⁻¹ Bᵀ P A,    u = −K x,   |u| ≤ 25 N</pre>
     <h2>Technical skills</h2>
     <dl class="skill-list">
       <div><dt>Languages and tools</dt><dd>C, C++, Python, RISC-V Assembly, SystemVerilog, Rust, MATLAB/Simulink, Git</dd></div>
-      <div><dt>Firmware and hardware</dt><dd>ESP-IDF, ESP32, ESP32-S3, TI C2000, bare-metal firmware, KiCad, schematic capture, PCB layout, DC-DC power, rework, rail verification, OV5640, SCCB/I²C, SPI, DVP, UART, USB HID, HDMI, ESP-NOW, Wi-Fi, ADC, PWM</dd></div>
+      <div><dt>Firmware and hardware</dt><dd>ESP-IDF, STM32F103, ESP32, ESP32-S3, TI C2000, bare-metal firmware, KiCad, schematic capture, PCB layout, DC-DC power, rework, rail verification, OV5640, SCCB/I²C, SPI, DVP, UART, USB HID, HDMI, ESP-NOW, Wi-Fi, ADC, PWM</dd></div>
       <div><dt>Operating systems and validation</dt><dd>Linux, RISC-V, Sv39 virtual memory, VirtIO, RTC, GDB, QEMU, peripheral emulation, fault injection, heap and latency telemetry, RTL timing analysis</dd></div>
       <div><dt>Robotics and controls</dt><dd>ROS and ROS 2, bag replay, OpenCV, impedance control, PD/PID, LQR, pole placement, state observers, Pure Pursuit, Stanley, friction compensation, gain scheduling, Jacobian-transpose control, product of exponentials, analytic IK, system identification</dd></div>
       <div><dt>Learning and simulation</dt><dd>PPO, reward design, curriculum learning, domain randomization, policy evaluation, sim-to-real, PyTorch, NumPy, MuJoCo/mjlab, Gazebo, Slurm on NCSA Delta, Weights &amp; Biases</dd></div>
