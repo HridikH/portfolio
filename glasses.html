@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f5f7">
   <title>Smart Glasses | Hridik Hingorani</title>
-  <meta name="description" content="ESP32-S3 camera bring-up, OV5640 capture, CRC-validated UART transport, and fault-injection testing for a wearable component identification system.">
+  <meta name="description" content="Custom ESP32-S3 board design, bring-up, camera fault diagnosis and repair, and CRC-validated UART capture for a wearable component identification system.">
   <link rel="canonical" href="https://hridikhingorani.com/glasses.html">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
   <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="An ESP32-S3 wearable for component identification, pinout visualization, and datasheet retrieval.">
   <meta name="twitter:image" content="https://hridikhingorani.com/media/smart-glasses-poster.jpg">
   <meta name="twitter:image:alt" content="The assembled orange Smart Glasses prototype">
-  <link rel="stylesheet" crossorigin href="/assets/case-HBVUSC6V.css">
+  <link rel="stylesheet" crossorigin href="/assets/case-CPwqJv7N.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,7 +54,7 @@
       <figcaption><a href="/media/smart-glasses-demo.mp4">Watch the narrated demo</a></figcaption>
     </figure>
     <div>
-      <p><a href="#architecture">Camera architecture</a> · <a href="#validation">Validation results</a></p>
+      <p><a href="#board-design">Board design</a> · <a href="#camera-repair">Camera failure and repair</a> · <a href="#live-results">Hardware results</a> · <a href="#validation">Emulator results</a></p>
       <h2 id="demo-heading">The bench demo</h2>
       <p>The prototype streams a live view over Wi-Fi. After operator confirmation, the interface displays the identified part, overlays pin labels, and retrieves the datasheet. Lighting and alignment affect recognition.</p>
     </div>
@@ -62,38 +62,77 @@
 
   <section>
     <h2>My contribution</h2>
-    <p>I worked on the ESP32-S3 capture and communication firmware, camera bring-up and diagnostics, and integration with the vision pipeline. The custom PCB, wearable assembly, vision pipeline, and operator interface were team deliverables.</p>
-  </section>
-
-  <section>
-    <h2>Board bring-up and camera bypass</h2>
+    <p>On a three-person team, I owned component selection, schematic capture, power distribution, PCB layout, soldering, bring-up, debugging, and firmware. The wearable assembly, vision pipeline, and operator interface were team deliverables.</p>
     <div class="two">
-      <div>
-        <p>The original custom PCB configured the sensor over SCCB/I²C and routed the image data over an 8-bit DVP interface. Bench checks measured approximately 3.3 V, 2.8 V, and 1.5 V at the rails. USB supported firmware loading and serial diagnostics.</p>
-        <p>To work around the direct camera connection, we moved OV5640 capture to a separate ESP32-S3 node. The custom controller handled capture requests and received JPEGs over UART. A physical button initiated capture and LEDs indicated controller state.</p>
-      </div>
+      <ul>
+        <li><strong>Board:</strong> custom two-layer ESP32-S3 PCB, three revisions, designed in KiCad.</li>
+        <li><strong>Power:</strong> BQ24074 USB-C Li-Po charger and TPS63070 buck-boost, 5 hours per charge (measured).</li>
+        <li><strong>Bring-up:</strong> about 40 hours of bring-up and debugging with an oscilloscope, digital multimeter, and bench power supply.</li>
+        <li><strong>Test scripts:</strong> Python scripts that logged button presses, capture latency, and accuracy.</li>
+      </ul>
       <figure>
         <img class="wide" src="/media/smart-glasses-pcb.jpg" width="1200" height="675" loading="lazy" alt="Custom ESP32-S3 controller board installed in the orange wearable enclosure">
         <figcaption>Custom controller PCB in the assembled wearable.</figcaption>
       </figure>
     </div>
+  </section>
+
+  <section>
+    <h2 id="board-design">Board design</h2>
+    <figure class="fig">
+      <a href="/media/smart-glasses-pcb-3d.jpg"><img src="/media/smart-glasses-pcb-3d.jpg" width="1600" height="961" loading="lazy" alt="KiCad 3D view of the ESP32-S3 controller board with the USB-C port, buttons, camera connector and battery connectors"></a>
+      <figcaption>KiCad 3D view of Rev A.3. This is a render, not a photo. The regulator (U3) and power switch (SW4) have no 3D model, so only their pads show.</figcaption>
+    </figure>
+    <div class="two">
+      <figure class="fig">
+        <a href="/media/smart-glasses-schematic-power.png"><img src="/media/smart-glasses-schematic-power.png" width="2391" height="1786" loading="lazy" alt="Power schematic with the BQ24074 charger and TPS63070 buck-boost converter"></a>
+        <figcaption>Power schematic: BQ24074 charger (U2) and TPS63070 converter (U3). Select to enlarge.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a href="/media/smart-glasses-schematic-controller.png"><img src="/media/smart-glasses-schematic-controller.png" width="1793" height="1786" loading="lazy" alt="Controller schematic with the ESP32-S3 module, USB-C connector and USB ESD protection chip D1"></a>
+        <figcaption>Controller and USB schematic: ESP32-S3 (U1) and USB ESD protection chip (D1). Select to enlarge.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="camera-repair">Camera failure, workaround and repair</h2>
+    <p>The custom PCB configured the sensor over SCCB/I²C and routed the image data over an 8-bit DVP interface. Bench checks measured approximately 3.3 V, 2.8 V, and 1.5 V at the rails. USB supported firmware loading and serial diagnostics.</p>
+    <ul>
+      <li><strong>Symptom:</strong> the camera would not capture.</li>
+      <li><strong>Diagnosis:</strong> I compared voltages at specific pins with their expected values, then measured across the camera connector and found it burned.</li>
+      <li><strong>Cause:</strong> a USB ESD protection chip (D1) was soldered on backwards. The charger (U2) and the camera connector were damaged.</li>
+      <li><strong>Workaround:</strong> one replacement part did not arrive in time, so OV5640 capture moved to a separate ESP32-S3 node acting as a UART coprocessor. The custom controller sent capture requests and received JPEGs over UART.</li>
+      <li><strong>Repair:</strong> the board was later fixed, and the direct DVP camera interface works.</li>
+    </ul>
+    <figure class="fig">
+      <a href="/media/smart-glasses-burned-connector.jpg"><img src="/media/smart-glasses-burned-connector.jpg" width="890" height="650" loading="lazy" alt="Close-up of the smart glasses board with brown scorching at the right end of the camera connector"></a>
+      <figcaption>Photo of the burned camera connector (J6). The scorching is at the pin 1 end, on the right.</figcaption>
+    </figure>
     <figure class="architecture" id="architecture">
-      <figcaption><strong>Final camera and recognition architecture</strong></figcaption>
+      <figcaption><strong>Camera and recognition architecture with the UART workaround</strong></figcaption>
       <ol class="signal-flow">
         <li><strong>OV5640 camera</strong><span>Feeds the separate ESP32-S3 capture node.</span></li>
         <li><strong>Camera node</strong><span>Returns JPEG frames over UART.</span></li>
         <li><strong>Custom controller</strong><span>Checks frame length and CRC32, then sends image data over Wi-Fi.</span></li>
         <li><strong>Recognition interface</strong><span>Displays the identified part, overlays pins, and retrieves the datasheet.</span></li>
       </ol>
-      <p>The UART link carries capture requests and acknowledgments as well as frame data. The controller handles the physical button and status LEDs.</p>
+      <p>The UART link carries capture requests and acknowledgments as well as frame data. The controller handles the physical button that starts a capture and the status LEDs.</p>
     </figure>
   </section>
 
   <section>
-    <h2 id="validation">Protocol validation</h2>
-    <p><strong>20 of 20 UART stress-test transactions passed in each run</strong> (T22 and T23). Recorded transaction times ranged from <strong>1.21 to 3.65 s</strong> across those runs. The harness replayed a known JPEG from an emulated camera, so those times cover the development transport path.</p>
+    <h2 id="live-results">Live results <span class="tag done">real hardware</span></h2>
+    <ul>
+      <li><strong>Capture:</strong> 100 of 100 images transferred over UART at 921,600 baud with no observed errors.</li>
+      <li><strong>Identification:</strong> about 95% across 100 different parts, measured live through the glasses with the team’s vision pipeline.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 id="validation">Protocol validation <span class="tag sim">emulated camera</span></h2>
+    <p><strong>20 of 20 UART stress-test transactions passed in each emulator run</strong> (T22 and T23). Recorded transaction times ranged from <strong>1.21 to 3.65 s</strong> across those runs. The harness replayed a known JPEG from an emulated camera, so those times cover the development transport path and are not live capture times.</p>
     <p>The controller checks frame length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions. Python emulation exercised corrupted payloads, invalid lengths, oversized frames, and communication failures.</p>
-    <p>The bench video shows the end-to-end wearable demonstration. This page reports the demonstrated workflow and UART stress test. It gives no recognition accuracy rate.</p>
     <p><a href="/projects.html#glasses">Smart Glasses engineering notes</a> · <a href="/k1.html">Booster K1 case study</a></p>
   </section>
 </main>
