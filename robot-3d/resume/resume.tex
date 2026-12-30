@@ -106,7 +106,7 @@
       {HealthArk Insights}{May 2025 -- Aug. 2025}
       {AI Software Development Intern}{Mumbai, India}
       \resumeItemListStart
-        \resumeItem{Shipped three production Python features to a client-facing document platform (summarization, web scraping, dynamic formatting)}
+        \resumeItem{Shipped three production Python features (summarization, web scraping, dynamic formatting) to a client-facing platform}
         \resumeItem{Gathered and validated requirements directly with clients, taking each feature from specification through production release}
       \resumeItemListEnd
   \resumeSubHeadingListEnd
@@ -117,18 +117,24 @@
     \resumeProjectHeading
       {\textbf{Humanoid Push Recovery, Booster K1} $|$ \emph{Python, PPO, mjlab, MuJoCo, Slurm}}{Fall 2026}
       \resumeItemListStart
-        \resumeItem{Reached 93\% simulated recovery versus 86\% for push-only training at 15--40 N$\cdot$s using an adaptive push curriculum and domain randomization}
-        \resumeItem{Deployed at 50 Hz on physical K1 hardware: zero falls in about 18 hand pushes across four gantry runs, with a peak tilt of 32 degrees}
-        \resumeItem{Trained a PPO walking policy for a 19.7 kg humanoid across 4,096 parallel simulations on NCSA Delta, modeling pushes as ramping torso impulses}
+        \resumeItem{Reached 93\% simulated recovery versus 86\% push-only (15--40 N$\cdot$s) with an adaptive curriculum and domain randomization}
+        \resumeItem{Deployed at 50 Hz on physical K1 hardware: zero falls in about 18 hand pushes across four gantry runs, 32$^\circ$ peak tilt}
+        \resumeItem{Trained a PPO policy for the 19.7 kg robot in 4,096 parallel simulations on NCSA Delta, with pushes as torso impulses}
       \resumeItemListEnd
     \resumeProjectHeading
-      {\textbf{Smart Glasses for Electronics Component Recognition} $|$ \emph{ECE 445, ESP32-S3, C}}{Fall 2026}
+      {\textbf{Smart Glasses for Electronics Component Recognition} $|$ \emph{ECE 445, ESP32-S3, C, KiCad, UART}}{Fall 2026}
       \resumeItemListStart
-        \resumeItem{Brought up camera hardware and developed ESP32-S3 firmware for a UART camera bypass with JPEG length and CRC validation}
-        \resumeItem{Passed 20 of 20 UART transactions in each of two emulator stress runs; demonstrated wireless part lookup, pinouts, and datasheets with the team}
+        \resumeItem{Designed a custom two-layer ESP32-S3 board across three revisions on a three-person team, owning component selection, schematic, power, PCB layout, soldering, bring-up, and firmware}
+        \resumeItem{Traced a camera failure to a USB ESD chip soldered on backwards; moved capture to a UART coprocessor}
+        \resumeItem{Transferred 100 of 100 live images over UART at 921,600 baud; about 95\% identification across 100 parts with the team's vision pipeline; 5 hours per charge}
       \resumeItemListEnd
     \resumeProjectHeading
-      {\textbf{Self-Driving Stack, Polaris GEM} $|$ \emph{C++, Python, ROS 2, Gazebo}}{Oct. 2026 -- Present}
+      {\textbf{STM32F103 Test Board} $|$ \emph{C, STM32CubeMX, SPI, ST-Link}}{Aug. 2026}
+      \resumeItemListStart
+        \resumeItem{Wrote interrupt-driven STM32F103 (ARM Cortex-M3) firmware in C with SPI communication; traced a board fault to defective USB-C solder joints and reworked the port}
+      \resumeItemListEnd
+    \resumeProjectHeading
+      {\textbf{Self-Driving Stack, Polaris GEM} $|$ \emph{C++, Python, ROS 2, Gazebo}}{Oct. 2026 -- Dec. 2026}
       \resumeItemListStart
         \resumeItem{Owned dynamics, controls, and testing on a four-person team building a ROS 2 autonomy stack for a full-scale EV: lane following, stops for signs, pedestrians, and obstacles, and auto-resume}
         \resumeItem{Wrote the control layer: Pure Pursuit with a Stanley baseline, curvature-based speed planning, a speed PID, and actuator limits; tested camera-based lane keeping on the vehicle}
@@ -137,20 +143,20 @@
     \resumeProjectHeading
       {\textbf{Real-Time Task-Space Impedance Control, CRS Arm} $|$ \emph{C, TI C2000 (TMS320F28335)}}{Spring 2026}
       \resumeItemListStart
-        \resumeItem{Implemented a 1 kHz task-space impedance controller in bare-metal C, reading joint encoders and sending joint torque commands directly to the motor amplifiers of a 3-joint arm}
+        \resumeItem{Implemented a 1 kHz task-space impedance controller in bare-metal C, sending joint torque commands to a 3-joint arm}
         \resumeItem{Added per-joint Coulomb and viscous friction compensation, per-waypoint stiffness modes for selective compliance, and torque saturation; validated on peg-in-hole insertion}
         \resumeItem{Commanded contact force open-loop from estimated contact stiffness with no force sensor, and verified it on a scale}
       \resumeItemListEnd
     \resumeProjectHeading
       {\textbf{RISC-V Preemptive Multitasking OS Kernel} $|$ \emph{C, RISC-V Assembly, QEMU, GDB}}{Spring 2026}
       \resumeItemListStart
-        \resumeItem{Root-caused a page-table entry bug in a $\sim$6,000-line kernel by stepping the fault path in GDB against QEMU and inspecting translations by hand}
-        \resumeItem{Wrote the preemptive scheduler, Sv39 virtual memory, VirtIO block, UART, and RTC drivers, a FAT filesystem, and fork, exec, and pipes behind a shell}
+        \resumeItem{Root-caused a page-table entry bug in a $\sim$6,000-line kernel by stepping the fault path in GDB against QEMU}
+        \resumeItem{Wrote the preemptive scheduler, Sv39 virtual memory, VirtIO, UART, and RTC drivers, a FAT filesystem, fork/exec, and a shell}
       \resumeItemListEnd
     \resumeProjectHeading
       {\textbf{UR3 Vision-Guided Contour Drawing} $|$ \emph{Python, ROS, OpenCV}}{Spring 2026}
       \resumeItemListStart
-        \resumeItem{Derived closed-form inverse kinematics for the 6-DOF UR3 with product-of-exponentials forward kinematics, feeding a Canny and contour pipeline that turns images into stroke paths}
+        \resumeItem{Derived closed-form inverse kinematics for the 6-DOF UR3, fed by a Canny contour pipeline that turns images into strokes}
         \resumeItem{Used a 0.0005 rad waypoint-advance threshold on ROS joint feedback; drew 142 strokes on hardware in 7 minutes}
       \resumeItemListEnd
   \resumeSubHeadingListEnd
@@ -162,7 +168,7 @@
      \textbf{Languages}{: C, C++, Python, MATLAB, SystemVerilog, RISC-V Assembly} \\
      \textbf{Controls}{: PID, impedance control, LQR, pole placement and observers, Pure Pursuit/Stanley, analytic IK, PoE kinematics} \\
      \textbf{Learning \& Simulation}{: PPO, domain randomization, mjlab, MuJoCo, Gazebo, Slurm} \\
-     \textbf{Embedded \& Tools}{: TI C2000, ESP32, bare-metal firmware, I2C, UART, ADC, PWM, ROS 2, Linux, Git, GDB, QEMU, KiCad}
+     \textbf{Embedded \& Tools}{: STM32, TI C2000, ESP32, bare-metal firmware, SPI, I2C, UART, ADC, PWM, KiCad, ROS 2, Linux, Git, GDB, QEMU}
     }}
  \end{itemize}
 

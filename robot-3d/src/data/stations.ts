@@ -373,6 +373,6 @@ export const offClock = {
 export const contact = {
   label: 'Contact',
   title: 'Get in touch',
-  body: 'Open to full-time roles in robotics, reinforcement learning and controls starting summer 2027. Champaign, IL.',
-  status: 'open to full-time roles from summer 2027 (robotics & controls)',
+  body: 'Open to full-time roles in embedded systems, hardware, robotics, reinforcement learning and controls starting summer 2027. Champaign, IL.',
+  status: 'open to full-time roles from summer 2027 (embedded systems, hardware, robotics & controls)',
 };
