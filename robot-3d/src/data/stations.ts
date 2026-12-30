@@ -204,6 +204,20 @@ const projects: Station[] = [
     bodyY: 0.56,
   },
   {
+    id: 'stm32',
+    no: 'PRJ-15',
+    region: 'spine',
+    hud: 'FIRMWARE / BUS',
+    anatomy: 'Embedded firmware',
+    title: 'STM32F103 Test Board',
+    phase: 'completed',
+    blurb:
+      'ECE 445 board assignment. Firmware project set up in STM32CubeMX with USB serial (CDC), SPI, I2C and UART peripherals, programmed over SWD and debugged with ST-Link and serial output. Traced a board fault to defective USB-C solder joints and reworked the port.',
+    tags: ['C', 'STM32F103', 'USB CDC', 'STM32CubeMX', 'ST-Link'],
+    caseStudy: '/projects.html#stm32',
+    bodyY: 0.44,
+  },
+  {
     id: 'fpga',
     no: 'PRJ-08',
     region: 'eyes',
@@ -304,7 +318,7 @@ const projects: Station[] = [
 ];
 
 // These projects get individual scroll stops. The rest remain available in the archive.
-const featuredIds = ['glasses', 'humanoidrl', 'crs', 'ur3', 'kernel', 'autonomy', 'anyskin', 'flexhand'];
+const featuredIds = ['glasses', 'humanoidrl', 'crs', 'ur3', 'kernel', 'stm32', 'autonomy', 'anyskin', 'flexhand'];
 
 export const stations = featuredIds.map((id, index) => ({
   ...projects.find((project) => project.id === id)!,
