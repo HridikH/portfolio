@@ -59,9 +59,10 @@ const projects: Station[] = [
     phase: 'completed',
     featuredRank: 1,
     blurb:
-      'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I worked on ESP32-S3 firmware, camera bring-up and diagnostics, the UART capture path, and integration with the team’s vision pipeline.',
-    metric: '20/20 UART transactions per emulated-camera run · 1.21–3.65 s observed',
-    tags: ['Embedded C', 'ESP-IDF', 'OV5640', 'UART', 'Wi-Fi', 'Custom PCB'],
+      'ECE 445 senior design, team of three. A wearable embedded platform for hands-free component identification and datasheet retrieval. I owned component selection, schematic capture, power distribution, PCB layout, soldering, bring-up, debugging, and firmware. The wearable assembly, vision pipeline, and operator interface were team deliverables.',
+    metric: 'Real hardware: 100/100 live captures over UART · about 95% identification across 100 parts',
+    progress: 'Emulated camera: 20/20 UART transactions in each of two runs, 1.21 to 3.65 s per transaction.',
+    tags: ['Embedded C', 'ESP-IDF', 'KiCad', 'Custom PCB', 'OV5640', 'UART', 'Wi-Fi'],
     caseStudy: '/glasses.html',
     demo: '/glasses.html#demo',
     media: { type: 'image', src: `${BASE}media/smart-glasses-poster.jpg`, alt: 'Assembled orange smart glasses with the OV5640 camera and controller board' },
@@ -90,7 +91,7 @@ const projects: Station[] = [
   {
     id: 'crs',
     caseStudy: '/projects.html#crs',
-    metric: '1 kHz torque loop · 5 N-m saturation',
+    metric: '1 kHz torque loop · 5 N-m saturation · peak tracking error within 0.05 degrees in linear motion',
     no: 'PRJ-03',
     region: 'arms',
     hud: 'ARMS / HANDS',
@@ -191,14 +192,15 @@ const projects: Station[] = [
     region: 'arms',
     hud: 'HANDS / TELEOP',
     anatomy: 'Teleoperated grasp',
-    title: 'Flex-Sensor Teleoperated Hand',
+    title: 'Wireless Teleoperated Hand',
     phase: 'in-progress',
     featuredRank: 4,
     blurb:
-      'Leader-follower teleoperation over ESP-NOW: a 5-channel flex-sensor interface board designed and fully routed in KiCad, with the ESP32 restricted to ADC1-only pins (GPIO32 to 36) to avoid ADC2 and WiFi contention, 50 kilohm dividers per channel, and a PCA9685 PWM driver for servo output.',
+      'Leader-follower teleoperation over ESP-NOW: a 5-channel analog flex-sensor PCB designed in KiCad that passes design rule checks, with the ESP32 restricted to ADC1-only pins (GPIO32 to 36) to avoid ADC2 and WiFi contention, 50 kilohm dividers per channel, and a PCA9685 driver on I2C for servo output.',
     progress:
       'Firmware stack written: ADC sampling, the ESP-NOW leader-follower link, and PWM servo mapping. Breadboard-validated the full glove-to-hand signal path, catching hardware bugs before committing the board to fabrication.',
     tags: ['ESP32', 'C++', 'KiCad', 'ESP-NOW', 'PCA9685'],
+    caseStudy: '/projects.html#teleop-hand',
     bodyY: 0.56,
   },
   {
@@ -301,14 +303,14 @@ const projects: Station[] = [
   },
 ];
 
-// Six projects get individual scroll stops. The rest remain available in the archive.
-const featuredIds = ['humanoidrl', 'glasses', 'crs', 'ur3', 'kernel', 'autonomy', 'anyskin'];
+// These projects get individual scroll stops. The rest remain available in the archive.
+const featuredIds = ['glasses', 'humanoidrl', 'crs', 'ur3', 'kernel', 'autonomy', 'anyskin', 'flexhand'];
 
 export const stations = featuredIds.map((id, index) => ({
   ...projects.find((project) => project.id === id)!,
   side: cardSide(index),
 }));
-const archiveIds = ['geoaudit', 'fpga', 'pendulum', 'jupiter', 'motionplanning', 'cartpole', 'flexhand'];
+const archiveIds = ['geoaudit', 'fpga', 'pendulum', 'jupiter', 'motionplanning', 'cartpole'];
 export const archive = archiveIds.map((id) => ({
   ...projects.find((project) => project.id === id)!,
   side: 'right' as const,

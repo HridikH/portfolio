@@ -11,7 +11,7 @@ import CameraRig from './three/CameraRig';
 import { detectTier, prefersReducedMotion } from './three/quality';
 import type { PaletteMode } from './three/materials';
 import { archive, stations, links, offClock, contact, Region } from './data/stations';
-import { recordSections, phone, RecordSectionData } from './data/resume';
+import { recordSections, phone, skills, RecordSectionData } from './data/resume';
 
 type ScrollStation = (typeof stations)[number];
 
@@ -319,10 +319,10 @@ export default function App() {
             <h1>Hridik Hingorani</h1>
             <p className="hero-role">I bring up custom boards, write firmware, and test control software on robots and vehicles.</p>
             <nav className="hero-links" aria-label="Portfolio sections">
-              <a href="#humanoidrl">Selected work ↓</a>
+              <a href="#glasses">Selected work ↓</a>
               <a href="#archive">More projects</a>
               <a href="/projects.html">Engineering notes</a>
-              <a href="/projects.html#skills">Skills</a>
+              <a href="#skills">Skills</a>
             </nav>
           </div>
         </section>
@@ -343,6 +343,18 @@ export default function App() {
               <StationCard s={project} active={false} />
             </details>
           ))}
+        </section>
+
+        <section id="skills" className="project-archive" aria-labelledby="skills-heading">
+          <h2 id="skills-heading">Skills</h2>
+          <dl className="skill-list">
+            {skills.map((s) => (
+              <div key={s.group}>
+                <dt>{s.group}</dt>
+                <dd>{s.items}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         {recordSections.map((r, i) => (

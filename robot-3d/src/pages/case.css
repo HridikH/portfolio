@@ -223,3 +223,7 @@ h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.15; }
 .case-study #demo, #dr-results, #fpga-demo { scroll-margin-top: 5rem; }
 .fpga-demo { max-width: 26rem; }
 .fpga-demo video { aspect-ratio: 480 / 680; }
+
+/* Keep linked headings clear of the sticky top bar, which wraps to several rows on phones. */
+h2[id] { scroll-margin-top: 4rem; }
+@media (max-width: 760px) { .proj, h2[id], .case-study #demo { scroll-margin-top: 9.5rem; } }

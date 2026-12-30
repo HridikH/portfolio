@@ -422,3 +422,8 @@ button:focus-visible,
 .project-archive summary:hover { color: var(--secondary); }
 .project-archive .card { width: 100%; margin: 0; padding: 0 0 1.2rem; border: 0; box-shadow: none; }
 .project-archive .card h2 { display: none; }
+
+.skill-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr); gap: 0.25rem 1rem; border-top: 1px solid #dedee2; padding: 0.75rem 0; }
+.skill-list dt { font-weight: 650; }
+.skill-list dd { color: var(--steel); line-height: 1.5; }
+@media (max-width: 650px) { .skill-list > div { grid-template-columns: 1fr; } }

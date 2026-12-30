@@ -127,4 +127,12 @@ export const recordSections: RecordSectionData[] = [
   },
 ];
 
+export const skills: { group: string; items: string }[] = [
+  { group: 'Languages', items: 'C, C++, Python, RISC-V Assembly, SystemVerilog, Rust' },
+  { group: 'Microcontrollers', items: 'TI C2000, ESP32, ESP32-S3' },
+  { group: 'Protocols', items: 'SPI, I2C, UART, DVP, USB HID, HDMI, ESP-NOW' },
+  { group: 'Hardware', items: 'KiCad, schematic capture, PCB layout, DC-DC power, bring-up, rework' },
+  { group: 'Bench', items: 'oscilloscope, digital multimeter, bench power supply' },
+];
+
 export const phone = '(447) 902-5994';

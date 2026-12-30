@@ -54,6 +54,7 @@
       <li><a href="#crs">Real-time task-space impedance control, CRS arm</a></li>
       <li><a href="#ur3">UR3 kinematics and robotic drawing</a></li>
       <li><a href="#kernel">RISC-V operating system kernel</a></li>
+      <li><a href="#teleop-hand">Wireless teleoperated hand (in progress)</a></li>
       <li><a href="#anyskin">AnySkin–UMI tactile gripper (in development)</a></li>
       <li><a href="#gem">Autonomous driving stack, Polaris GEM</a></li>
       <li><a href="#fpga">FPGA graphics and aim trainer</a></li>
@@ -90,14 +91,15 @@
     <div class="two">
       <div>
         <h3>My contribution</h3>
-        <p>I worked on the ESP32-S3 capture and communication firmware, camera bring-up and diagnostics,
-          and integration with the team’s vision pipeline. The custom board, wearable assembly, vision pipeline,
-          and operator interface were part of the team project.</p>
-        <h3>Board bring-up</h3>
-        <p>The custom board’s original camera design used SCCB/I²C for sensor configuration and 8-bit DVP
-          for image data. Bench checks recorded approximately 3.3 V, 2.8 V, and 1.5 V at the rails.
-          USB supported bench firmware and serial diagnostics. The final bypass moved sensor capture off that PCB’s
-          direct DVP path to a separate ESP32-S3 camera node using the OV5640.</p>
+        <p>On a three-person team, I owned component selection, schematic capture, power distribution, PCB layout,
+          soldering, bring-up, debugging, and firmware. The wearable assembly, vision pipeline, and operator interface
+          were team deliverables.</p>
+        <h3>Board bring-up and camera repair</h3>
+        <p>The two-layer board went through three revisions in KiCad. It uses a BQ24074 USB-C Li-Po charger and a TPS63070
+          buck-boost, and runs 5 hours per charge (measured). Bench checks recorded approximately 3.3 V, 2.8 V, and 1.5 V at the rails.</p>
+        <p>A USB ESD protection chip soldered on backwards damaged the charger and the camera connector. Capture moved to a separate
+          ESP32-S3 node over UART while a replacement part was late. The board was later fixed and its direct DVP camera
+          interface works. <a href="/glasses.html#camera-repair">Read the diagnosis and repair</a></p>
       </div>
       <figure>
         <img class="wide" src="/media/smart-glasses-pcb.jpg" loading="lazy" width="1200" height="675"
@@ -109,8 +111,11 @@
     <p>The controller firmware uses a physical button and LED-based state indicators. The UART camera path
       validates JPEG length and CRC32, uses acknowledgments and timeouts, and recovers from failed transactions.
       Python camera emulation and fault-injection scripts exercise corrupted payloads, invalid or oversized lengths,
-      and communication failures. The final presentation reports <a href="/glasses.html#validation">20 of 20 UART stress-test captures passed</a> using a known JPEG from an emulated camera. The two recorded stress runs each passed 20 of 20 transactions, with observed transport times of 1.21–3.65 s.
-      Wi-Fi carries image data to the recognition software.</p>
+      and communication failures. Wi-Fi carries image data to the recognition software.</p>
+    <ul>
+      <li><strong>Real hardware:</strong> <a href="/glasses.html#live-results">100 of 100 images over UART at 921,600 baud</a> with no observed errors, and about 95% identification across 100 different parts, measured live through the glasses with the team’s vision pipeline.</li>
+      <li><strong>Emulated camera:</strong> <a href="/glasses.html#validation">20 of 20 UART transactions passed</a> in each of two stress runs using a known JPEG, with observed transport times of 1.21 to 3.65 s.</li>
+    </ul>
   </section>
 
   <!-- CRS -->
@@ -119,7 +124,7 @@
     <p class="proj-meta">Bare-metal C · TI C2000 TMS320F28335 · 3-joint CRS arm · Spring 2026 (ME 446)</p>
     <p>A 1 kHz impedance controller in C that makes a 3-joint arm behave like a programmable spring and damper in Cartesian
       space, with stiffness that changes per waypoint. Validated on the arm with peg-in-hole insertion and compliant
-      contour following along a zig-zag path.</p>
+      contour following along a zig-zag path. Peak tracking error was within 0.05 degrees during linear motion.</p>
     <div class="two">
       <div>
         <h3>Control law</h3>
@@ -202,6 +207,17 @@ per stroke: pen-up MoveJ to start, pen-down MoveL through
         alt="Illustrated kernel shell showing boot messages and the date command">
       <figcaption>Terminal illustration for the RISC-V kernel</figcaption>
     </figure>
+  </section>
+
+  <section class="proj" id="teleop-hand">
+    <h2>Wireless Teleoperated Hand <span class="tag prog">in progress</span></h2>
+    <p class="proj-meta">ESP32 · KiCad · ESP-NOW · I2C · Jul 2026 to present</p>
+    <p>A glove with flex sensors drives a servo hand over a wireless link.</p>
+    <ul>
+      <li>5-channel analog flex-sensor PCB designed in KiCad. It passes design rule checks, and the board is still in progress.</li>
+      <li>ESP32 firmware for ADC sampling, ESP-NOW wireless, and I2C servo control.</li>
+      <li>Validated on a breadboard.</li>
+    </ul>
   </section>
 
   <!-- GEM -->
@@ -328,8 +344,8 @@ K = (R + Bᵀ P B)⁻¹ Bᵀ P A,    u = −K x,   |u| ≤ 25 N</pre>
   <section class="proj" id="skills">
     <h2>Technical skills</h2>
     <dl class="skill-list">
-      <div><dt>Languages and tools</dt><dd>C, C++, Python, Rust, SystemVerilog, MATLAB/Simulink, Git</dd></div>
-      <div><dt>Firmware and hardware</dt><dd>ESP-IDF, ESP32-S3, TI C2000, bare-metal firmware, KiCad, rail verification, OV5640, SCCB/I²C, DVP, UART, USB HID, HDMI, Wi-Fi, ADC, PWM</dd></div>
+      <div><dt>Languages and tools</dt><dd>C, C++, Python, RISC-V Assembly, SystemVerilog, Rust, MATLAB/Simulink, Git</dd></div>
+      <div><dt>Firmware and hardware</dt><dd>ESP-IDF, ESP32, ESP32-S3, TI C2000, bare-metal firmware, KiCad, schematic capture, PCB layout, DC-DC power, rework, rail verification, OV5640, SCCB/I²C, SPI, DVP, UART, USB HID, HDMI, ESP-NOW, Wi-Fi, ADC, PWM</dd></div>
       <div><dt>Operating systems and validation</dt><dd>Linux, RISC-V, Sv39 virtual memory, VirtIO, RTC, GDB, QEMU, peripheral emulation, fault injection, heap and latency telemetry, RTL timing analysis</dd></div>
       <div><dt>Robotics and controls</dt><dd>ROS and ROS 2, bag replay, OpenCV, impedance control, PD/PID, LQR, pole placement, state observers, Pure Pursuit, Stanley, friction compensation, gain scheduling, Jacobian-transpose control, product of exponentials, analytic IK, system identification</dd></div>
       <div><dt>Learning and simulation</dt><dd>PPO, reward design, curriculum learning, domain randomization, policy evaluation, sim-to-real, PyTorch, NumPy, MuJoCo/mjlab, Gazebo, Slurm on NCSA Delta, Weights &amp; Biases</dd></div>
